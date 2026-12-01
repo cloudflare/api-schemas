@@ -145345,9 +145345,8 @@ paths:
       operationId: listApplicationVersions
       summary: List all application versions
       description: |
-        Returns all versions for a scheduler-backed application with
-        `scheduling_policy: "default"`. Versions and rollouts do not apply to
-        applications with `scheduling_policy: "durable_object"`.
+        Returns configuration history for applications with `scheduling_policy: "default"`
+        and for Durable Object applications with versioning enabled.
       parameters:
         - name: application_id
           in: path
@@ -468668,6 +468667,8 @@ components:
       properties:
         account_id:
           $ref: '#/components/schemas/cc_AccountID'
+        active_rollout_id:
+          $ref: '#/components/schemas/cc_RolloutID'
         configuration:
           $ref: '#/components/schemas/cc_DurableObjectApplicationConfiguration'
         constraints:
@@ -468688,6 +468689,9 @@ components:
           $ref: '#/components/schemas/cc_DurableObjectApplicationSchedulingPolicy'
         updated_at:
           $ref: '#/components/schemas/cc_ISO8601Timestamp'
+        version:
+          description: The latest application configuration version.
+          type: integer
       required:
         - id
         - created_at
@@ -468704,6 +468708,41 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/cc_UserSSHPublicKey'
+        command:
+          $ref: '#/components/schemas/cc_Command'
+        disk:
+          description: Default disk allocation. Cannot be combined with instance_type.
+          type: object
+          properties:
+            size_mb:
+              type: integer
+              minimum: 2000
+          required:
+            - size_mb
+        entrypoint:
+          $ref: '#/components/schemas/cc_Entrypoint'
+        environment_variables:
+          description: Container environment variables. Start options override matching application variable names.
+          type: array
+          items:
+            $ref: '#/components/schemas/cc_EnvironmentVariable'
+        image:
+          description: Default image for a container started without an explicit image or guest snapshot.
+          allOf:
+            - $ref: '#/components/schemas/cc_Image'
+        instance_type:
+          description: Default resource allocation for a container started without an explicit instance.
+          allOf:
+            - $ref: '#/components/schemas/cc_InstanceType'
+        memory_mib:
+          description: Default memory allocation, in MiB. Cannot be combined with instance_type.
+          type: integer
+          minimum: 256
+        vcpu:
+          description: Default vCPU allocation. Cannot be combined with instance_type.
+          type: number
+          format: float
+          minimum: 0.0625
         wrangler_ssh:
           $ref: '#/components/schemas/cc_WranglerSSHConfig'
       additionalProperties: false
