@@ -133181,10 +133181,10 @@
         ],
         "x-fern-availability": "generally-available",
         "x-fern-sdk-group-name": "builds.deploy-hooks",
-        "x-fern-sdk-method-name": "update",
+        "x-fern-sdk-method-name": "replace",
         "x-forge-availability": "generally-available",
         "x-forge-group-name": "builds.deploy-hooks",
-        "x-forge-method-name": "update",
+        "x-forge-method-name": "replace",
         "x-forge-oauth-scopes": [
           "workers-ci.write"
         ]
@@ -133828,10 +133828,10 @@
         ],
         "x-fern-availability": "generally-available",
         "x-fern-sdk-group-name": "builds.previews",
-        "x-fern-sdk-method-name": "update",
+        "x-fern-sdk-method-name": "edit",
         "x-forge-availability": "generally-available",
         "x-forge-group-name": "builds.previews",
-        "x-forge-method-name": "update",
+        "x-forge-method-name": "edit",
         "x-forge-oauth-scopes": [
           "workers-ci.write"
         ]
@@ -258565,6 +258565,94 @@
         "x-forge-method-name": "create-database-signature",
         "x-forge-oauth-scopes": [
           "hyperdrive-planetscale.setup"
+        ]
+      }
+    },
+    "/accounts/{account_id}/hyperdrive/mtls/bind": {
+      "post": {
+        "operationId": "bind-hyperdrive-mtls-certificate",
+        "summary": "Bind mTLS Certificate",
+        "description": "Enables or disables an uploaded mTLS client or CA certificate for use by Hyperdrive. Enabling a certificate starts deploying it to the Cloudflare network so Hyperdrive configurations can reference it. A certificate cannot be disabled while a Hyperdrive configuration still references it; remove it from those configurations first. Requires Account SSL and Certificates Read in addition to Hyperdrive Write.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "description": "The Cloudflare account ID.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/hyperdrive_identifier"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hyperdrive_hyperdrive-mtls-certificate-binding"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bind mTLS Certificate Response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/hyperdrive_api-response-single"
+                    },
+                    {
+                      "properties": {
+                        "result": {
+                          "$ref": "#/components/schemas/hyperdrive_hyperdrive-mtls-certificate-binding-response"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Bind mTLS Certificate Failure Response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hyperdrive_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_token": []
+          },
+          {
+            "api_email": [],
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Hyperdrive"
+        ],
+        "x-api-token-group": [
+          "Account: SSL and Certificates Read",
+          "Account: SSL and Certificates Write"
+        ],
+        "x-fern-availability": "beta",
+        "x-fern-sdk-group-name": "hyperdrive.mtls",
+        "x-fern-sdk-method-name": "bind",
+        "x-forge-availability": "beta",
+        "x-forge-group-name": "hyperdrive.mtls",
+        "x-forge-method-name": "bind",
+        "x-forge-oauth-scopes": [
+          "account-ssl-and-certificates.read",
+          "account-ssl-and-certificates.write"
         ]
       }
     },
@@ -672117,6 +672205,9 @@
               "jsd_api_results_enabled": {
                 "$ref": "#/components/schemas/bot-management_jsd_api_results_enabled"
               },
+              "site_insights_sharing_enabled": {
+                "$ref": "#/components/schemas/bot-management_site_insights_sharing_enabled"
+              },
               "using_latest_model": {
                 "$ref": "#/components/schemas/bot-management_using_latest_model"
               }
@@ -672646,6 +672737,13 @@
         "description": "Indicates that the zone's verified bot requests are being blocked.",
         "type": "string",
         "title": "sbfm_verified_bots",
+        "x-auditable": true,
+        "x-stainless-terraform-configurability": "computed_optional"
+      },
+      "bot-management_site_insights_sharing_enabled": {
+        "description": "Whether Cloudflare can collect and share site and page insights for this zone to help search and AI services discover your pages and keep up as they change. Omitted when no explicit choice is stored.",
+        "type": "boolean",
+        "example": true,
         "x-auditable": true,
         "x-stainless-terraform-configurability": "computed_optional"
       },
@@ -674470,7 +674568,8 @@
           },
           "build_token_secret": {
             "type": "string",
-            "example": "super-secret-token"
+            "example": "super-secret-token",
+            "x-auditable": false
           },
           "cloudflare_token_id": {
             "$ref": "#/components/schemas/builds_cloudflare_token_id"
@@ -674826,7 +674925,8 @@
               "description": "Value made available to the build. Maximum length is 5000 characters.",
               "type": "string",
               "example": "production",
-              "maxLength": 5000
+              "maxLength": 5000,
+              "x-auditable": false
             }
           },
           "required": [
@@ -675205,7 +675305,8 @@
                 "value": {
                   "description": "Value made available to the build. Maximum length is 5000 characters.",
                   "type": "string",
-                  "maxLength": 5000
+                  "maxLength": 5000,
+                  "x-auditable": false
                 }
               },
               "required": [
@@ -718787,6 +718888,64 @@
           }
         },
         "title": "mTLS"
+      },
+      "hyperdrive_hyperdrive-mtls-certificate-binding": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "description": "Set to true to enable the certificate for Hyperdrive, or false to disable it.",
+            "type": "boolean",
+            "example": true,
+            "x-auditable": true
+          },
+          "mtls_certificate_id": {
+            "description": "Specifies the ID of the uploaded mTLS client or CA certificate.",
+            "type": "string",
+            "format": "uuid",
+            "example": "00000000-0000-0000-0000-000000000000",
+            "x-auditable": true
+          }
+        },
+        "required": [
+          "mtls_certificate_id",
+          "enabled"
+        ]
+      },
+      "hyperdrive_hyperdrive-mtls-certificate-binding-response": {
+        "type": "object",
+        "properties": {
+          "binding_status": {
+            "description": "Defines the deployment status of the certificate for Hyperdrive.",
+            "type": "string",
+            "example": "pending_deployment",
+            "enum": [
+              "active",
+              "inactive",
+              "pending_deployment",
+              "pending_deletion",
+              "deleted"
+            ],
+            "x-auditable": true
+          },
+          "id": {
+            "description": "Defines the ID of the certificate.",
+            "type": "string",
+            "example": "00000000-0000-0000-0000-000000000000",
+            "readOnly": true,
+            "x-auditable": true
+          },
+          "mtls_certificate_id": {
+            "description": "Defines the ID of the certificate.",
+            "type": "string",
+            "example": "00000000-0000-0000-0000-000000000000",
+            "x-auditable": true
+          }
+        },
+        "required": [
+          "id",
+          "mtls_certificate_id",
+          "binding_status"
+        ]
       },
       "hyperdrive_hyperdrive-name": {
         "description": "The name of the Hyperdrive configuration. Used to identify the configuration in the Cloudflare dashboard and API.",
