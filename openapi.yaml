@@ -257902,25 +257902,15 @@ paths:
         '200':
           description: Get script content.
           content:
-            application/javascript:
+            '*/*':
               schema:
-                description: The script of a Worker in service worker syntax.
+                description: |-
+                  The raw script content. The `Content-Type` response header identifies the format:
+
+                  - `multipart/form-data`: the modules of a Worker in ES module syntax, one part per module, and any source maps. The `cf-entrypoint` response header names the main module.
+                  - `application/javascript`: the script of a Worker in service worker syntax.
                 type: string
-                example: addEventListener('fetch', (event) => event.respondWith(new Response('Hello, world!')))
-            multipart/form-data:
-              schema:
-                description: The modules of a Worker in ES module syntax, one part per module, and any source maps. The `cf-entrypoint` response header names the main module.
-                type: object
-                example:
-                  worker.js: |
-                    export default {
-                      async fetch(request, env, ctx) {
-                        return new Response("Hello, world!");
-                      }
-                    };
-                additionalProperties:
-                  format: binary
-                  type: string
+                format: binary
         '204':
           description: The Worker has no script content, such as a Worker that only serves static assets.
         4XX:
@@ -272529,25 +272519,15 @@ paths:
         '200':
           description: Fetch script content.
           content:
-            application/javascript:
+            '*/*':
               schema:
-                description: The script of a Worker in service worker syntax.
+                description: |-
+                  The raw script content. The `Content-Type` response header identifies the format:
+
+                  - `multipart/form-data`: the modules of a Worker in ES module syntax, one part per module, and any source maps. The `cf-entrypoint` response header names the main module.
+                  - `application/javascript`: the script of a Worker in service worker syntax.
                 type: string
-                example: addEventListener('fetch', (event) => event.respondWith(new Response('Hello, world!')))
-            multipart/form-data:
-              schema:
-                description: The modules of a Worker in ES module syntax, one part per module, and any source maps. The `cf-entrypoint` response header names the main module.
-                type: object
-                example:
-                  worker.js: |
-                    export default {
-                      async fetch(request, env, ctx) {
-                        return new Response("Hello, world!");
-                      }
-                    };
-                additionalProperties:
-                  format: binary
-                  type: string
+                format: binary
         '204':
           description: The Worker has no script content, such as a Worker that only serves static assets.
         4XX:
@@ -274432,25 +274412,15 @@ paths:
         '200':
           description: Get script content.
           content:
-            application/javascript:
+            '*/*':
               schema:
-                description: The script of a Worker in service worker syntax.
+                description: |-
+                  The raw script content. The `Content-Type` response header identifies the format:
+
+                  - `multipart/form-data`: the modules of a Worker in ES module syntax, one part per module, and any source maps. The `cf-entrypoint` response header names the main module.
+                  - `application/javascript`: the script of a Worker in service worker syntax.
                 type: string
-                example: addEventListener('fetch', (event) => event.respondWith(new Response('Hello, world!')))
-            multipart/form-data:
-              schema:
-                description: The modules of a Worker in ES module syntax, one part per module, and any source maps. The `cf-entrypoint` response header names the main module.
-                type: object
-                example:
-                  worker.js: |
-                    export default {
-                      async fetch(request, env, ctx) {
-                        return new Response("Hello, world!");
-                      }
-                    };
-                additionalProperties:
-                  format: binary
-                  type: string
+                format: binary
         '204':
           description: The Worker has no script content, such as a Worker that only serves static assets.
         4XX:
@@ -503440,6 +503410,14 @@ components:
         - errors
         - messages
         - result
+    lists_async-operation:
+      description: Identifies the asynchronous operation started by a list items request.
+      type: object
+      properties:
+        operation_id:
+          $ref: '#/components/schemas/lists_operation_id'
+      required:
+        - operation_id
     lists_bulk-operation-response-single:
       allOf:
         - properties:
@@ -503806,12 +503784,7 @@ components:
       allOf:
         - properties:
             result:
-              type: object
-              properties:
-                operation_id:
-                  $ref: '#/components/schemas/lists_operation_id'
-              required:
-                - operation_id
+              $ref: '#/components/schemas/lists_async-operation'
           type: object
         - $ref: '#/components/schemas/lists_api-response-common'
     lists_lists-response-collection:
