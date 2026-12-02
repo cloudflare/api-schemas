@@ -813567,148 +813567,7 @@
             "x-stainless-collection-type": "set"
           },
           "metadata": {
-            "description": "JSON-encoded metadata about the uploaded parts and Worker configuration.",
-            "type": "object",
-            "properties": {
-              "assets": {
-                "$ref": "#/components/schemas/workers_assets-2"
-              },
-              "bindings": {
-                "$ref": "#/components/schemas/workers_bindings"
-              },
-              "body_part": {
-                "description": "Name of the uploaded file that contains the script (e.g. the file adding a listener to the `fetch` event). Indicates a `service worker syntax` Worker.",
-                "type": "string",
-                "example": "worker.js"
-              },
-              "cache_options": {
-                "$ref": "#/components/schemas/workers_cache_options"
-              },
-              "code_update_strategy": {
-                "description": "Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.",
-                "oneOf": [
-                  {
-                    "$ref": "#/components/schemas/workers_code_update_strategy"
-                  },
-                  {
-                    "enum": [
-                      null
-                    ],
-                    "nullable": true,
-                    "type": "object"
-                  }
-                ]
-              },
-              "compatibility_date": {
-                "$ref": "#/components/schemas/workers_compatibility_date"
-              },
-              "compatibility_flags": {
-                "$ref": "#/components/schemas/workers_compatibility_flags"
-              },
-              "exports": {
-                "description": "Declarative exports for the Worker. Worker entrypoint\nentries (`type: worker`) carry cache configuration for\nthat entrypoint.\n",
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/workers_exports_config_map"
-                  }
-                ],
-                "writeOnly": true
-              },
-              "exports_reconciliation": {
-                "description": "Summary of the declarative exports reconciliation that ran\non this upload. Populated only when the uploaded metadata\nincluded an `exports` block. Durable Object entries drive\nreconciliation; `type: worker` entries do not contribute to\nthis summary.\n",
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/workers_exports_reconciliation_result"
-                  }
-                ]
-              },
-              "keep_assets": {
-                "description": "Retain assets which exist for a previously uploaded Worker version; used in lieu of providing a completion token. An explicit `assets` upload takes precedence over `keep_assets`.",
-                "type": "boolean",
-                "example": false
-              },
-              "keep_bindings": {
-                "description": "List of binding types to keep from previous_upload.",
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "x-stainless-collection-type": "set"
-              },
-              "limits": {
-                "$ref": "#/components/schemas/workers_limits"
-              },
-              "logpush": {
-                "$ref": "#/components/schemas/workers_logpush"
-              },
-              "main_module": {
-                "description": "Name of the uploaded file that contains the main module (e.g. the file exporting a `fetch` handler). Indicates a `module syntax` Worker.",
-                "type": "string",
-                "example": "worker.js"
-              },
-              "migrations": {
-                "description": "Migrations to apply for Durable Objects associated with this Worker.",
-                "oneOf": [
-                  {
-                    "$ref": "#/components/schemas/workers_single_step_migrations"
-                  },
-                  {
-                    "$ref": "#/components/schemas/workers_multiple_step_migrations"
-                  }
-                ],
-                "writeOnly": true
-              },
-              "observability": {
-                "$ref": "#/components/schemas/workers_observability-2"
-              },
-              "package_dependencies": {
-                "description": "The list of npm packages that were installed and used when this Worker\nversion was built.\n",
-                "type": "array",
-                "items": {
-                  "properties": {
-                    "installedVersion": {
-                      "description": "The exact version that was resolved and installed by the package manager.",
-                      "type": "string",
-                      "example": "4.17.22"
-                    },
-                    "name": {
-                      "description": "The npm package name.",
-                      "type": "string",
-                      "example": "lodash"
-                    },
-                    "packageJsonVersion": {
-                      "description": "The version constraint as written in package.json.",
-                      "type": "string",
-                      "example": "^4.17.21"
-                    }
-                  },
-                  "required": [
-                    "name",
-                    "packageJsonVersion",
-                    "installedVersion"
-                  ],
-                  "type": "object"
-                },
-                "x-auditable": true
-              },
-              "placement": {
-                "$ref": "#/components/schemas/workers_placement_info"
-              },
-              "tags": {
-                "description": "List of strings to use as tags for this Worker.",
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "x-stainless-collection-type": "set"
-              },
-              "tail_consumers": {
-                "$ref": "#/components/schemas/workers_tail_consumers"
-              },
-              "usage_model": {
-                "$ref": "#/components/schemas/workers_usage_model"
-              }
-            }
+            "$ref": "#/components/schemas/workers_multipart-script-metadata"
           }
         },
         "example": {
@@ -813726,6 +813585,150 @@
         "required": [
           "metadata"
         ]
+      },
+      "workers_multipart-script-metadata": {
+        "description": "JSON-encoded metadata about the uploaded parts and Worker configuration.",
+        "type": "object",
+        "properties": {
+          "assets": {
+            "$ref": "#/components/schemas/workers_assets-2"
+          },
+          "bindings": {
+            "$ref": "#/components/schemas/workers_bindings"
+          },
+          "body_part": {
+            "description": "Name of the uploaded file that contains the script (e.g. the file adding a listener to the `fetch` event). Indicates a `service worker syntax` Worker.",
+            "type": "string",
+            "example": "worker.js"
+          },
+          "cache_options": {
+            "$ref": "#/components/schemas/workers_cache_options"
+          },
+          "code_update_strategy": {
+            "description": "Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/workers_code_update_strategy"
+              },
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true,
+                "type": "object"
+              }
+            ]
+          },
+          "compatibility_date": {
+            "$ref": "#/components/schemas/workers_compatibility_date"
+          },
+          "compatibility_flags": {
+            "$ref": "#/components/schemas/workers_compatibility_flags"
+          },
+          "exports": {
+            "description": "Declarative exports for the Worker. Worker entrypoint\nentries (`type: worker`) carry cache configuration for\nthat entrypoint.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/workers_exports_config_map"
+              }
+            ],
+            "writeOnly": true
+          },
+          "exports_reconciliation": {
+            "description": "Summary of the declarative exports reconciliation that ran\non this upload. Populated only when the uploaded metadata\nincluded an `exports` block. Durable Object entries drive\nreconciliation; `type: worker` entries do not contribute to\nthis summary.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/workers_exports_reconciliation_result"
+              }
+            ]
+          },
+          "keep_assets": {
+            "description": "Retain assets which exist for a previously uploaded Worker version; used in lieu of providing a completion token. An explicit `assets` upload takes precedence over `keep_assets`.",
+            "type": "boolean",
+            "example": false
+          },
+          "keep_bindings": {
+            "description": "List of binding types to keep from previous_upload.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-stainless-collection-type": "set"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/workers_limits"
+          },
+          "logpush": {
+            "$ref": "#/components/schemas/workers_logpush"
+          },
+          "main_module": {
+            "description": "Name of the uploaded file that contains the main module (e.g. the file exporting a `fetch` handler). Indicates a `module syntax` Worker.",
+            "type": "string",
+            "example": "worker.js"
+          },
+          "migrations": {
+            "description": "Migrations to apply for Durable Objects associated with this Worker.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/workers_single_step_migrations"
+              },
+              {
+                "$ref": "#/components/schemas/workers_multiple_step_migrations"
+              }
+            ],
+            "writeOnly": true
+          },
+          "observability": {
+            "$ref": "#/components/schemas/workers_observability-2"
+          },
+          "package_dependencies": {
+            "description": "The list of npm packages that were installed and used when this Worker\nversion was built.\n",
+            "type": "array",
+            "items": {
+              "properties": {
+                "installedVersion": {
+                  "description": "The exact version that was resolved and installed by the package manager.",
+                  "type": "string",
+                  "example": "4.17.22"
+                },
+                "name": {
+                  "description": "The npm package name.",
+                  "type": "string",
+                  "example": "lodash"
+                },
+                "packageJsonVersion": {
+                  "description": "The version constraint as written in package.json.",
+                  "type": "string",
+                  "example": "^4.17.21"
+                }
+              },
+              "required": [
+                "name",
+                "packageJsonVersion",
+                "installedVersion"
+              ],
+              "type": "object"
+            },
+            "x-auditable": true
+          },
+          "placement": {
+            "$ref": "#/components/schemas/workers_placement_info"
+          },
+          "tags": {
+            "description": "List of strings to use as tags for this Worker.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-stainless-collection-type": "set"
+          },
+          "tail_consumers": {
+            "$ref": "#/components/schemas/workers_tail_consumers"
+          },
+          "usage_model": {
+            "$ref": "#/components/schemas/workers_usage_model"
+          }
+        }
       },
       "workers_multiple_step_migrations": {
         "allOf": [
@@ -830180,14 +830183,23 @@
               }
             },
             "schema": {
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/workers_multipart-script"
+              "type": "object",
+              "properties": {
+                "files": {
+                  "description": "An array of modules (often JavaScript files) comprising a Worker script. At least one module must be present and referenced in the metadata as `main_module` or `body_part` by filename.<br/>Possible Content-Type(s) are: `application/javascript+module`, `text/javascript+module`, `application/javascript`, `text/javascript`, `text/x-python`, `text/x-python-requirement`, `application/wasm`, `text/plain`, `application/octet-stream`, `application/source-map`.",
+                  "type": "array",
+                  "items": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "x-stainless-collection-type": "set"
                 },
-                {
-                  "properties": {
-                    "metadata": {
-                      "type": "object",
+                "metadata": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/workers_multipart-script-metadata"
+                    },
+                    {
                       "properties": {
                         "annotations": {
                           "description": "Annotations for the version created by this upload.",
@@ -830207,11 +830219,26 @@
                             }
                           }
                         }
-                      }
+                      },
+                      "type": "object"
                     }
-                  },
-                  "type": "object"
+                  ]
                 }
+              },
+              "example": {
+                "files": [
+                  "export default {\n  async fetch(request, env, ctx) {\n    return new Response(\"Hello, world!\");\n  }\n};"
+                ],
+                "metadata": {
+                  "compatibility_date": {},
+                  "compatibility_flags": [
+                    "nodejs_compat"
+                  ],
+                  "main_module": "worker.js"
+                }
+              },
+              "required": [
+                "metadata"
               ]
             }
           },
