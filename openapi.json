@@ -289811,7 +289811,7 @@
       "post": {
         "operationId": "createAccountVulnerabilityDiscoveryScan",
         "summary": "Create scan",
-        "description": "Submits repository intent for operator review. This endpoint does not immediately start execution. Worker-imported repositories must be ready; explicit repository host scopes must be authorized and explicit branch selections must exist before the request is persisted.",
+        "description": "Submits repository intent for operator review. This endpoint does not immediately start execution. Worker-imported repositories must be ready; explicit repository host scopes must be authorized and explicit branch selections must exist before the request is persisted. A request without `telemetry_window` is fixed to the 24 hours before it is accepted; the response, idempotent replays, and later reads return that window, and review timing never moves it.",
         "parameters": [
           {
             "$ref": "#/components/parameters/managed-defense-vulnerability-discovery_OptionalIdempotencyKey"
@@ -740687,7 +740687,12 @@
             "uniqueItems": true
           },
           "telemetry_window": {
-            "$ref": "#/components/schemas/managed-defense-vulnerability-discovery_TelemetryWindow"
+            "description": "Telemetry interval to analyze. Defaults to the 24 hours before the request is accepted, fixed at acceptance.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/managed-defense-vulnerability-discovery_TelemetryWindow"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -742035,7 +742040,12 @@
             "readOnly": true
           },
           "telemetry_window": {
-            "$ref": "#/components/schemas/managed-defense-vulnerability-discovery_TelemetryWindow"
+            "description": "Telemetry interval persisted when the request was accepted. Absent only for requests accepted before defaults were persisted.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/managed-defense-vulnerability-discovery_TelemetryWindow"
+              }
+            ]
           }
         },
         "required": [
