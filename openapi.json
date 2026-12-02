@@ -115095,7 +115095,7 @@
                     }
                   },
                   "html": {
-                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set.",
+                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set. The whole request body must not exceed 32 MiB.",
                     "type": "string",
                     "example": "<h1>Hello World!</h1>",
                     "minLength": 1
@@ -115491,6 +115491,54 @@
             "description": "The request contains errors or didn't properly encode content.",
             "content": {
               "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -116151,7 +116199,7 @@
                     }
                   },
                   "html": {
-                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set.",
+                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set. The whole request body must not exceed 32 MiB.",
                     "type": "string",
                     "example": "<h1>Hello World!</h1>",
                     "minLength": 1
@@ -116525,6 +116573,54 @@
             "description": "The request contains errors or didn't properly encode content.",
             "content": {
               "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -117945,6 +118041,54 @@
               }
             }
           },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
           "429": {
             "description": "Request failed due to rate limiting. The Retry-After header indicates when the client should retry the request.",
             "headers": {
@@ -118676,6 +118820,45 @@
               }
             }
           },
+          "404": {
+            "description": "Crawl job not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error.",
             "content": {
@@ -118881,6 +119064,54 @@
                   },
                   "required": [
                     "sessionId"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
                   ]
                 }
               }
@@ -121035,6 +121266,54 @@
               }
             }
           },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -121869,7 +122148,7 @@
                     }
                   },
                   "html": {
-                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set.",
+                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set. The whole request body must not exceed 32 MiB.",
                     "type": "string",
                     "example": "<h1>Hello World!</h1>",
                     "minLength": 1
@@ -122267,6 +122546,54 @@
             "description": "The request contains errors or didn't properly encode content.",
             "content": {
               "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -122935,7 +123262,7 @@
                     }
                   },
                   "html": {
-                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set.",
+                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set. The whole request body must not exceed 32 MiB.",
                     "type": "string",
                     "example": "<h1>Hello World!</h1>",
                     "minLength": 1
@@ -123316,6 +123643,54 @@
             "description": "The request contains errors or didn't properly encode content.",
             "content": {
               "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -123976,7 +124351,7 @@
                     }
                   },
                   "html": {
-                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set.",
+                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set. The whole request body must not exceed 32 MiB.",
                     "type": "string",
                     "example": "<h1>Hello World!</h1>",
                     "minLength": 1
@@ -124350,6 +124725,54 @@
             "description": "The request contains errors or didn't properly encode content.",
             "content": {
               "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -125010,7 +125433,7 @@
                     }
                   },
                   "html": {
-                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set.",
+                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set. The whole request body must not exceed 32 MiB.",
                     "type": "string",
                     "example": "<h1>Hello World!</h1>",
                     "minLength": 1
@@ -125451,6 +125874,54 @@
             "description": "The request contains errors or didn't properly encode content.",
             "content": {
               "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -126579,7 +127050,7 @@
                     }
                   },
                   "html": {
-                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set.",
+                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set. The whole request body must not exceed 32 MiB.",
                     "type": "string",
                     "example": "<h1>Hello World!</h1>",
                     "minLength": 1
@@ -127027,6 +127498,54 @@
             "description": "The request contains errors or didn't properly encode content.",
             "content": {
               "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -127687,7 +128206,7 @@
                     }
                   },
                   "html": {
-                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set.",
+                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set. The whole request body must not exceed 32 MiB.",
                     "type": "string",
                     "example": "<h1>Hello World!</h1>",
                     "minLength": 1
@@ -128125,6 +128644,54 @@
             "description": "The request contains errors or didn't properly encode content.",
             "content": {
               "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -129510,7 +130077,7 @@
       "post": {
         "operationId": "brapi-post_Snapshot",
         "summary": "Capture multiple page formats.",
-        "description": "Capture at least two formats from one prepared page: HTML, screenshot, Markdown, accessibility tree, PDF, links, scrape, or JSON. Defaults to HTML and screenshot. Format-specific options use the same fields as standalone actions. Scrape requires elements. An origin 304 returns HTTP 200 with an empty result and meta.status 304, without captures or AI work, and is not cached. JSON snapshots share one actionTimeout budget across navigation, captures, retries, and AI (default 60 seconds, maximum 120 seconds). Other snapshots retain existing timeout behavior. Formats use a fixed capture order, not array order; a live page may change between captures. Any format failure fails the request.",
+        "description": "Capture at least two formats from one prepared page: HTML, screenshot, Markdown, accessibility tree, PDF, links, scrape, or JSON. Defaults to HTML and screenshot. Format-specific options use the same fields as standalone actions. Scrape requires elements. JSON snapshots share one actionTimeout budget across navigation, captures, retries, and AI (default 60 seconds, maximum 120 seconds). Other snapshots retain existing timeout behavior. Formats use a fixed capture order, not array order; a live page may change between captures. Any format failure fails the request.",
         "parameters": [
           {
             "name": "account_id",
@@ -130016,7 +130583,7 @@
                     }
                   },
                   "html": {
-                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set.",
+                    "description": "Set the content of the page, eg: `<h1>Hello World!!</h1>`. Either `html` or `url` must be set. The whole request body must not exceed 32 MiB.",
                     "type": "string",
                     "example": "<h1>Hello World!</h1>",
                     "minLength": 1
@@ -130764,6 +131331,54 @@
             "description": "The request contains errors or didn't properly encode content.",
             "content": {
               "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "description": "Error code.",
+                            "type": "number"
+                          },
+                          "message": {
+                            "description": "Error message.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "code"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "success": {
+                      "description": "Response status.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the 32 MiB limit.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": 2000,
+                      "message": "Request body of 41943040 bytes exceeds the 33554432-byte limit"
+                    }
+                  ],
+                  "success": false
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -740462,7 +741077,10 @@
           "token": {
             "type": "string",
             "maxLength": 8192,
-            "minLength": 1
+            "minLength": 1,
+            "x-auditable": false,
+            "x-forge-sensitive": true,
+            "x-sensitive": true
           }
         },
         "required": [
