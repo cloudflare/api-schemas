@@ -337856,6 +337856,9 @@
           },
           {
             "$ref": "#/components/parameters/secrets-store_store_order"
+          },
+          {
+            "$ref": "#/components/parameters/secrets-store_store_search"
           }
         ],
         "responses": {
@@ -401685,13 +401688,17 @@
                             "type": "string",
                             "format": "date-time"
                           },
+                          "grouped": {
+                            "description": "Whether the limit applies to each group value separately. A step names a grouped key as `{ key, group }`. Set on creation and never changes.",
+                            "type": "boolean"
+                          },
                           "id": {
                             "description": "Stable identifier of the concurrency key.",
                             "type": "string",
                             "format": "uuid"
                           },
                           "limit": {
-                            "description": "Maximum number of steps that may concurrently hold this key.",
+                            "description": "Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.",
                             "type": "integer",
                             "exclusiveMinimum": true,
                             "maximum": 9007199254740991,
@@ -401708,6 +401715,7 @@
                           "id",
                           "name",
                           "limit",
+                          "grouped",
                           "created_on"
                         ],
                         "type": "object"
@@ -401941,8 +401949,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "grouped": {
+                    "description": "Whether the limit applies to each group value separately. A step names a grouped key as `{ key, group }`. Set on creation and never changes.",
+                    "type": "boolean"
+                  },
                   "limit": {
-                    "description": "Maximum number of steps that may concurrently hold this key.",
+                    "description": "Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.",
                     "type": "integer",
                     "exclusiveMinimum": true,
                     "maximum": 9007199254740991,
@@ -402015,13 +402027,17 @@
                           "type": "string",
                           "format": "date-time"
                         },
+                        "grouped": {
+                          "description": "Whether the limit applies to each group value separately. A step names a grouped key as `{ key, group }`. Set on creation and never changes.",
+                          "type": "boolean"
+                        },
                         "id": {
                           "description": "Stable identifier of the concurrency key.",
                           "type": "string",
                           "format": "uuid"
                         },
                         "limit": {
-                          "description": "Maximum number of steps that may concurrently hold this key.",
+                          "description": "Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.",
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "maximum": 9007199254740991,
@@ -402038,6 +402054,7 @@
                         "id",
                         "name",
                         "limit",
+                        "grouped",
                         "created_on"
                       ]
                     },
@@ -402197,7 +402214,7 @@
             }
           },
           "409": {
-            "description": "A concurrency key with this name already exists.",
+            "description": "A deleted key of this name is still held by running steps and was of the other kind.",
             "content": {
               "application/json": {
                 "schema": {
@@ -402759,13 +402776,17 @@
                           "type": "string",
                           "format": "date-time"
                         },
+                        "grouped": {
+                          "description": "Whether the limit applies to each group value separately. A step names a grouped key as `{ key, group }`. Set on creation and never changes.",
+                          "type": "boolean"
+                        },
                         "id": {
                           "description": "Stable identifier of the concurrency key.",
                           "type": "string",
                           "format": "uuid"
                         },
                         "limit": {
-                          "description": "Maximum number of steps that may concurrently hold this key.",
+                          "description": "Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.",
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "maximum": 9007199254740991,
@@ -402802,6 +402823,7 @@
                         "id",
                         "name",
                         "limit",
+                        "grouped",
                         "created_on",
                         "referencing_workflows"
                       ]
@@ -403100,7 +403122,7 @@
                 "type": "object",
                 "properties": {
                   "limit": {
-                    "description": "Maximum number of steps that may concurrently hold this key.",
+                    "description": "Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.",
                     "type": "integer",
                     "exclusiveMinimum": true,
                     "maximum": 9007199254740991,
@@ -403166,13 +403188,17 @@
                           "type": "string",
                           "format": "date-time"
                         },
+                        "grouped": {
+                          "description": "Whether the limit applies to each group value separately. A step names a grouped key as `{ key, group }`. Set on creation and never changes.",
+                          "type": "boolean"
+                        },
                         "id": {
                           "description": "Stable identifier of the concurrency key.",
                           "type": "string",
                           "format": "uuid"
                         },
                         "limit": {
-                          "description": "Maximum number of steps that may concurrently hold this key.",
+                          "description": "Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.",
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "maximum": 9007199254740991,
@@ -403189,6 +403215,7 @@
                         "id",
                         "name",
                         "limit",
+                        "grouped",
                         "created_on"
                       ]
                     },
@@ -644848,7 +644875,8 @@
             "asc",
             "desc"
           ]
-        }
+        },
+        "x-auditable": true
       },
       "secrets-store_force": {
         "description": "When true, cascade-deletes all secrets in the store before deleting the store itself.\nRequired when deleting a non-empty store. Without this parameter, attempting to\ndelete a non-empty store returns 409.\n",
@@ -644858,6 +644886,7 @@
           "type": "boolean",
           "default": false
         },
+        "x-auditable": true,
         "x-fern-parameter-name": "cascade",
         "x-forge-parameter-name": "cascade"
       },
@@ -644875,7 +644904,8 @@
             "modified",
             "status"
           ]
-        }
+        },
+        "x-auditable": true
       },
       "secrets-store_page": {
         "description": "Page number.",
@@ -644886,7 +644916,8 @@
           "example": 2,
           "minimum": 0,
           "multipleOf": 1
-        }
+        },
+        "x-auditable": true
       },
       "secrets-store_per_page": {
         "description": "Number of objects to return per page.",
@@ -644898,7 +644929,8 @@
           "maximum": 100,
           "minimum": 0,
           "multipleOf": 1
-        }
+        },
+        "x-auditable": true
       },
       "secrets-store_scopes_query": {
         "description": "Only secrets with the given scopes will be returned.",
@@ -644920,7 +644952,8 @@
             "type": "string"
           }
         },
-        "style": "form"
+        "style": "form",
+        "x-auditable": true
       },
       "secrets-store_search": {
         "description": "Search secrets using a filter string, filtering across name and comment.",
@@ -644964,6 +644997,15 @@
             "created",
             "modified"
           ]
+        },
+        "x-auditable": true
+      },
+      "secrets-store_store_search": {
+        "description": "Search stores using a filter string, filtering across name.",
+        "in": "query",
+        "name": "search",
+        "schema": {
+          "type": "string"
         }
       },
       "security-center_accountId": {
@@ -785031,7 +785073,8 @@
         "type": "string",
         "example": "985e105f4ecef8ad9ca31a8372d0c353",
         "maxLength": 32,
-        "readOnly": true
+        "readOnly": true,
+        "x-auditable": true
       },
       "secrets-store_api-response-collection": {
         "type": "object",
@@ -785273,7 +785316,8 @@
             "websearch",
             "agents"
           ],
-          "type": "string"
+          "type": "string",
+          "x-auditable": true
         },
         "example": [
           "workers",
@@ -785371,7 +785415,8 @@
             "websearch",
             "agents"
           ],
-          "type": "string"
+          "type": "string",
+          "x-auditable": true
         },
         "example": [
           "workers",
@@ -785420,7 +785465,8 @@
       "secrets-store_secret_name": {
         "description": "The name of the secret.",
         "type": "string",
-        "example": "MY_API_KEY"
+        "example": "MY_API_KEY",
+        "x-auditable": true
       },
       "secrets-store_secret_response": {
         "allOf": [
@@ -785501,7 +785547,8 @@
       "secrets-store_store_name": {
         "description": "The name of the store.",
         "type": "string",
-        "example": "service_x_keys"
+        "example": "service_x_keys",
+        "x-auditable": true
       },
       "secrets-store_store_response": {
         "allOf": [
