@@ -138351,7 +138351,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
             }
           }
         ],
@@ -138451,7 +138451,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
             }
           }
         ],
@@ -138539,7 +138539,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
             }
           }
         ],
@@ -354487,515 +354487,6 @@
         ]
       }
     },
-    "/accounts/{account_id}/tunnels/{tunnel_id}/hostnames": {
-      "get": {
-        "operationId": "cloudflare-tunnel-hostname-list",
-        "summary": "List tunnel hostnames",
-        "description": "Lists and filters the hostnames assigned to a tunnel.",
-        "parameters": [
-          {
-            "name": "account_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_account_id"
-            }
-          },
-          {
-            "name": "tunnel_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
-            }
-          },
-          {
-            "name": "hostname",
-            "in": "query",
-            "description": "If set, only list tunnel hostnames that contain this value. The filter is case-insensitive.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "canonical",
-            "in": "query",
-            "description": "If set, only list tunnel hostnames with the specified canonical status.",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "is_deleted",
-            "in": "query",
-            "description": "If `true`, only return deleted tunnel hostnames. If `false` or omitted, exclude deleted tunnel hostnames.",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
-            "name": "per_page",
-            "in": "query",
-            "description": "Number of results to display, up to 1000. The server caps larger values at 1000.",
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_per_page"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "Page number to return.",
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_page_number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "List tunnel hostnames response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/tunnel_hostname_record_response_collection"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "List tunnel hostnames response failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/tunnel_hostname_record_response_collection"
-                    },
-                    {
-                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "api_email": [],
-            "api_key": []
-          },
-          {
-            "api_token": []
-          },
-          {
-            "user_service_key": []
-          }
-        ],
-        "tags": [
-          "Cloudflare Tunnel Hostname"
-        ],
-        "x-api-token-group": [
-          "Connectivity Directory Read",
-          "Connectivity Directory Bind",
-          "Connectivity Directory Admin",
-          "Cloudflare One Connectors Write",
-          "Cloudflare One Connectors Read",
-          "Cloudflare One Connector: cloudflared Write",
-          "Cloudflare One Connector: cloudflared Read",
-          "Cloudflare Tunnel Write",
-          "Cloudflare Tunnel Read"
-        ],
-        "x-fern-availability": "generally-available",
-        "x-fern-sdk-group-name": "tunnels.hostnames",
-        "x-fern-sdk-method-name": "list",
-        "x-forge-availability": "generally-available",
-        "x-forge-group-name": "tunnels.hostnames",
-        "x-forge-method-name": "list",
-        "x-forge-oauth-scopes": [
-          "teams-connector-cloudflared.read",
-          "teams-connectors.read",
-          "connectivity-directory.read",
-          "argotunnel.read",
-          "connectivity-directory.bind",
-          "teams-connector-cloudflared.write",
-          "connectivity-directory.admin",
-          "teams-connectors.write",
-          "argotunnel.write"
-        ]
-      },
-      "post": {
-        "operationId": "cloudflare-tunnel-hostname-create",
-        "summary": "Create a tunnel hostname",
-        "description": "Assigns a hostname to a tunnel. If the tunnel has no active hostnames, the new hostname is always canonical.",
-        "parameters": [
-          {
-            "name": "account_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_account_id"
-            }
-          },
-          {
-            "name": "tunnel_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/tunnel_post_hostname_record_body"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Create tunnel hostname response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Create tunnel hostname response failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
-                    },
-                    {
-                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "api_email": [],
-            "api_key": []
-          },
-          {
-            "api_token": []
-          },
-          {
-            "user_service_key": []
-          }
-        ],
-        "tags": [
-          "Cloudflare Tunnel Hostname"
-        ],
-        "x-fern-availability": "generally-available",
-        "x-fern-sdk-group-name": "tunnels.hostnames",
-        "x-fern-sdk-method-name": "create",
-        "x-forge-availability": "generally-available",
-        "x-forge-group-name": "tunnels.hostnames",
-        "x-forge-method-name": "create"
-      }
-    },
-    "/accounts/{account_id}/tunnels/{tunnel_id}/hostnames/{hostname_id}": {
-      "delete": {
-        "operationId": "cloudflare-tunnel-hostname-delete",
-        "summary": "Delete a tunnel hostname",
-        "description": "Deletes a hostname assigned to a tunnel.",
-        "parameters": [
-          {
-            "name": "account_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_account_id"
-            }
-          },
-          {
-            "name": "tunnel_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
-            }
-          },
-          {
-            "name": "hostname_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_hostname_record_id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Delete tunnel hostname response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Delete tunnel hostname response failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
-                    },
-                    {
-                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "api_email": [],
-            "api_key": []
-          },
-          {
-            "api_token": []
-          },
-          {
-            "user_service_key": []
-          }
-        ],
-        "tags": [
-          "Cloudflare Tunnel Hostname"
-        ],
-        "x-api-token-group": [
-          "Cloudflare One Connectors Write",
-          "Cloudflare One Connector: cloudflared Write",
-          "Cloudflare Tunnel Write"
-        ],
-        "x-fern-availability": "generally-available",
-        "x-fern-sdk-group-name": "tunnels.hostnames",
-        "x-fern-sdk-method-name": "delete",
-        "x-forge-availability": "generally-available",
-        "x-forge-group-name": "tunnels.hostnames",
-        "x-forge-method-name": "delete",
-        "x-forge-oauth-scopes": [
-          "teams-connector-cloudflared.write",
-          "teams-connectors.write",
-          "argotunnel.write"
-        ],
-        "x-forge-require-confirmation": "This operation permanently deletes a tunnel hostname."
-      },
-      "get": {
-        "operationId": "cloudflare-tunnel-hostname-get",
-        "summary": "Get a tunnel hostname",
-        "description": "Fetches a hostname assigned to a tunnel.",
-        "parameters": [
-          {
-            "name": "account_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_account_id"
-            }
-          },
-          {
-            "name": "tunnel_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
-            }
-          },
-          {
-            "name": "hostname_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_hostname_record_id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Get tunnel hostname response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Get tunnel hostname response failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
-                    },
-                    {
-                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "api_email": [],
-            "api_key": []
-          },
-          {
-            "api_token": []
-          },
-          {
-            "user_service_key": []
-          }
-        ],
-        "tags": [
-          "Cloudflare Tunnel Hostname"
-        ],
-        "x-api-token-group": [
-          "Connectivity Directory Read",
-          "Connectivity Directory Bind",
-          "Connectivity Directory Admin",
-          "Cloudflare One Connectors Write",
-          "Cloudflare One Connectors Read",
-          "Cloudflare One Connector: cloudflared Write",
-          "Cloudflare One Connector: cloudflared Read",
-          "Cloudflare Tunnel Write",
-          "Cloudflare Tunnel Read"
-        ],
-        "x-fern-availability": "generally-available",
-        "x-fern-sdk-group-name": "tunnels.hostnames",
-        "x-fern-sdk-method-name": "get",
-        "x-forge-availability": "generally-available",
-        "x-forge-group-name": "tunnels.hostnames",
-        "x-forge-method-name": "get",
-        "x-forge-oauth-scopes": [
-          "teams-connector-cloudflared.read",
-          "teams-connectors.read",
-          "connectivity-directory.read",
-          "argotunnel.read",
-          "connectivity-directory.bind",
-          "teams-connector-cloudflared.write",
-          "connectivity-directory.admin",
-          "teams-connectors.write",
-          "argotunnel.write"
-        ]
-      },
-      "patch": {
-        "operationId": "cloudflare-tunnel-hostname-update",
-        "summary": "Update a tunnel hostname",
-        "description": "Updates the hostname value or makes it canonical. To unset a canonical hostname, make a different hostname canonical instead.",
-        "parameters": [
-          {
-            "name": "account_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_account_id"
-            }
-          },
-          {
-            "name": "tunnel_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
-            }
-          },
-          {
-            "name": "hostname_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/tunnel_hostname_record_id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/tunnel_patch_hostname_record_body"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Update tunnel hostname response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Update tunnel hostname response failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
-                    },
-                    {
-                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "api_email": [],
-            "api_key": []
-          },
-          {
-            "api_token": []
-          },
-          {
-            "user_service_key": []
-          }
-        ],
-        "tags": [
-          "Cloudflare Tunnel Hostname"
-        ],
-        "x-fern-availability": "generally-available",
-        "x-fern-sdk-group-name": "tunnels.hostnames",
-        "x-fern-sdk-method-name": "edit",
-        "x-forge-availability": "generally-available",
-        "x-forge-group-name": "tunnels.hostnames",
-        "x-forge-method-name": "edit"
-      }
-    },
     "/accounts/{account_id}/urlscanner/response/{response_id}": {
       "get": {
         "operationId": "urlscanner-get-response-text",
@@ -369810,6 +369301,477 @@
         "x-forge-skip": true
       }
     },
+    "/accounts/{account_id}/warp/{tunnel_id}/hostnames": {
+      "get": {
+        "operationId": "cloudflare-tunnel-warp-device-hostname-list",
+        "summary": "List device hostnames",
+        "description": "Lists and filters the hostnames assigned to a device tunnel.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_account_id"
+            }
+          },
+          {
+            "name": "tunnel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            }
+          },
+          {
+            "name": "hostname",
+            "in": "query",
+            "description": "If set, only list tunnel hostnames that contain this value. The filter is case-insensitive.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "canonical",
+            "in": "query",
+            "description": "If set, only list tunnel hostnames with the specified canonical status.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "is_deleted",
+            "in": "query",
+            "description": "If `true`, only return deleted tunnel hostnames. If `false` or omitted, exclude deleted tunnel hostnames.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Number of results to display, up to 1000. The server caps larger values at 1000.",
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_per_page"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number to return.",
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_page_number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List tunnel hostnames response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tunnel_hostname_record_response_collection"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "List tunnel hostnames response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/tunnel_hostname_record_response_collection"
+                    },
+                    {
+                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": []
+          },
+          {
+            "api_token": []
+          },
+          {
+            "user_service_key": []
+          }
+        ],
+        "tags": [
+          "Cloudflare Tunnel Hostname"
+        ],
+        "x-api-token-group": [
+          "Zero Trust Read",
+          "Zero Trust Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "zero-trust.devices.hostnames",
+        "x-fern-sdk-method-name": "list",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "zero-trust.devices.hostnames",
+        "x-forge-method-name": "list",
+        "x-forge-oauth-scopes": [
+          "teams.read",
+          "teams.write"
+        ]
+      },
+      "post": {
+        "operationId": "cloudflare-tunnel-warp-device-hostname-create",
+        "summary": "Create a device hostname",
+        "description": "Assigns a hostname to a device tunnel. If the tunnel has no active hostnames, the new hostname is always canonical.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_account_id"
+            }
+          },
+          {
+            "name": "tunnel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/tunnel_post_hostname_record_body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Create tunnel hostname response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Create tunnel hostname response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                    },
+                    {
+                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": []
+          },
+          {
+            "api_token": []
+          },
+          {
+            "user_service_key": []
+          }
+        ],
+        "tags": [
+          "Cloudflare Tunnel Hostname"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "zero-trust.devices.hostnames",
+        "x-fern-sdk-method-name": "create",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "zero-trust.devices.hostnames",
+        "x-forge-method-name": "create"
+      }
+    },
+    "/accounts/{account_id}/warp/{tunnel_id}/hostnames/{hostname_id}": {
+      "delete": {
+        "operationId": "cloudflare-tunnel-warp-device-hostname-delete",
+        "summary": "Delete a device hostname",
+        "description": "Deletes a hostname assigned to a device tunnel.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_account_id"
+            }
+          },
+          {
+            "name": "tunnel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            }
+          },
+          {
+            "name": "hostname_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_hostname_record_id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete tunnel hostname response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Delete tunnel hostname response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                    },
+                    {
+                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": []
+          },
+          {
+            "api_token": []
+          },
+          {
+            "user_service_key": []
+          }
+        ],
+        "tags": [
+          "Cloudflare Tunnel Hostname"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "zero-trust.devices.hostnames",
+        "x-fern-sdk-method-name": "delete",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "zero-trust.devices.hostnames",
+        "x-forge-method-name": "delete",
+        "x-forge-require-confirmation": "This operation permanently deletes a tunnel hostname."
+      },
+      "get": {
+        "operationId": "cloudflare-tunnel-warp-device-hostname-get",
+        "summary": "Get a device hostname",
+        "description": "Fetches a hostname assigned to a device tunnel.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_account_id"
+            }
+          },
+          {
+            "name": "tunnel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            }
+          },
+          {
+            "name": "hostname_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_hostname_record_id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get tunnel hostname response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Get tunnel hostname response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                    },
+                    {
+                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": []
+          },
+          {
+            "api_token": []
+          },
+          {
+            "user_service_key": []
+          }
+        ],
+        "tags": [
+          "Cloudflare Tunnel Hostname"
+        ],
+        "x-api-token-group": [
+          "Zero Trust Read",
+          "Zero Trust Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "zero-trust.devices.hostnames",
+        "x-fern-sdk-method-name": "get",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "zero-trust.devices.hostnames",
+        "x-forge-method-name": "get",
+        "x-forge-oauth-scopes": [
+          "teams.read",
+          "teams.write"
+        ]
+      },
+      "patch": {
+        "operationId": "cloudflare-tunnel-warp-device-hostname-update",
+        "summary": "Update a device hostname",
+        "description": "Updates the hostname value or makes it canonical. To unset a canonical hostname, make a different hostname canonical instead.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_account_id"
+            }
+          },
+          {
+            "name": "tunnel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            }
+          },
+          {
+            "name": "hostname_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_hostname_record_id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/tunnel_patch_hostname_record_body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update tunnel hostname response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Update tunnel hostname response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                    },
+                    {
+                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": []
+          },
+          {
+            "api_token": []
+          },
+          {
+            "user_service_key": []
+          }
+        ],
+        "tags": [
+          "Cloudflare Tunnel Hostname"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "zero-trust.devices.hostnames",
+        "x-fern-sdk-method-name": "edit",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "zero-trust.devices.hostnames",
+        "x-forge-method-name": "edit"
+      }
+    },
     "/accounts/{account_id}/warp_connector": {
       "get": {
         "operationId": "cloudflare-tunnel-list-warp-connector-tunnels",
@@ -370365,7 +370327,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
             }
           }
         ],
@@ -370443,7 +370405,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
             }
           }
         ],
@@ -370804,6 +370766,509 @@
           "teams-connectors.write"
         ],
         "x-forge-require-confirmation": "This operation triggers a manual failover, changing the active connector for a Mesh node."
+      }
+    },
+    "/accounts/{account_id}/warp_connector/{tunnel_id}/hostnames": {
+      "get": {
+        "operationId": "cloudflare-tunnel-warp-connector-hostname-list",
+        "summary": "List Mesh node hostnames",
+        "description": "Lists and filters the hostnames assigned to a Mesh node tunnel.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_account_id"
+            }
+          },
+          {
+            "name": "tunnel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            }
+          },
+          {
+            "name": "hostname",
+            "in": "query",
+            "description": "If set, only list tunnel hostnames that contain this value. The filter is case-insensitive.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "canonical",
+            "in": "query",
+            "description": "If set, only list tunnel hostnames with the specified canonical status.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "is_deleted",
+            "in": "query",
+            "description": "If `true`, only return deleted tunnel hostnames. If `false` or omitted, exclude deleted tunnel hostnames.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Number of results to display, up to 1000. The server caps larger values at 1000.",
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_per_page"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number to return.",
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_page_number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List tunnel hostnames response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tunnel_hostname_record_response_collection"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "List tunnel hostnames response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/tunnel_hostname_record_response_collection"
+                    },
+                    {
+                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": []
+          },
+          {
+            "api_token": []
+          },
+          {
+            "user_service_key": []
+          }
+        ],
+        "tags": [
+          "Cloudflare Tunnel Hostname"
+        ],
+        "x-api-token-group": [
+          "Cloudflare One Connectors Write",
+          "Cloudflare One Connectors Read",
+          "Cloudflare One Connector: WARP Write",
+          "Cloudflare One Connector: WARP Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "mesh.nodes.hostnames",
+        "x-fern-sdk-method-name": "list",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "mesh.nodes.hostnames",
+        "x-forge-method-name": "list",
+        "x-forge-oauth-scopes": [
+          "teams-connector-warp.read",
+          "teams-connector-warp.write",
+          "teams-connectors.read",
+          "teams-connectors.write"
+        ]
+      },
+      "post": {
+        "operationId": "cloudflare-tunnel-warp-connector-hostname-create",
+        "summary": "Create a Mesh node hostname",
+        "description": "Assigns a hostname to a Mesh node tunnel. If the tunnel has no active hostnames, the new hostname is always canonical.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_account_id"
+            }
+          },
+          {
+            "name": "tunnel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/tunnel_post_hostname_record_body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Create tunnel hostname response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Create tunnel hostname response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                    },
+                    {
+                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": []
+          },
+          {
+            "api_token": []
+          },
+          {
+            "user_service_key": []
+          }
+        ],
+        "tags": [
+          "Cloudflare Tunnel Hostname"
+        ],
+        "x-api-token-group": [
+          "Cloudflare One Connectors Write",
+          "Cloudflare One Connector: WARP Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "mesh.nodes.hostnames",
+        "x-fern-sdk-method-name": "create",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "mesh.nodes.hostnames",
+        "x-forge-method-name": "create",
+        "x-forge-oauth-scopes": [
+          "teams-connector-warp.write",
+          "teams-connectors.write"
+        ]
+      }
+    },
+    "/accounts/{account_id}/warp_connector/{tunnel_id}/hostnames/{hostname_id}": {
+      "delete": {
+        "operationId": "cloudflare-tunnel-warp-connector-hostname-delete",
+        "summary": "Delete a Mesh node hostname",
+        "description": "Deletes a hostname assigned to a Mesh node tunnel.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_account_id"
+            }
+          },
+          {
+            "name": "tunnel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            }
+          },
+          {
+            "name": "hostname_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_hostname_record_id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete tunnel hostname response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Delete tunnel hostname response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                    },
+                    {
+                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": []
+          },
+          {
+            "api_token": []
+          },
+          {
+            "user_service_key": []
+          }
+        ],
+        "tags": [
+          "Cloudflare Tunnel Hostname"
+        ],
+        "x-api-token-group": [
+          "Cloudflare One Connectors Write",
+          "Cloudflare One Connector: WARP Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "mesh.nodes.hostnames",
+        "x-fern-sdk-method-name": "delete",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "mesh.nodes.hostnames",
+        "x-forge-method-name": "delete",
+        "x-forge-oauth-scopes": [
+          "teams-connector-warp.write",
+          "teams-connectors.write"
+        ],
+        "x-forge-require-confirmation": "This operation permanently deletes a tunnel hostname."
+      },
+      "get": {
+        "operationId": "cloudflare-tunnel-warp-connector-hostname-get",
+        "summary": "Get a Mesh node hostname",
+        "description": "Fetches a hostname assigned to a Mesh node tunnel.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_account_id"
+            }
+          },
+          {
+            "name": "tunnel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            }
+          },
+          {
+            "name": "hostname_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_hostname_record_id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get tunnel hostname response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Get tunnel hostname response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                    },
+                    {
+                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": []
+          },
+          {
+            "api_token": []
+          },
+          {
+            "user_service_key": []
+          }
+        ],
+        "tags": [
+          "Cloudflare Tunnel Hostname"
+        ],
+        "x-api-token-group": [
+          "Cloudflare One Connectors Write",
+          "Cloudflare One Connectors Read",
+          "Cloudflare One Connector: WARP Write",
+          "Cloudflare One Connector: WARP Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "mesh.nodes.hostnames",
+        "x-fern-sdk-method-name": "get",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "mesh.nodes.hostnames",
+        "x-forge-method-name": "get",
+        "x-forge-oauth-scopes": [
+          "teams-connector-warp.read",
+          "teams-connector-warp.write",
+          "teams-connectors.read",
+          "teams-connectors.write"
+        ]
+      },
+      "patch": {
+        "operationId": "cloudflare-tunnel-warp-connector-hostname-update",
+        "summary": "Update a Mesh node hostname",
+        "description": "Updates the hostname value or makes it canonical. To unset a canonical hostname, make a different hostname canonical instead.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_account_id"
+            }
+          },
+          {
+            "name": "tunnel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            }
+          },
+          {
+            "name": "hostname_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/tunnel_hostname_record_id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/tunnel_patch_hostname_record_body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update tunnel hostname response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Update tunnel hostname response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/tunnel_hostname_record_response_single"
+                    },
+                    {
+                      "$ref": "#/components/schemas/tunnel_api-response-common-failure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": []
+          },
+          {
+            "api_token": []
+          },
+          {
+            "user_service_key": []
+          }
+        ],
+        "tags": [
+          "Cloudflare Tunnel Hostname"
+        ],
+        "x-api-token-group": [
+          "Cloudflare One Connectors Write",
+          "Cloudflare One Connector: WARP Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "mesh.nodes.hostnames",
+        "x-fern-sdk-method-name": "edit",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "mesh.nodes.hostnames",
+        "x-forge-method-name": "edit",
+        "x-forge-oauth-scopes": [
+          "teams-connector-warp.write",
+          "teams-connectors.write"
+        ]
       }
     },
     "/accounts/{account_id}/warp_connector/{tunnel_id}/token": {
@@ -412571,7 +413036,7 @@
             "in": "query",
             "description": "If set, only list hostname routes that point to a specific tunnel.",
             "schema": {
-              "$ref": "#/components/schemas/tunnel_tunnel_id-2"
+              "$ref": "#/components/schemas/tunnel_tunnel_id-3"
             }
           },
           {
@@ -412704,7 +413169,7 @@
                     "$ref": "#/components/schemas/tunnel_hostname"
                   },
                   "tunnel_id": {
-                    "$ref": "#/components/schemas/tunnel_tunnel_id-2"
+                    "$ref": "#/components/schemas/tunnel_tunnel_id-3"
                   }
                 }
               }
@@ -412975,7 +413440,7 @@
                     "$ref": "#/components/schemas/tunnel_hostname"
                   },
                   "tunnel_id": {
-                    "$ref": "#/components/schemas/tunnel_tunnel_id-2"
+                    "$ref": "#/components/schemas/tunnel_tunnel_id-3"
                   }
                 }
               }
@@ -414812,7 +415277,7 @@
       "get": {
         "operationId": "dlp-risk-score-summary-get",
         "summary": "Get risk score info for all users in the account",
-        "description": "Gets the users in an account that have risk events, with the highest risk level, the event\ncount, and the time of the last event for each user. The server reads risk events from at most\n180 days before the current time, and after the last reset of each user.\nReturns 404 when the request reaches a server outside of the configured region of the account.\n",
+        "description": "Gets the users in an account that have risk events, with the highest recorded risk level, the event\ncount, and the time of the last event for each user. The server reads risk events from at most\n180 days before the current time, and after the last reset of each user.\nReturns 404 when the request reaches a server outside of the configured region of the account.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/risk-scoring_account_id"
@@ -414893,7 +415358,7 @@
       "get": {
         "operationId": "dlp-risk-score-summary-get-for-user",
         "summary": "Get risk event/score information for a specific user",
-        "description": "Gets the risk level, the last reset time, and the risk events of one user. The server reads\nrisk events from at most 180 days before the current time, and after the last reset of the user.\nReturns 404 when the request reaches a server outside of the configured region of the account.\n",
+        "description": "Gets the highest recorded risk level after the user's last reset, the reset time, and the\nuser's event history. History can include events before the reset, up to 180 days ago.\nReturns 404 when the request reaches a server outside of the configured region of the account.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/risk-scoring_account_id"
@@ -779279,7 +779744,7 @@
         ]
       },
       "risk-scoring_MaxRiskLevel": {
-        "description": "Highest risk level. The value is unset when no event maps to a configured behavior.",
+        "description": "Highest recorded risk level. The value is unset when no event has a recognized level.",
         "type": "string",
         "enum": [
           "unset",
@@ -779425,7 +779890,7 @@
         ]
       },
       "risk-scoring_RiskEventClusters": {
-        "description": "Risk level, last reset time, and daily risk event clusters of one user.",
+        "description": "Risk level, last reset time, and daily risk event clusters of one user. The server omits risk_level when no event after the last reset has a recognized level.",
         "type": "object",
         "properties": {
           "clusters": {
@@ -779487,7 +779952,7 @@
         ]
       },
       "risk-scoring_RiskEvents": {
-        "description": "Risk level, last reset time, and risk events of one user.",
+        "description": "Risk level, last reset time, and risk events of one user. The server omits risk_level when no event after the last reset has a recognized level.",
         "type": "object",
         "properties": {
           "email": {
@@ -801778,7 +802243,7 @@
             "$ref": "#/components/schemas/tunnel_config_src-2"
           },
           "tunnel_id": {
-            "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            "$ref": "#/components/schemas/tunnel_tunnel_id-2"
           },
           "version": {
             "$ref": "#/components/schemas/tunnel_config_version-2"
@@ -801928,7 +802393,7 @@
             "$ref": "#/components/schemas/tunnel_hostname_record_id"
           },
           "tunnel_id": {
-            "$ref": "#/components/schemas/tunnel_tunnel_id-2"
+            "$ref": "#/components/schemas/tunnel_tunnel_id-3"
           }
         },
         "required": [
@@ -802041,7 +802506,7 @@
             ]
           },
           "tunnel_id": {
-            "$ref": "#/components/schemas/tunnel_tunnel_id-2"
+            "$ref": "#/components/schemas/tunnel_tunnel_id-3"
           },
           "tunnel_name": {
             "$ref": "#/components/schemas/tunnel_tunnel_name-2"
@@ -802246,7 +802711,7 @@
             "$ref": "#/components/schemas/tunnel_mesh_ha_mode"
           },
           "tunnel_id": {
-            "$ref": "#/components/schemas/tunnel_tunnel_id-3"
+            "$ref": "#/components/schemas/tunnel_tunnel_id-2"
           },
           "updated_at": {
             "$ref": "#/components/schemas/tunnel_updated_at"
@@ -803090,7 +803555,7 @@
         "format": "uuid",
         "example": "f70ff985-a4ef-4643-bbbc-4a0ed4fc8415",
         "maxLength": 36,
-        "x-auditable": true
+        "readOnly": true
       },
       "tunnel_tunnel_id-3": {
         "description": "UUID of the tunnel.",
@@ -803098,7 +803563,7 @@
         "format": "uuid",
         "example": "f70ff985-a4ef-4643-bbbc-4a0ed4fc8415",
         "maxLength": 36,
-        "readOnly": true
+        "x-auditable": true
       },
       "tunnel_tunnel_name": {
         "description": "A user-friendly name for a tunnel.",
