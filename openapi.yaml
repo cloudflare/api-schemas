@@ -237758,6 +237758,7 @@ paths:
         - $ref: '#/components/parameters/secrets-store_page'
         - $ref: '#/components/parameters/secrets-store_per_page'
         - $ref: '#/components/parameters/secrets-store_store_order'
+        - $ref: '#/components/parameters/secrets-store_store_search'
       responses:
         '200':
           description: List account stores response.
@@ -285729,12 +285730,15 @@ paths:
                         created_on:
                           type: string
                           format: date-time
+                        grouped:
+                          description: Whether the limit applies to each group value separately. A step names a grouped key as `{ key, group }`. Set on creation and never changes.
+                          type: boolean
                         id:
                           description: Stable identifier of the concurrency key.
                           type: string
                           format: uuid
                         limit:
-                          description: Maximum number of steps that may concurrently hold this key.
+                          description: Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.
                           type: integer
                           exclusiveMinimum: true
                           maximum: 9007199254740991
@@ -285748,6 +285752,7 @@ paths:
                         - id
                         - name
                         - limit
+                        - grouped
                         - created_on
                       type: object
                   result_info:
@@ -285910,8 +285915,11 @@ paths:
             schema:
               type: object
               properties:
+                grouped:
+                  description: Whether the limit applies to each group value separately. A step names a grouped key as `{ key, group }`. Set on creation and never changes.
+                  type: boolean
                 limit:
-                  description: Maximum number of steps that may concurrently hold this key.
+                  description: Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.
                   type: integer
                   exclusiveMinimum: true
                   maximum: 9007199254740991
@@ -285963,12 +285971,15 @@ paths:
                       created_on:
                         type: string
                         format: date-time
+                      grouped:
+                        description: Whether the limit applies to each group value separately. A step names a grouped key as `{ key, group }`. Set on creation and never changes.
+                        type: boolean
                       id:
                         description: Stable identifier of the concurrency key.
                         type: string
                         format: uuid
                       limit:
-                        description: Maximum number of steps that may concurrently hold this key.
+                        description: Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.
                         type: integer
                         exclusiveMinimum: true
                         maximum: 9007199254740991
@@ -285982,6 +285993,7 @@ paths:
                       - id
                       - name
                       - limit
+                      - grouped
                       - created_on
                   result_info:
                     type: object
@@ -286086,7 +286098,7 @@ paths:
                   - errors
                   - result
         '409':
-          description: A concurrency key with this name already exists.
+          description: A deleted key of this name is still held by running steps and was of the other kind.
           content:
             application/json:
               schema:
@@ -286473,12 +286485,15 @@ paths:
                       created_on:
                         type: string
                         format: date-time
+                      grouped:
+                        description: Whether the limit applies to each group value separately. A step names a grouped key as `{ key, group }`. Set on creation and never changes.
+                        type: boolean
                       id:
                         description: Stable identifier of the concurrency key.
                         type: string
                         format: uuid
                       limit:
-                        description: Maximum number of steps that may concurrently hold this key.
+                        description: Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.
                         type: integer
                         exclusiveMinimum: true
                         maximum: 9007199254740991
@@ -286506,6 +286521,7 @@ paths:
                       - id
                       - name
                       - limit
+                      - grouped
                       - created_on
                       - referencing_workflows
                   result_info:
@@ -286713,7 +286729,7 @@ paths:
               type: object
               properties:
                 limit:
-                  description: Maximum number of steps that may concurrently hold this key.
+                  description: Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.
                   type: integer
                   exclusiveMinimum: true
                   maximum: 9007199254740991
@@ -286759,12 +286775,15 @@ paths:
                       created_on:
                         type: string
                         format: date-time
+                      grouped:
+                        description: Whether the limit applies to each group value separately. A step names a grouped key as `{ key, group }`. Set on creation and never changes.
+                        type: boolean
                       id:
                         description: Stable identifier of the concurrency key.
                         type: string
                         format: uuid
                       limit:
-                        description: Maximum number of steps that may concurrently hold this key.
+                        description: Maximum number of steps that may concurrently hold this key. On a grouped key this applies to each group value separately.
                         type: integer
                         exclusiveMinimum: true
                         maximum: 9007199254740991
@@ -286778,6 +286797,7 @@ paths:
                       - id
                       - name
                       - limit
+                      - grouped
                       - created_on
                   result_info:
                     type: object
@@ -444538,6 +444558,7 @@ components:
         enum:
           - asc
           - desc
+      x-auditable: true
     secrets-store_force:
       description: |
         When true, cascade-deletes all secrets in the store before deleting the store itself.
@@ -444548,6 +444569,7 @@ components:
       schema:
         type: boolean
         default: false
+      x-auditable: true
       x-fern-parameter-name: cascade
       x-forge-parameter-name: cascade
     secrets-store_order:
@@ -444563,6 +444585,7 @@ components:
           - created
           - modified
           - status
+      x-auditable: true
     secrets-store_page:
       description: Page number.
       in: query
@@ -444572,6 +444595,7 @@ components:
         example: 2
         minimum: 0
         multipleOf: 1
+      x-auditable: true
     secrets-store_per_page:
       description: Number of objects to return per page.
       in: query
@@ -444582,6 +444606,7 @@ components:
         maximum: 100
         minimum: 0
         multipleOf: 1
+      x-auditable: true
     secrets-store_scopes_query:
       description: Only secrets with the given scopes will be returned.
       explode: false
@@ -444600,6 +444625,7 @@ components:
             - agents
           type: string
       style: form
+      x-auditable: true
     secrets-store_search:
       description: Search secrets using a filter string, filtering across name and comment.
       in: query
@@ -444635,6 +444661,13 @@ components:
           - name
           - created
           - modified
+      x-auditable: true
+    secrets-store_store_search:
+      description: Search stores using a filter string, filtering across name.
+      in: query
+      name: search
+      schema:
+        type: string
     security-center_accountId:
       in: path
       name: account_id
@@ -544037,6 +544070,7 @@ components:
       example: 985e105f4ecef8ad9ca31a8372d0c353
       maxLength: 32
       readOnly: true
+      x-auditable: true
     secrets-store_api-response-collection:
       type: object
       allOf:
@@ -544200,6 +544234,7 @@ components:
           - websearch
           - agents
         type: string
+        x-auditable: true
       example:
         - workers
         - ai_gateway
@@ -544269,6 +544304,7 @@ components:
           - websearch
           - agents
         type: string
+        x-auditable: true
       example:
         - workers
         - ai_gateway
@@ -544279,6 +544315,7 @@ components:
       description: The name of the secret.
       type: string
       example: MY_API_KEY
+      x-auditable: true
     secrets-store_secret_response:
       allOf:
         - $ref: '#/components/schemas/secrets-store_api-response-single'
@@ -544337,6 +544374,7 @@ components:
       description: The name of the store.
       type: string
       example: service_x_keys
+      x-auditable: true
     secrets-store_store_response:
       allOf:
         - $ref: '#/components/schemas/secrets-store_api-response-collection'
