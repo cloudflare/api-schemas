@@ -501458,6 +501458,7 @@ components:
       example: US
       maxLength: 30
       nullable: true
+      x-auditable: false
     iam_create-account:
       type: object
       properties:
@@ -502079,6 +502080,7 @@ components:
                   type: string
                   example: cf-oauth-secret-new-example
                   readOnly: true
+                  x-auditable: false
                   x-forge-sensitive: true
                   x-sensitive: true
           type: object
@@ -502133,6 +502135,7 @@ components:
               type: string
               example: cf-oauth-secret-example
               readOnly: true
+              x-auditable: false
               x-forge-sensitive: true
               x-sensitive: true
           type: object
@@ -503907,6 +503910,7 @@ components:
       example: +1 123-123-1234
       maxLength: 20
       nullable: true
+      x-auditable: false
     iam_token_base:
       type: object
       properties:
@@ -504316,6 +504320,7 @@ components:
       maxLength: 80
       minLength: 40
       readOnly: true
+      x-auditable: false
       x-forge-sensitive: true
       x-sensitive: true
     iam_zipcode:
@@ -504324,6 +504329,7 @@ components:
       example: '12345'
       maxLength: 20
       nullable: true
+      x-auditable: false
     images_account_identifier:
       description: Account identifier tag.
       type: string
@@ -531428,7 +531434,7 @@ components:
               description: Access Key ID of an IAM credential (ideally scoped to a single S3 bucket).
               type: string
             bucket:
-              description: Name of the AWS S3 bucket.
+              description: Name of the AWS S3 bucket. 3-255 characters of letters, digits, `.`, `_` and `-`, starting and ending with a letter or digit, with no adjacent periods.
               type: string
               x-auditable: true
             provider:
@@ -531437,7 +531443,7 @@ components:
                 - aws
               x-auditable: true
             region:
-              description: AWS region containing the source S3 bucket.
+              description: AWS region containing the source S3 bucket, in AWS region format (for example `us-east-1`).
               type: string
               x-auditable: true
             secretAccessKey:
@@ -531489,11 +531495,11 @@ components:
               x-forge-sensitive: true
               x-sensitive: true
             accountName:
-              description: Name of the Azure Storage account.
+              description: Name of the Azure Storage account. 3-24 lowercase letters and digits.
               type: string
               x-auditable: true
             container:
-              description: Name of the Azure Blob Storage container.
+              description: Name of the Azure Blob Storage container. 3-63 lowercase letters, digits and single hyphens, starting and ending with a letter or digit, or one of `$root`, `$web`, `$logs`.
               type: string
               x-auditable: true
             provider:
@@ -531543,7 +531549,7 @@ components:
           type: object
           properties:
             bucket:
-              description: Name of the GCS bucket.
+              description: Name of the GCS bucket. Lowercase letters, digits, `.`, `_` and `-`, starting and ending with a letter or digit, with no adjacent periods; at least 3 and at most 63 characters, or 222 characters for dot-separated names with labels of at most 63 characters.
               type: string
               x-auditable: true
             clientEmail:
@@ -531599,7 +531605,18 @@ components:
               description: Access Key ID of an IAM credential (ideally scoped to a single S3 bucket).
               type: string
             bucketUrl:
-              description: URL to the S3-compatible API of the bucket.
+              description: |
+                URL to the S3-compatible API of the bucket.
+                Must be an `https://` URL. It must not contain credentials, a
+                query string or a fragment, and its hostname must not be an R2
+                or Cloudflare-internal host, `localhost`, a
+                `.local`/`.localdomain`/`.internal`/`.arpa` name, a
+                single-label name, or a
+                private, loopback, link-local or reserved IP address literal.
+                A URL containing `cloudflarestorage.com` anywhere is also
+                rejected. Hostnames are not resolved during validation.
+                Redirects from the source are only followed to URLs that meet
+                the same rules.
               type: string
               x-auditable: true
             provider:
