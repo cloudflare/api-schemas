@@ -466710,7 +466710,7 @@ components:
         - datasets
     analytics-sql_IntrospectionSampling:
       description: |
-        Whether the dataset is sampled. `unsampled` means every row is recorded. `adaptive` means Adaptive Bit Rate (ABR) sampling is applied, and aggregates must be weighted accordingly.
+        Whether the dataset is sampled. `unsampled` means every row is recorded. `adaptive` means Adaptive Bit Rate (ABR) sampling is applied: each stored row represents one or more original events. Aggregates that count, total, or average values (`COUNT(*)`, `countIf`, `SUM`, `AVG`, `topK`) apply the stored sample weight automatically. Do not weight them again by aggregating the weight column itself (usually `sampleInterval`): for example, `SUM(sampleInterval)` applies the weight twice and over-counts. Functions with an explicit weight argument (`quantileWeighted`, `topKWeighted`) use the weight the caller passes.
       type: string
       enum:
         - unsampled
@@ -466817,6 +466817,12 @@ components:
       description: Execution statistics. All counters are zero for queries authorized through Worker script grants.
       type: object
       properties:
+        abr_multiplier:
+          description: |
+            Sampling interval of the ABR tier that answered the query on the ClickHouse backend — the thinning factor of the ladder table that was queried, not the effective ratio of original rows represented by the returned rows (compute that with `COUNT(*) / SUM(1/sampleInterval)`; see the SQL reference). `1` means full resolution — an unsampled dataset, a full-resolution tier, a cached response, or no tier reported. Weighted aggregates such as `COUNT(*)` are already resolution-stable and must not be divided by this value. Log Explorer responses have no `statistics` envelope.
+          type: number
+          format: double
+          minimum: 1
         bytes_read:
           description: Number of source bytes read while executing the query.
           type: integer
@@ -466837,6 +466843,7 @@ components:
         - elapsed_ms
         - rows_read
         - bytes_read
+        - abr_multiplier
     analytics-sql_SqlQueryTimeRange:
       description: |
         Time bounds applied to the dataset's timestamp column. Do not include timestamp predicates in the SQL query when this field is present.
