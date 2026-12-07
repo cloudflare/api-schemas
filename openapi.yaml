@@ -9495,7 +9495,7 @@ paths:
       summary: Check whether a report can be appealed
       description: |-
         Returns whether the report is currently appealable, along with the signals behind that decision: whether it already has an open appeal, how many appeals have been submitted against it, and whether it has at least one mitigation that an appeal could reverse.
-        Report-level appeals are currently available only for DMCA (copyright) reports. For other report types this operation returns the same `404 Report not found` response as a report that does not exist for the account.
+        Report-level appeals are available for DMCA (copyright) reports, and for trademark reports where enabled. For other report types this operation returns the same `404 Report not found` response as a report that does not exist for the account.
       parameters:
         - name: account_id
           in: path
@@ -9554,7 +9554,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/abuse-reports_CloudflareAPIErrorResponse'
         '404':
-          description: The report was not found for this account, or its type does not support report-level appeals (currently DMCA reports only).
+          description: The report was not found for this account, or its type does not support report-level appeals (DMCA reports, and trademark reports where enabled).
           content:
             application/json:
               schema:
@@ -9940,7 +9940,7 @@ paths:
         Request a review of mitigations applied because of an abuse report, or submit a report-level appeal.
 
         - To request a review of specific mitigations, send `appeals` with the mitigation IDs and reasons. Repeating a request for a mitigation with an unresolved appeal is idempotent and returns that mitigation in the in-review state.
-        - To submit a report-level appeal, send `type` and, for a `counter_notice`, the counter-notice details in `data`. Report-level appeals are currently available only for DMCA (copyright) reports.
+        - To submit a report-level appeal, send `type` and, for a `counter_notice`, the counter-notice details in `data`. Report-level appeals are available for DMCA (copyright) reports, and for trademark reports where enabled.
       parameters:
         - name: account_id
           in: path
@@ -452927,12 +452927,13 @@ components:
         - removed
         - misclassified
     abuse-reports_AppealType:
-      description: The type of appeal being submitted.
+      description: The type of appeal being submitted. "misclassified" says the report is a mistake (shown as "False positive").
       type: string
       example: counter_notice
       enum:
         - counter_notice
         - content_removed
+        - misclassified
     abuse-reports_AuthErrorResponse:
       description: 'The Abuse Reports API returns this HTTP 401 authorization error after credentials pass authentication but fail the required Trust and Safety permission check or, for report submission, the account entitlement check. Submission entitlement failures return "Not entitled to use feature: Abuse Report API". Enterprise accounts have the entitlement by default; other accounts must request access.'
       type: object
@@ -453151,7 +453152,7 @@ components:
         Failed while reading from database Failed while writing to the database This service error will trigger an alert for Cloudflare engineers to investigate the cause resolve it.
       type: string
     abuse-reports_DMCACounterNotice:
-      description: Counter-notice details supporting an appeal.
+      description: Counter-notice details supporting an appeal. Used for a DMCA counter notice and for a trademark counter-statement.
       type: object
       properties:
         city:
@@ -453460,7 +453461,7 @@ components:
         - id
         - reason
     abuse-reports_MitigationAppealRequest:
-      description: Submit an appeal for a report. Provide either a list of mitigations to appeal, or an appeal type with its supporting details, but not both. When type is "counter_notice", the counter-notice details are required. A "content_removed" appeal takes an optional explanation instead and is accepted only while the report is in its Notice and Takedown notice period (`has_pending_notice` on the eligibility response). Reports that allow a single appeal (`max_appeals` of 1) never have a notice period and accept it whenever `appealable` is true.
+      description: Submit an appeal for a report. Provide either a list of mitigations to appeal, or an appeal type with its supporting details, but not both. When type is "counter_notice", the counter-notice details are required. "content_removed" and "misclassified" take an optional explanation instead. On DMCA and Trademark reports, "content_removed" is accepted only while the report is in its Notice and Takedown notice period (`has_pending_notice` on the eligibility response). Reports that allow a single appeal (`max_appeals` of 1) never have a notice period and accept it whenever `appealable` is true. Other report types accept "content_removed" whenever `appealable` is true. "misclassified" is not accepted on a report that is or was a DMCA report, or on a Trademark report with no recorded original type, and "counter_notice" is accepted only on DMCA and Trademark reports.
       type: object
       properties:
         appeals:
@@ -453471,7 +453472,7 @@ components:
         data:
           $ref: '#/components/schemas/abuse-reports_DMCACounterNotice'
         explanation:
-          description: Optional explanation for a "content_removed" appeal, such as how the content was removed. Not accepted for other appeal types.
+          description: Optional explanation for a "content_removed" appeal, such as how the content was removed, or for a "misclassified" appeal, such as why the report is a mistake. Not accepted for "counter_notice".
           type: string
           maxLength: 5000
         type:
