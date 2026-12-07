@@ -206811,7 +206811,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/managed-defense-vulnerability-discovery_FailureResponse'
         '410':
-          description: The scan request was rejected and no report will be produced (`report_not_produced`, code 10020).
+          description: The scan has no report. Either the scan request was rejected and no report will be produced (`report_not_produced`, code 10020), or the scan was superseded by another scan and has no published or withdrawn report (`report_superseded`, code 10022); the scan's `superseded_by` names the replacement.
           content:
             application/json:
               schema:
@@ -206999,7 +206999,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/managed-defense-vulnerability-discovery_FailureResponse'
         '410':
-          description: The scan request was rejected and no report will be produced (`report_not_produced`, code 10020).
+          description: The scan has no report. Either the scan request was rejected and no report will be produced (`report_not_produced`, code 10020), or the scan was superseded by another scan and has no published or withdrawn report (`report_superseded`, code 10022); the scan's `superseded_by` names the replacement.
           content:
             application/json:
               schema:
@@ -519959,6 +519959,12 @@ components:
         id:
           type: string
           format: uuid
+        initiated_by:
+          description: Who started the scan. `operator` marks a scan Cloudflare ran on the account's repositories and shared with the account; it was not created through this API.
+          type: string
+          enum:
+            - customer
+            - operator
         message:
           type: string
           maxLength: 1024
@@ -519995,6 +520001,11 @@ components:
           type: string
           format: date-time
           readOnly: true
+        superseded_by:
+          description: ID of the scan that replaced this one. Its replacement carries the reviewed results. While no report is published or withdrawn for this scan, its report routes return 410 `report_superseded` naming the replacement.
+          type: string
+          format: uuid
+          nullable: true
         telemetry_window:
           description: Telemetry interval persisted when the request was accepted. Absent only for requests accepted before defaults were persisted.
           allOf:
@@ -520008,6 +520019,8 @@ components:
         - completed_at
         - repositories
         - message
+        - initiated_by
+        - superseded_by
     managed-defense-vulnerability-discovery_ScanListResponse:
       allOf:
         - $ref: '#/components/schemas/managed-defense-vulnerability-discovery_PaginatedResponse'
