@@ -331862,7 +331862,7 @@
           {
             "name": "filter",
             "in": "query",
-            "description": "Filter applications using `key:value` format. Supported filter keys:\n- `name`: application name (for example, `name:HR`).\n- `id`: application ID (for example, `id:498`).\n- `human_id`: human-readable ID (for example, `human_id:HR`).\n- `hostname`: hostname or support domain (for example, `hostname:portal.example.com`).\n- `source`: application source name (for example, `source:cloudflare`).\n- `ip_subnet`: CIDR containment; returns applications where a stored subnet contains the search value (for example, `ip_subnet:10.0.1.5/32` matches `10.0.0.0/16`).\n- `category_id`: category ID (for example, `category_id:12`).\n- `category_name`: category name (for example, `category_name:HR`).\n- `supported`: supported Cloudflare product. Values: `GATEWAY`, `ACCESS`, `CASB`.\n- `review_status`: account-specific Gateway review status. Values: `approved`, `unapproved`, `in_review`, `unreviewed`.\n",
+            "description": "Filter applications using `key:value` format. Supported filter keys:\n- `name`: application name (for example, `name:HR`).\n- `id`: application ID (for example, `id:498`).\n- `human_id`: human-readable ID (for example, `human_id:HR`).\n- `hostname`: hostname or support domain (for example, `hostname:portal.example.com`).\n- `source`: application source name (for example, `source:cloudflare`).\n- `ip_subnet`: CIDR containment; returns applications where a stored subnet contains the search value (for example, `ip_subnet:10.0.1.5/32` matches `10.0.0.0/16`).\n- `category_id`: category ID (for example, `category_id:12`).\n- `category_name`: category name (for example, `category_name:HR`).\n- `supported`: supported Cloudflare product. Values: `GATEWAY`, `ACCESS`, `CASB`.\n- `review_status`: account-specific Gateway review status. Values: `approved`, `unapproved`, `in_review`, `unreviewed`.\n- `tag`: a tag the account set on the application. `tag:vc` matches the key-only tag `vc`, and `tag:env=prod` matches the key `env` with exactly the value `prod`. The key ends at the first `=`, and matching is case-sensitive. Repeat `tag` to require several tags: an application must carry all of them. At most 25 `tag` filters. Available only to accounts with application tags enabled; for other accounts `tag` is an unknown key.\n",
             "schema": {
               "type": "string"
             },
@@ -332602,6 +332602,128 @@
         "x-forge-availability": "generally-available",
         "x-forge-group-name": "accounts.applications",
         "x-forge-method-name": "references"
+      }
+    },
+    "/accounts/{account_id}/resource-library/applications/{id}/tags": {
+      "put": {
+        "operationId": "setResourceLibraryApplicationTags",
+        "summary": "Set application tags",
+        "description": "Replace the account's tags on an application. The request holds the full tag set: keys that are left out are removed, and an empty `tags` object removes every tag. An empty value makes a key-only tag.\nAny application available to the account can be tagged, including global applications. Tags belong to the account, so other accounts do not see them.\nTagging an application needs the same permission as editing it. Tag-based rules match tags exactly, by key and value, and are case-sensitive.\nWhen two requests for the same application overlap, the one that finishes last decides the tags, and the other may fail.\n",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "description": "Account ID.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "023e105f4ecef8ad9ca31a8372d0c353"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Application ID.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/alexandria_application_id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/alexandria_set_application_tags_request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The application's tags after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/alexandria_application_tags_response"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated principal does not have access to the requested account, or cannot edit applications.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/alexandria_api_response_common_failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The application is not available to the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/alexandria_api_response_common_failure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The account has reached its limit of tagged resources.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/alexandria_api_response_common_failure"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The tag service was unavailable or did not confirm the write. The tags may or may not have changed: if the service applied the write but its answer was lost, the new tags are in place. Sending the request again replaces the full tag set, so it is safe, but it also replaces any change made in between.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/alexandria_api_response_common_failure"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Set application tags response failure, such as an invalid key or value, or more tags than an application can hold.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/alexandria_api_response_common_failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_token": []
+          },
+          {
+            "api_email": [],
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Applications"
+        ],
+        "x-api-token-group": [
+          "Zero Trust Write",
+          "Resource Library Write"
+        ],
+        "x-fern-availability": "beta",
+        "x-fern-sdk-group-name": "accounts.applications.tags",
+        "x-fern-sdk-method-name": "update",
+        "x-forge-availability": "beta",
+        "x-forge-group-name": "accounts.applications.tags",
+        "x-forge-method-name": "update"
       }
     },
     "/accounts/{account_id}/resource-library/categories": {
@@ -674270,6 +674392,43 @@
         ],
         "x-stainless-collection-type": "set"
       },
+      "alexandria_application_tags": {
+        "description": "Tags as key-value pairs. An empty value makes a key-only tag.",
+        "type": "object",
+        "example": {
+          "env": "prod",
+          "vc": ""
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "alexandria_application_tags_response": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/alexandria_api-response-common"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "object",
+                "properties": {
+                  "tags": {
+                    "$ref": "#/components/schemas/alexandria_application_tags"
+                  }
+                },
+                "required": [
+                  "tags"
+                ]
+              }
+            },
+            "required": [
+              "result"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "alexandria_application_type": {
         "description": "Returns the application type.",
         "type": "string",
@@ -674625,6 +674784,18 @@
           "uniqueItems": true
         },
         "example": []
+      },
+      "alexandria_set_application_tags_request": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "$ref": "#/components/schemas/alexandria_application_tags"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "tags"
+        ]
       },
       "alexandria_update_application_request": {
         "description": "Update the network matchers for the application. The service preserves omitted\nmatcher lists; send an empty array to clear a list. The resulting application must\ncontain at least one hostname or IP subnet. Support domains and port/protocol pairs\ndo not satisfy this requirement.\nA NUL character (U+0000) in any string value returns `400`.\n",
