@@ -221548,17 +221548,21 @@ paths:
                   type: object
                   properties:
                     delivery_delay:
-                      description: Number of seconds to delay delivery of all messages to consumers.
                       type: integer
-                      example: 5
-                      maximum: 86400
-                      minimum: 0
+                      allOf:
+                        - $ref: '#/components/schemas/mq_queue-settings-delivery-delay'
+                      x-stainless-terraform-configurability: computed_optional
+                    delivery_paused:
+                      type: boolean
+                      allOf:
+                        - $ref: '#/components/schemas/mq_queue-settings-delivery-paused'
+                      x-stainless-terraform-configurability: computed_optional
                     message_retention_period:
-                      description: Number of seconds to retain unconsumed messages before they expire. The maximum is 86400 seconds (24 hours) on the Workers Free plan.
                       type: integer
-                      example: 3600
-                      maximum: 1209600
-                      minimum: 60
+                      allOf:
+                        - $ref: '#/components/schemas/mq_queue-settings-message-retention-period'
+                      x-stainless-terraform-configurability: computed_optional
+                  x-stainless-terraform-configurability: computed_optional
               required:
                 - queue_name
       responses:
@@ -527072,7 +527076,11 @@ components:
         queue_name:
           $ref: '#/components/schemas/mq_queue-name'
         settings:
-          $ref: '#/components/schemas/mq_queue-settings'
+          description: Delivery and message retention settings for the queue.
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/mq_queue-settings'
+          x-stainless-terraform-configurability: computed_optional
     mq_queue-batch:
       type: object
       properties:
@@ -527212,20 +527220,39 @@ components:
       type: object
       properties:
         delivery_delay:
-          description: Number of seconds to delay delivery of all messages to consumers.
-          type: number
-          example: 5
-          x-auditable: true
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/mq_queue-settings-delivery-delay'
+          x-stainless-terraform-configurability: computed_optional
         delivery_paused:
-          description: Indicates if message delivery to consumers is currently paused.
           type: boolean
-          example: true
-          x-auditable: true
+          allOf:
+            - $ref: '#/components/schemas/mq_queue-settings-delivery-paused'
+          x-stainless-terraform-configurability: computed_optional
         message_retention_period:
-          description: Number of seconds after which an unconsumed message will be delayed.
-          type: number
-          example: 345600
-          x-auditable: true
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/mq_queue-settings-message-retention-period'
+          x-stainless-terraform-configurability: computed_optional
+    mq_queue-settings-delivery-delay:
+      description: Number of seconds to delay delivery of all messages to consumers.
+      type: integer
+      example: 5
+      maximum: 86400
+      minimum: 0
+      x-auditable: true
+    mq_queue-settings-delivery-paused:
+      description: Indicates if this queue will attempt delivery of messages to any attached consumers.
+      type: boolean
+      example: false
+      x-auditable: true
+    mq_queue-settings-message-retention-period:
+      description: Number of seconds to retain unconsumed messages before they expire. The maximum is 86400 seconds (24 hours) on the Workers Free plan.
+      type: integer
+      example: 345600
+      maximum: 1209600
+      minimum: 60
+      x-auditable: true
     mq_r2-producer:
       type: object
       properties:
