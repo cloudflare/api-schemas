@@ -154137,7 +154137,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/cws_TenantNodeBody'
+              $ref: '#/components/schemas/cws_TenantNodeUpdateBody'
       responses:
         '200':
           description: OK
@@ -490600,6 +490600,31 @@ components:
           minLength: 1
         parent:
           description: Native ID of this node's parent. Required for non-root nodes and omitted for the root. The parent must be in the same structure and able to contain this node kind.
+          type: string
+          maxLength: 255
+      additionalProperties: false
+      required:
+        - node_kind
+        - native_id
+    cws_TenantNodeUpdateBody:
+      type: object
+      properties:
+        name:
+          description: Full replacement display name.
+          type: string
+          maxLength: 100
+        native_id:
+          description: Cloud-native identifier. Must match the existing immutable value.
+          type: string
+          maxLength: 255
+          minLength: 1
+        node_kind:
+          description: Position in the tree. Must match the existing immutable value.
+          type: string
+          maxLength: 64
+          minLength: 1
+        parent:
+          description: Full replacement parent native ID; omit for the root.
           type: string
           maxLength: 255
       additionalProperties: false
