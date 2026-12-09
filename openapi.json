@@ -139578,14 +139578,11 @@
           "Cloudflare Tunnel Write",
           "Cloudflare Tunnel Read"
         ],
-        "x-fern-audiences": [
-          "sdk"
-        ],
         "x-fern-availability": "generally-available",
-        "x-fern-sdk-group-name": "tunnel",
+        "x-fern-sdk-group-name": "tunnels",
         "x-fern-sdk-method-name": "list",
         "x-forge-availability": "generally-available",
-        "x-forge-group-name": "tunnel",
+        "x-forge-group-name": "tunnels",
         "x-forge-method-name": "list",
         "x-forge-oauth-scopes": [
           "teams-connector-cloudflared.read",
@@ -361039,10 +361036,10 @@
         ],
         "x-fern-availability": "generally-available",
         "x-fern-sdk-group-name": "tunnels",
-        "x-fern-sdk-method-name": "list",
+        "x-fern-sdk-method-name": "list-all",
         "x-forge-availability": "generally-available",
         "x-forge-group-name": "tunnels",
-        "x-forge-method-name": "list",
+        "x-forge-method-name": "list-all",
         "x-forge-oauth-scopes": [
           "teams-connector-cloudflared.read",
           "teams-connectors.read",
@@ -377151,8 +377148,8 @@
     "/accounts/{account_id}/warp_connector/{tunnel_id}/configurations": {
       "get": {
         "operationId": "cloudflare-tunnel-configuration-get-warp-connector-configuration",
-        "summary": "Get Mesh node HA configuration",
-        "description": "Gets the high-availability configuration for a Mesh node.",
+        "summary": "Get Mesh node configuration",
+        "description": "Gets the configuration for a Mesh node.",
         "parameters": [
           {
             "name": "account_id",
@@ -377173,7 +377170,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Get Mesh node HA configuration response",
+            "description": "Get Mesh node configuration response",
             "content": {
               "application/json": {
                 "schema": {
@@ -377183,7 +377180,7 @@
             }
           },
           "4XX": {
-            "description": "Get Mesh node HA configuration response failure",
+            "description": "Get Mesh node configuration response failure",
             "content": {
               "application/json": {
                 "schema": {
@@ -377229,8 +377226,8 @@
       },
       "put": {
         "operationId": "cloudflare-tunnel-configuration-update-warp-connector-configuration",
-        "summary": "Update Mesh node HA configuration",
-        "description": "Adds or updates the high-availability configuration for a Mesh node.",
+        "summary": "Update Mesh node configuration",
+        "description": "Adds or updates the configuration for a Mesh node.",
         "parameters": [
           {
             "name": "account_id",
@@ -377261,7 +377258,7 @@
         },
         "responses": {
           "200": {
-            "description": "Update Mesh node HA configuration response",
+            "description": "Update Mesh node configuration response",
             "content": {
               "application/json": {
                 "schema": {
@@ -377271,7 +377268,7 @@
             }
           },
           "4XX": {
-            "description": "Update Mesh node HA configuration response failure",
+            "description": "Update Mesh node configuration response failure",
             "content": {
               "application/json": {
                 "schema": {
@@ -377302,10 +377299,10 @@
         ],
         "x-fern-availability": "generally-available",
         "x-fern-sdk-group-name": "mesh.nodes.configurations",
-        "x-fern-sdk-method-name": "update",
+        "x-fern-sdk-method-name": "replace",
         "x-forge-availability": "generally-available",
         "x-forge-group-name": "mesh.nodes.configurations",
-        "x-forge-method-name": "update",
+        "x-forge-method-name": "replace",
         "x-forge-oauth-scopes": [
           "teams-connector-warp.write",
           "teams-connectors.write"
@@ -816748,6 +816745,10 @@
           },
           "ha_mode": {
             "$ref": "#/components/schemas/tunnel_mesh_ha_mode"
+          },
+          "nat_mode": {
+            "description": "Whether source NAT is enabled. If omitted, the existing value is left unchanged.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -816780,6 +816781,10 @@
           "ha_mode": {
             "$ref": "#/components/schemas/tunnel_mesh_ha_mode"
           },
+          "nat_mode": {
+            "description": "Whether source NAT is enabled.",
+            "type": "boolean"
+          },
           "tunnel_id": {
             "$ref": "#/components/schemas/tunnel_tunnel_id-2"
           },
@@ -816791,6 +816796,7 @@
           "tunnel_id",
           "configuration_version",
           "ha_mode",
+          "nat_mode",
           "created_at"
         ]
       },
