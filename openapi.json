@@ -425486,7 +425486,7 @@
       "get": {
         "operationId": "Organizations_getAccounts",
         "summary": "List organization accounts",
-        "description": "Retrieve the accounts immediately attached to a specific organization. Accounts\nattached to sub-organizations are not included. Use `page_token` and `page_size` for cursor\npagination. The default response uses Account fields;\n`Accept: application/json; legacy=true` requests the LegacyAccount representation.",
+        "description": "Retrieve the accounts attached to a specific organization. By default only accounts\nimmediately attached to the organization are returned and accounts attached to\nsub-organizations are not included. Set `include_descendants=true` to also return the\naccounts attached to every sub-organization below it, at any depth. Each account\ncarries `parent_organization_id`. Use `page_token` and `page_size` for cursor\npagination. The default response uses Account fields;\n`Accept: application/json; legacy=true` requests the LegacyAccount representation.",
         "parameters": [
           {
             "name": "Accept",
@@ -425635,6 +425635,16 @@
             "schema": {
               "type": "boolean",
               "default": true
+            },
+            "explode": false
+          },
+          {
+            "name": "include_descendants",
+            "in": "query",
+            "description": "When true, returns the accounts attached to the organization and to every\nsub-organization below it, at any depth. Use `parent_organization_id` on each\naccount to see where it is attached. Only active sub-organizations contribute\naccounts: the accounts attached directly to a deleted sub-organization are omitted,\neven with `status=deleted`, but active sub-organizations below it are still\nincluded. Page tokens from a subtree listing (`true`) cannot be used in a direct\nlisting (`false` or omitted), or the reverse. Does not apply to\n`GET /tenants/{tenant_id}/accounts`. Defaults to false.",
+            "schema": {
+              "type": "boolean",
+              "default": false
             },
             "explode": false
           },
@@ -426842,7 +426852,7 @@
       "post": {
         "operationId": "Members_create",
         "summary": "Create organization member",
-        "description": "Create a membership that grants access to a specific Organization.",
+        "description": "Create a membership that grants access to a specific Organization.\n\nOn HTTP 400, an error with code `1425` can include an optional `errors[].reason` for programmatic handling:\n\n- `EMAIL_REQUIRED`: supply an email.\n- `EMAIL_INVALID`: correct the email address.\n- `NO_ACTIVE_USER_FOR_EMAIL`: check the address or use one associated with an active Cloudflare user.\n- `SELF_INVITE`: remove the inviter's own address.\n- `RECIPIENT_NOT_ELIGIBLE`: remove the recipient, or contact Cloudflare Support for help with eligibility.\n\n`EMAIL_DUPLICATED_IN_REQUEST` applies only to batch creation. When present,\n`errors[].source.pointer` identifies the affected request field. For this operation, `/user/email`\nis relative to the `member` object. Callers must tolerate absent and unfamiliar reasons and use the\nhuman-readable `message` for guidance.\n\nExample response for an invalid email:\n\n```json\n{\n  \"success\": false,\n  \"errors\": [{\n    \"code\": 1425,\n    \"message\": \"Invalid member creation request: Email is not valid: not an email address\",\n    \"reason\": \"EMAIL_INVALID\",\n    \"source\": {\"pointer\": \"/user/email\"}\n  }],\n  \"messages\": [],\n  \"result\": null\n}\n```",
         "parameters": [
           {
             "name": "organization_id",
@@ -426909,7 +426919,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/organizations_V4ErrorResponse"
+                  "$ref": "#/components/schemas/organizations_MemberCreateErrorResponse"
                 }
               }
             }
@@ -427149,7 +427159,7 @@
       "post": {
         "operationId": "Members_batchCreate",
         "summary": "Batch create organization members",
-        "description": "Batch create multiple memberships that grant access to a specific Organization.",
+        "description": "Create multiple memberships in one organization.\n\nOn HTTP 400, an error with code `1425` can include an optional `errors[].reason` for programmatic handling:\n\n- `EMAIL_REQUIRED`: supply an email.\n- `EMAIL_INVALID`: correct the email address.\n- `EMAIL_DUPLICATED_IN_REQUEST`: the same email string appears more than once (case-sensitive); remove the repeated entry.\n- `NO_ACTIVE_USER_FOR_EMAIL`: check the address or use one associated with an active Cloudflare user.\n- `SELF_INVITE`: remove the inviter's own address.\n- `RECIPIENT_NOT_ELIGIBLE`: remove the recipient, or contact Cloudflare Support for help with eligibility.\n\nWhen present, `errors[].source.pointer` identifies the affected request field.\n`/members/1/user/email`, for example, identifies the second submitted email address. Indices are\nzero-based. Callers must tolerate absent and unfamiliar reasons and use the human-readable `message`\nfor guidance.\n\nIf any entry fails validation, no invitations are sent. Correct or remove the indicated entries, then\nresubmit the batch to invite the remaining users. One rejection can report multiple validation errors:\n\n```json\n{\n  \"success\": false,\n  \"errors\": [\n    {\n      \"code\": 1425,\n      \"message\": \"Invalid member creation request: Cannot invite self to organizations\",\n      \"reason\": \"SELF_INVITE\",\n      \"source\": {\"pointer\": \"/members/0/user/email\"}\n    },\n    {\n      \"code\": 1425,\n      \"message\": \"Invalid member creation request: No active user with email address of \\\"nobody@example.com\\\"\",\n      \"reason\": \"NO_ACTIVE_USER_FOR_EMAIL\",\n      \"source\": {\"pointer\": \"/members/1/user/email\"}\n    }\n  ],\n  \"messages\": [],\n  \"result\": null\n}\n```",
         "parameters": [
           {
             "name": "organization_id",
@@ -427219,7 +427229,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/organizations_V4ErrorResponse"
+                  "$ref": "#/components/schemas/organizations_MemberCreateErrorResponse"
                 }
               }
             }
@@ -568189,7 +568199,7 @@
       "get": {
         "operationId": "Tenants_listAccounts",
         "summary": "List tenant accounts",
-        "description": "Lists all Cloudflare accounts across this tenant's hierarchy using the legacy Account\nresponse shape. Use `GET /organizations/{organization_id}/accounts` to list only accounts\nimmediately attached to a specific Organization using the modern Account response shape.\nUse `page_token` and `page_size` for cursor pagination.",
+        "description": "Lists all Cloudflare accounts across this tenant's hierarchy using the legacy Account\nresponse shape. Use `GET /organizations/{organization_id}/accounts` to list accounts\nimmediately attached to a specific Organization (or, with `include_descendants=true`,\nattached anywhere in its subtree) using the modern Account response shape.\n`include_descendants` does not apply to this endpoint.\nUse `page_token` and `page_size` for cursor pagination.",
         "parameters": [
           {
             "name": "tenant_id",
@@ -765792,6 +765802,11 @@
             "type": "string",
             "nullable": true
           },
+          "parent_organization_id": {
+            "description": "ID of the organization the account is directly attached to. Not included in the\nLegacyAccount representation.",
+            "type": "string",
+            "example": "a7b9c3d2e8f4a1b5c6d0e9f2a3b7c4d8"
+          },
           "provisioning_mode": {
             "type": "string",
             "enum": [
@@ -766242,7 +766257,7 @@
             }
           },
           "policies": {
-            "description": "Direct policies of the membership. Present only for DSR members enrolled in Organization Roles.",
+            "description": "Direct policies of the membership. Omitted when Organization Roles are unavailable for this member.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/organizations_MemberPolicy"
@@ -766273,6 +766288,70 @@
           "meta",
           "create_time",
           "update_time"
+        ]
+      },
+      "organizations_MemberCreateError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/organizations_MemberCreateErrorSource"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "organizations_MemberCreateErrorResponse": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/organizations_MemberCreateError"
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/organizations_V4Message"
+            }
+          },
+          "result": {
+            "type": "object",
+            "nullable": true
+          },
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "errors",
+          "messages"
+        ]
+      },
+      "organizations_MemberCreateErrorSource": {
+        "type": "object",
+        "properties": {
+          "pointer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pointer"
         ]
       },
       "organizations_MemberID": {
