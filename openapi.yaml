@@ -481261,6 +481261,8 @@ components:
             The image for the current container placement, when one is available.
           allOf:
             - $ref: '#/components/schemas/cc_Image'
+        last_termination:
+          $ref: '#/components/schemas/cc_ContainerInstanceTermination'
         location:
           $ref: '#/components/schemas/cc_ContainerInstanceLocation'
         name:
@@ -481340,6 +481342,47 @@ components:
         - unhealthy
         - inactive
         - unknown
+    cc_ContainerInstanceTermination:
+      description: The most recent retained termination of this logical instance, independent of its current state. Shutdown attribution varies by runtime and may be unavailable.
+      type: object
+      properties:
+        exit_code:
+          description: The reported process exit code. Omitted when unknown.
+          type: integer
+        last_signal:
+          description: The last successful caller signal request. This does not establish that the signal caused termination.
+          type: object
+          properties:
+            requested_at:
+              $ref: '#/components/schemas/cc_ISO8601Timestamp'
+            signal:
+              type: integer
+              maximum: 64
+              minimum: 1
+          required:
+            - signal
+            - requested_at
+        placement_id:
+          type: string
+        requested_stop_reason:
+          description: The runtime stop reason requested by the host, before compatibility mapping.
+          type: string
+        runtime_reason:
+          description: The runtime's reported stop reason, when available.
+          type: string
+        shutdown_signal:
+          description: The signal received by the launcher when shutdown_trigger is launcher_signal.
+          type: integer
+          maximum: 64
+          minimum: 1
+        shutdown_trigger:
+          description: The observed request that initiated runtime shutdown, when known.
+          type: string
+        stopped_at:
+          $ref: '#/components/schemas/cc_ISO8601Timestamp'
+      required:
+        - placement_id
+        - stopped_at
     cc_ContainersAccountRegistryToken:
       description: Credentials returned for an authenticated registry configured on a Containers account.
       type: object
