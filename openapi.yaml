@@ -296758,8 +296758,11 @@ paths:
       operationId: Organizations_getAccounts
       summary: List organization accounts
       description: |-
-        Retrieve the accounts immediately attached to a specific organization. Accounts
-        attached to sub-organizations are not included. Use `page_token` and `page_size` for cursor
+        Retrieve the accounts attached to a specific organization. By default only accounts
+        immediately attached to the organization are returned and accounts attached to
+        sub-organizations are not included. Set `include_descendants=true` to also return the
+        accounts attached to every sub-organization below it, at any depth. Each account
+        carries `parent_organization_id`. Use `page_token` and `page_size` for cursor
         pagination. The default response uses Account fields;
         `Accept: application/json; legacy=true` requests the LegacyAccount representation.
       parameters:
@@ -296887,6 +296890,21 @@ paths:
           schema:
             type: boolean
             default: true
+          explode: false
+        - name: include_descendants
+          in: query
+          description: |-
+            When true, returns the accounts attached to the organization and to every
+            sub-organization below it, at any depth. Use `parent_organization_id` on each
+            account to see where it is attached. Only active sub-organizations contribute
+            accounts: the accounts attached directly to a deleted sub-organization are omitted,
+            even with `status=deleted`, but active sub-organizations below it are still
+            included. Page tokens from a subtree listing (`true`) cannot be used in a direct
+            listing (`false` or omitted), or the reverse. Does not apply to
+            `GET /tenants/{tenant_id}/accounts`. Defaults to false.
+          schema:
+            type: boolean
+            default: false
           explode: false
         - $ref: '#/components/parameters/organizations_PageTokenParamsPageToken'
         - $ref: '#/components/parameters/organizations_PageTokenParamsPageSize'
@@ -297739,7 +297757,37 @@ paths:
     post:
       operationId: Members_create
       summary: Create organization member
-      description: Create a membership that grants access to a specific Organization.
+      description: |-
+        Create a membership that grants access to a specific Organization.
+
+        On HTTP 400, an error with code `1425` can include an optional `errors[].reason` for programmatic handling:
+
+        - `EMAIL_REQUIRED`: supply an email.
+        - `EMAIL_INVALID`: correct the email address.
+        - `NO_ACTIVE_USER_FOR_EMAIL`: check the address or use one associated with an active Cloudflare user.
+        - `SELF_INVITE`: remove the inviter's own address.
+        - `RECIPIENT_NOT_ELIGIBLE`: remove the recipient, or contact Cloudflare Support for help with eligibility.
+
+        `EMAIL_DUPLICATED_IN_REQUEST` applies only to batch creation. When present,
+        `errors[].source.pointer` identifies the affected request field. For this operation, `/user/email`
+        is relative to the `member` object. Callers must tolerate absent and unfamiliar reasons and use the
+        human-readable `message` for guidance.
+
+        Example response for an invalid email:
+
+        ```json
+        {
+          "success": false,
+          "errors": [{
+            "code": 1425,
+            "message": "Invalid member creation request: Email is not valid: not an email address",
+            "reason": "EMAIL_INVALID",
+            "source": {"pointer": "/user/email"}
+          }],
+          "messages": [],
+          "result": null
+        }
+        ```
       parameters:
         - name: organization_id
           in: path
@@ -297785,7 +297833,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/organizations_V4ErrorResponse'
+                $ref: '#/components/schemas/organizations_MemberCreateErrorResponse'
         5XX:
           description: The request failed due to a server error.
           content:
@@ -297941,7 +297989,47 @@ paths:
     post:
       operationId: Members_batchCreate
       summary: Batch create organization members
-      description: Batch create multiple memberships that grant access to a specific Organization.
+      description: |-
+        Create multiple memberships in one organization.
+
+        On HTTP 400, an error with code `1425` can include an optional `errors[].reason` for programmatic handling:
+
+        - `EMAIL_REQUIRED`: supply an email.
+        - `EMAIL_INVALID`: correct the email address.
+        - `EMAIL_DUPLICATED_IN_REQUEST`: the same email string appears more than once (case-sensitive); remove the repeated entry.
+        - `NO_ACTIVE_USER_FOR_EMAIL`: check the address or use one associated with an active Cloudflare user.
+        - `SELF_INVITE`: remove the inviter's own address.
+        - `RECIPIENT_NOT_ELIGIBLE`: remove the recipient, or contact Cloudflare Support for help with eligibility.
+
+        When present, `errors[].source.pointer` identifies the affected request field.
+        `/members/1/user/email`, for example, identifies the second submitted email address. Indices are
+        zero-based. Callers must tolerate absent and unfamiliar reasons and use the human-readable `message`
+        for guidance.
+
+        If any entry fails validation, no invitations are sent. Correct or remove the indicated entries, then
+        resubmit the batch to invite the remaining users. One rejection can report multiple validation errors:
+
+        ```json
+        {
+          "success": false,
+          "errors": [
+            {
+              "code": 1425,
+              "message": "Invalid member creation request: Cannot invite self to organizations",
+              "reason": "SELF_INVITE",
+              "source": {"pointer": "/members/0/user/email"}
+            },
+            {
+              "code": 1425,
+              "message": "Invalid member creation request: No active user with email address of \"nobody@example.com\"",
+              "reason": "NO_ACTIVE_USER_FOR_EMAIL",
+              "source": {"pointer": "/members/1/user/email"}
+            }
+          ],
+          "messages": [],
+          "result": null
+        }
+        ```
       parameters:
         - name: organization_id
           in: path
@@ -297989,7 +298077,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/organizations_V4ErrorResponse'
+                $ref: '#/components/schemas/organizations_MemberCreateErrorResponse'
         5XX:
           description: The request failed due to a server error.
           content:
@@ -403084,8 +403172,10 @@ paths:
       summary: List tenant accounts
       description: |-
         Lists all Cloudflare accounts across this tenant's hierarchy using the legacy Account
-        response shape. Use `GET /organizations/{organization_id}/accounts` to list only accounts
-        immediately attached to a specific Organization using the modern Account response shape.
+        response shape. Use `GET /organizations/{organization_id}/accounts` to list accounts
+        immediately attached to a specific Organization (or, with `include_descendants=true`,
+        attached anywhere in its subtree) using the modern Account response shape.
+        `include_descendants` does not apply to this endpoint.
         Use `page_token` and `page_size` for cursor pagination.
       parameters:
         - name: tenant_id
@@ -530510,6 +530600,12 @@ components:
         name:
           type: string
           nullable: true
+        parent_organization_id:
+          description: |-
+            ID of the organization the account is directly attached to. Not included in the
+            LegacyAccount representation.
+          type: string
+          example: a7b9c3d2e8f4a1b5c6d0e9f2a3b7c4d8
         provisioning_mode:
           type: string
           enum:
@@ -530828,7 +530924,7 @@ components:
           additionalProperties:
             type: object
         policies:
-          description: Direct policies of the membership. Present only for DSR members enrolled in Organization Roles.
+          description: Direct policies of the membership. Omitted when Organization Roles are unavailable for this member.
           type: array
           items:
             $ref: '#/components/schemas/organizations_MemberPolicy'
@@ -530852,6 +530948,49 @@ components:
         - meta
         - create_time
         - update_time
+    organizations_MemberCreateError:
+      type: object
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+        reason:
+          type: string
+        source:
+          $ref: '#/components/schemas/organizations_MemberCreateErrorSource'
+      required:
+        - code
+        - message
+    organizations_MemberCreateErrorResponse:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/organizations_MemberCreateError'
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/organizations_V4Message'
+        result:
+          type: object
+          nullable: true
+        success:
+          type: boolean
+          enum:
+            - false
+      required:
+        - success
+        - errors
+        - messages
+    organizations_MemberCreateErrorSource:
+      type: object
+      properties:
+        pointer:
+          type: string
+      required:
+        - pointer
     organizations_MemberID:
       description: Organization Member ID
       type: string
