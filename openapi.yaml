@@ -91269,7 +91269,7 @@ paths:
                   required:
                     - selector
                 waitForTimeout:
-                  description: Waits for a specified timeout before continuing.
+                  description: Waits for a specified timeout before continuing. Must be less than `actionTimeout`, which is 60000 ms when unset.
                   type: number
                   maximum: 120000
               additionalProperties: false
@@ -91955,7 +91955,7 @@ paths:
                   required:
                     - selector
                 waitForTimeout:
-                  description: Waits for a specified timeout before continuing.
+                  description: Waits for a specified timeout before continuing. Must be less than `actionTimeout`, which is 60000 ms when unset.
                   type: number
                   maximum: 120000
               additionalProperties: false
@@ -92773,7 +92773,7 @@ paths:
                       required:
                         - selector
                     waitForTimeout:
-                      description: Waits for a specified timeout before continuing.
+                      description: Waits for a specified timeout before continuing. Must be less than `actionTimeout`, which is 60000 ms when unset.
                       type: number
                       maximum: 120000
                   required:
@@ -95952,7 +95952,7 @@ paths:
                   required:
                     - selector
                 waitForTimeout:
-                  description: Waits for a specified timeout before continuing.
+                  description: Waits for a specified timeout before continuing. Must be less than `actionTimeout`, which is 60000 ms when unset.
                   type: number
                   maximum: 120000
               additionalProperties: false
@@ -96642,7 +96642,7 @@ paths:
                   required:
                     - selector
                 waitForTimeout:
-                  description: Waits for a specified timeout before continuing.
+                  description: Waits for a specified timeout before continuing. Must be less than `actionTimeout`, which is 60000 ms when unset.
                   type: number
                   maximum: 120000
               additionalProperties: false
@@ -97322,7 +97322,7 @@ paths:
                   required:
                     - selector
                 waitForTimeout:
-                  description: Waits for a specified timeout before continuing.
+                  description: Waits for a specified timeout before continuing. Must be less than `actionTimeout`, which is 60000 ms when unset.
                   type: number
                   maximum: 120000
               additionalProperties: false
@@ -98099,7 +98099,7 @@ paths:
                   required:
                     - selector
                 waitForTimeout:
-                  description: Waits for a specified timeout before continuing.
+                  description: Waits for a specified timeout before continuing. Must be less than `actionTimeout`, which is 60000 ms when unset.
                   type: number
                   maximum: 120000
               additionalProperties: false
@@ -99038,7 +99038,7 @@ paths:
                   required:
                     - selector
                 waitForTimeout:
-                  description: Waits for a specified timeout before continuing.
+                  description: Waits for a specified timeout before continuing. Must be less than `actionTimeout`, which is 60000 ms when unset.
                   type: number
                   maximum: 120000
               additionalProperties: false
@@ -99831,7 +99831,7 @@ paths:
                   required:
                     - selector
                 waitForTimeout:
-                  description: Waits for a specified timeout before continuing.
+                  description: Waits for a specified timeout before continuing. Must be less than `actionTimeout`, which is 60000 ms when unset.
                   type: number
                   maximum: 120000
               additionalProperties: false
@@ -100134,11 +100134,26 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              cdp:
+                summary: CDP (no library)
+                value:
+                  code: 'async ({ send }) => (await send("Runtime.evaluate", { expression: "document.title", returnByValue: true })).result.value'
+              playwright:
+                summary: Playwright
+                value:
+                  code: async ({ page }) => await page.title()
+                  library: playwright
+              puppeteer:
+                summary: Puppeteer
+                value:
+                  code: async ({ page }) => await page.title()
+                  library: puppeteer
             schema:
               type: object
               properties:
                 code:
-                  description: Function body executed against the selected library's runner.
+                  description: A sync or async function expression, not a function body. Its return value is the result, and a returned promise is awaited first. Puppeteer passes { page, browser, request }, Playwright passes { page, context, browser, request }, and CDP passes { send, on, off, sessionId, targetId, request }.
                   type: string
                 library:
                   description: Library the script runs with. Defaults to raw CDP when omitted.
@@ -100565,11 +100580,26 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              cdp:
+                summary: CDP (no library)
+                value:
+                  code: 'async ({ send }) => (await send("Runtime.evaluate", { expression: "document.title", returnByValue: true })).result.value'
+              playwright:
+                summary: Playwright
+                value:
+                  code: async ({ page }) => await page.title()
+                  library: playwright
+              puppeteer:
+                summary: Puppeteer
+                value:
+                  code: async ({ page }) => await page.title()
+                  library: puppeteer
             schema:
               type: object
               properties:
                 code:
-                  description: Function body executed against the selected library's runner.
+                  description: A sync or async function expression, not a function body. Its return value is the result, and a returned promise is awaited first. Puppeteer passes { page, browser, request }, Playwright passes { page, context, browser, request }, and CDP passes { send, on, off, sessionId, targetId, request }.
                   type: string
                 library:
                   description: Library the script runs with. Defaults to raw CDP when omitted.
@@ -101483,7 +101513,7 @@ paths:
                   required:
                     - selector
                 waitForTimeout:
-                  description: Waits for a specified timeout before continuing.
+                  description: Waits for a specified timeout before continuing. Must be less than `actionTimeout`, which is 60000 ms when unset.
                   type: number
                   maximum: 120000
               additionalProperties: false
