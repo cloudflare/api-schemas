@@ -8520,7 +8520,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-8"
+                  "$ref": "#/components/schemas/access_response_collection-7"
                 }
               }
             }
@@ -9256,7 +9256,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-9"
+                  "$ref": "#/components/schemas/access_response_collection-8"
                 }
               }
             }
@@ -9742,7 +9742,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-9"
+                  "$ref": "#/components/schemas/access_response_collection-8"
                 }
               }
             }
@@ -10128,7 +10128,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-17"
+                  "$ref": "#/components/schemas/access_response_collection-16"
                 }
               }
             }
@@ -10205,7 +10205,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-15"
+                  "$ref": "#/components/schemas/access_response_collection-14"
                 }
               }
             }
@@ -11173,7 +11173,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-11"
+                  "$ref": "#/components/schemas/access_response_collection-10"
                 }
               }
             }
@@ -11616,10 +11616,74 @@
       }
     },
     "/accounts/{account_id}/access/gateway_ca": {
+      "delete": {
+        "operationId": "access-gateway-ca-delete-an-SSH-ca",
+        "summary": "Delete the SSH Certificate Authority (CA)",
+        "description": "Deletes the account's SSH Certificate Authority (CA). Succeeds, with an empty `id`, if the account has none.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/access_identifier"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Delete the SSH Certificate Authority (CA) response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_id_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Delete the SSH Certificate Authority (CA) response failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_token": []
+          },
+          {
+            "api_email": [],
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Gateway CA"
+        ],
+        "x-api-token-group": [
+          "Access: SSH Auditing Write",
+          "Zero Trust Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "zero-trust.access.infrastructure.ssh-ca",
+        "x-fern-sdk-method-name": "delete",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "zero-trust.access.infrastructure.ssh-ca",
+        "x-forge-method-name": "delete",
+        "x-forge-oauth-scopes": [
+          "access-ssh-auditing.write",
+          "teams.write"
+        ],
+        "x-forge-require-confirmation": "This deletes the account's SSH CA. SSH targets that trust it stop accepting Access for Infrastructure connections until a new CA is created and its public key is deployed to them."
+      },
       "get": {
         "operationId": "access-gateway-ca-list-SSH-ca",
-        "summary": "List SSH Certificate Authorities (CA)",
-        "description": "Lists SSH Certificate Authorities (CA).",
+        "summary": "Get the SSH Certificate Authority (CA)",
+        "description": "Gets the account's SSH Certificate Authority (CA). An account has at most one. Returns 404 with error code 12112 if the account has none.",
         "parameters": [
           {
             "name": "account_id",
@@ -11632,17 +11696,17 @@
         ],
         "responses": {
           "200": {
-            "description": "List SSH Certificate Authorities (CA) response",
+            "description": "Get the SSH Certificate Authority (CA) response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-7"
+                  "$ref": "#/components/schemas/access_single_response-8"
                 }
               }
             }
           },
           "4XX": {
-            "description": "List SSH Certificate Authorities (CA) response failure",
+            "description": "Get the SSH Certificate Authority (CA) response failure",
             "content": {
               "application/json": {
                 "schema": {
@@ -11672,10 +11736,10 @@
         ],
         "x-fern-availability": "generally-available",
         "x-fern-sdk-group-name": "zero-trust.access.infrastructure.ssh-ca",
-        "x-fern-sdk-method-name": "list",
+        "x-fern-sdk-method-name": "get",
         "x-forge-availability": "generally-available",
         "x-forge-group-name": "zero-trust.access.infrastructure.ssh-ca",
-        "x-forge-method-name": "list",
+        "x-forge-method-name": "get",
         "x-forge-oauth-scopes": [
           "access-ssh-auditing.read",
           "access-ssh-auditing.write",
@@ -11686,7 +11750,7 @@
       "post": {
         "operationId": "access-gateway-ca-add-an-SSH-ca",
         "summary": "Add a new SSH Certificate Authority (CA)",
-        "description": "Adds a new SSH Certificate Authority (CA).",
+        "description": "Adds a new SSH Certificate Authority (CA). An account has at most one. Returns 409 with error code 12114 if the account already has one.",
         "parameters": [
           {
             "name": "account_id",
@@ -11741,79 +11805,6 @@
         "x-forge-availability": "generally-available",
         "x-forge-group-name": "zero-trust.access.infrastructure.ssh-ca",
         "x-forge-method-name": "create",
-        "x-forge-oauth-scopes": [
-          "access-ssh-auditing.write",
-          "teams.write"
-        ]
-      }
-    },
-    "/accounts/{account_id}/access/gateway_ca/{certificate_id}": {
-      "delete": {
-        "operationId": "access-gateway-ca-delete-an-SSH-ca",
-        "summary": "Delete an SSH Certificate Authority (CA)",
-        "description": "Deletes an SSH Certificate Authority.",
-        "parameters": [
-          {
-            "name": "certificate_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/access_uuid"
-            }
-          },
-          {
-            "name": "account_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/access_identifier"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Delete an SSH Certificate Authority (CA) response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/access_id_response"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Delete an SSH Certificate Authority (CA) response failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/access_api-response-common-failure"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "api_token": []
-          },
-          {
-            "api_email": [],
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Gateway CA"
-        ],
-        "x-api-token-group": [
-          "Access: SSH Auditing Write",
-          "Zero Trust Write"
-        ],
-        "x-fern-availability": "generally-available",
-        "x-fern-sdk-group-name": "zero-trust.access.infrastructure.ssh-ca",
-        "x-fern-sdk-method-name": "delete",
-        "x-forge-availability": "generally-available",
-        "x-forge-group-name": "zero-trust.access.infrastructure.ssh-ca",
-        "x-forge-method-name": "delete",
         "x-forge-oauth-scopes": [
           "access-ssh-auditing.write",
           "teams.write"
@@ -14125,7 +14116,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-12"
+                  "$ref": "#/components/schemas/access_response_collection-11"
                 }
               }
             }
@@ -14239,7 +14230,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-13"
+                  "$ref": "#/components/schemas/access_response_collection-12"
                 }
               }
             }
@@ -15676,7 +15667,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-10"
+                  "$ref": "#/components/schemas/access_response_collection-9"
                 }
               }
             }
@@ -16671,7 +16662,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-14"
+                  "$ref": "#/components/schemas/access_response_collection-13"
                 }
               }
             }
@@ -17346,7 +17337,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-16"
+                  "$ref": "#/components/schemas/access_response_collection-15"
                 }
               }
             }
@@ -18527,7 +18518,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-25"
+                  "$ref": "#/components/schemas/access_response_collection-24"
                 }
               }
             }
@@ -575844,7 +575835,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-23"
+                  "$ref": "#/components/schemas/access_response_collection-22"
                 }
               }
             }
@@ -576010,7 +576001,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-21"
+                  "$ref": "#/components/schemas/access_response_collection-20"
                 }
               }
             }
@@ -576565,7 +576556,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-24"
+                  "$ref": "#/components/schemas/access_response_collection-23"
                 }
               }
             }
@@ -577383,7 +577374,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-22"
+                  "$ref": "#/components/schemas/access_response_collection-21"
                 }
               }
             }
@@ -577921,7 +577912,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-19"
+                  "$ref": "#/components/schemas/access_response_collection-18"
                 }
               }
             }
@@ -578332,7 +578323,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-18"
+                  "$ref": "#/components/schemas/access_response_collection-17"
                 }
               }
             }
@@ -579062,7 +579053,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-20"
+                  "$ref": "#/components/schemas/access_response_collection-19"
                 }
               }
             }
@@ -643030,7 +643021,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-8"
+                  "$ref": "#/components/schemas/access_response_collection-7"
                 }
               }
             }
@@ -643801,7 +643792,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/access_response_collection-9"
+                  "$ref": "#/components/schemas/access_response_collection-8"
                 }
               }
             }
@@ -672375,25 +672366,6 @@
               "result": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/access_reusable_policy_resp"
-                }
-              }
-            },
-            "type": "object"
-          }
-        ]
-      },
-      "access_response_collection-11": {
-        "type": "object",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/access_api-response-collection"
-          },
-          {
-            "properties": {
-              "result": {
-                "type": "array",
-                "items": {
                   "$ref": "#/components/schemas/access_custom_page_without_html"
                 }
               }
@@ -672402,7 +672374,7 @@
           }
         ]
       },
-      "access_response_collection-12": {
+      "access_response_collection-11": {
         "allOf": [
           {
             "$ref": "#/components/schemas/access_api-response-common"
@@ -672420,7 +672392,7 @@
           }
         ]
       },
-      "access_response_collection-13": {
+      "access_response_collection-12": {
         "allOf": [
           {
             "$ref": "#/components/schemas/access_api-response-collection"
@@ -672438,7 +672410,7 @@
           }
         ]
       },
-      "access_response_collection-14": {
+      "access_response_collection-13": {
         "type": "object",
         "allOf": [
           {
@@ -672457,7 +672429,7 @@
           }
         ]
       },
-      "access_response_collection-15": {
+      "access_response_collection-14": {
         "type": "object",
         "allOf": [
           {
@@ -672476,7 +672448,7 @@
           }
         ]
       },
-      "access_response_collection-16": {
+      "access_response_collection-15": {
         "type": "object",
         "allOf": [
           {
@@ -672495,7 +672467,7 @@
           }
         ]
       },
-      "access_response_collection-17": {
+      "access_response_collection-16": {
         "type": "object",
         "allOf": [
           {
@@ -672524,7 +672496,7 @@
           }
         ]
       },
-      "access_response_collection-18": {
+      "access_response_collection-17": {
         "type": "object",
         "allOf": [
           {
@@ -672592,7 +672564,7 @@
           }
         ]
       },
-      "access_response_collection-19": {
+      "access_response_collection-18": {
         "type": "object",
         "allOf": [
           {
@@ -672604,6 +672576,25 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/access_groups-3"
+                }
+              }
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "access_response_collection-19": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/access_api-response-collection"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/access_service-tokens-2"
                 }
               }
             },
@@ -672641,7 +672632,7 @@
               "result": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/access_service-tokens-2"
+                  "$ref": "#/components/schemas/access_ca-2"
                 }
               }
             },
@@ -672660,7 +672651,7 @@
               "result": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/access_ca-2"
+                  "$ref": "#/components/schemas/access_certificates-3"
                 }
               }
             },
@@ -672679,7 +672670,7 @@
               "result": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/access_certificates-3"
+                  "$ref": "#/components/schemas/access_apps"
                 }
               }
             },
@@ -672698,25 +672689,6 @@
               "result": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/access_apps"
-                }
-              }
-            },
-            "type": "object"
-          }
-        ]
-      },
-      "access_response_collection-24": {
-        "type": "object",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/access_api-response-collection"
-          },
-          {
-            "properties": {
-              "result": {
-                "type": "array",
-                "items": {
                   "$ref": "#/components/schemas/access_policies"
                 }
               }
@@ -672725,7 +672697,7 @@
           }
         ]
       },
-      "access_response_collection-25": {
+      "access_response_collection-24": {
         "type": "object",
         "allOf": [
           {
@@ -672857,7 +672829,7 @@
               "result": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/access_certificates-2"
+                  "$ref": "#/components/schemas/access_app_response"
                 }
               }
             },
@@ -672876,7 +672848,7 @@
               "result": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/access_app_response"
+                  "$ref": "#/components/schemas/access_app_policy_result"
                 }
               }
             },
@@ -672895,7 +672867,7 @@
               "result": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/access_app_policy_result"
+                  "$ref": "#/components/schemas/access_reusable_policy_resp"
                 }
               }
             },
