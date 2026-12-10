@@ -31331,6 +31331,7 @@ paths:
                           items:
                             properties:
                               authorization:
+                                description: "Names the Secrets Store secret that holds the collector's Authorization header value: `<id>_otel_<authorization>` on a gateway whose `secret_name_format` is `id`, `cf-aig-<internal_id>-otel-<authorization>` on `internal_id`."
                                 type: string
                                 maxLength: 256
                               content_type:
@@ -31396,12 +31397,17 @@ paths:
                           nullable: true
                           x-auditable: true
                         secret_name_format:
-                          description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`."
+                          description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`, for example `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default`, and a custom provider's keys are named by its `id`. Set on create only. Without it, a new gateway gets the account's default. `internal_id` is not available to every account yet."
                           type: string
                           enum:
                             - id
                             - internal_id
                           x-auditable: true
+                          x-stainless-terraform-configurability: computed
+                        secret_name_prefix:
+                          description: 'What every Secrets Store secret name this gateway reads starts with: `<id>_` on `secret_name_format` `id`, `cf-aig-<internal_id>-` on `internal_id`. The rest of a name also depends on `secret_name_format`.'
+                          type: string
+                          readOnly: true
                           x-stainless-terraform-configurability: computed
                         spend_limits:
                           type: object
@@ -31924,6 +31930,7 @@ paths:
                   items:
                     properties:
                       authorization:
+                        description: "Names the Secrets Store secret that holds the collector's Authorization header value: `<id>_otel_<authorization>` on a gateway whose `secret_name_format` is `id`, `cf-aig-<internal_id>-otel-<authorization>` on `internal_id`."
                         type: string
                         maxLength: 256
                       content_type:
@@ -31988,6 +31995,14 @@ paths:
                   minimum: 1
                   nullable: true
                   x-auditable: true
+                secret_name_format:
+                  description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`, for example `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default`, and a custom provider's keys are named by its `id`. Set on create only. Without it, a new gateway gets the account's default. `internal_id` is not available to every account yet."
+                  type: string
+                  enum:
+                    - id
+                    - internal_id
+                  x-auditable: true
+                  x-stainless-terraform-configurability: computed
                 spend_limits:
                   type: object
                   nullable: true
@@ -32459,6 +32474,7 @@ paths:
                         items:
                           properties:
                             authorization:
+                              description: "Names the Secrets Store secret that holds the collector's Authorization header value: `<id>_otel_<authorization>` on a gateway whose `secret_name_format` is `id`, `cf-aig-<internal_id>-otel-<authorization>` on `internal_id`."
                               type: string
                               maxLength: 256
                             content_type:
@@ -32524,12 +32540,17 @@ paths:
                         nullable: true
                         x-auditable: true
                       secret_name_format:
-                        description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`."
+                        description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`, for example `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default`, and a custom provider's keys are named by its `id`. Set on create only. Without it, a new gateway gets the account's default. `internal_id` is not available to every account yet."
                         type: string
                         enum:
                           - id
                           - internal_id
                         x-auditable: true
+                        x-stainless-terraform-configurability: computed
+                      secret_name_prefix:
+                        description: 'What every Secrets Store secret name this gateway reads starts with: `<id>_` on `secret_name_format` `id`, `cf-aig-<internal_id>-` on `internal_id`. The rest of a name also depends on `secret_name_format`.'
+                        type: string
+                        readOnly: true
                         x-stainless-terraform-configurability: computed
                       spend_limits:
                         type: object
@@ -39211,6 +39232,7 @@ paths:
                           type: string
                           format: date-time
                         provider_slug:
+                          description: The provider the key is for, such as `openai`. On a gateway whose `secret_name_format` is `internal_id`, a custom provider's keys are stored under its `id`, not `custom-<slug>`.
                           type: string
                         rate_limit:
                           type: number
@@ -39219,6 +39241,11 @@ paths:
                           default: 60
                         secret_id:
                           type: string
+                        secret_name:
+                          description: The name of the Secrets Store secret the gateway reads this config's key from, for example `my-gateway_openai_default` on a gateway whose `secret_name_format` is `id`, or `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default` on `internal_id`. A Google Vertex key also has two parts, named with `_part_1` and `_part_2` added on `id`, or `-part-1` and `-part-2` on `internal_id`. Absent for a config that holds no key.
+                          type: string
+                          readOnly: true
+                          x-stainless-terraform-configurability: computed
                         secret_preview:
                           type: string
                       required:
@@ -39361,6 +39388,7 @@ paths:
                     default_config:
                       type: boolean
                     provider_slug:
+                      description: The provider the key is for, such as `openai`. On a gateway whose `secret_name_format` is `internal_id`, a custom provider's keys are stored under its `id`, not `custom-<slug>`.
                       type: string
                     rate_limit:
                       type: number
@@ -39368,7 +39396,7 @@ paths:
                       type: number
                       default: 60
                     secret:
-                      description: Provider API key to store in the Secrets Store configured on the gateway.
+                      description: Provider API key to store in the Secrets Store configured on the gateway, under the name the response's `secret_name` gives. Omit it to use a secret already stored under that name.
                       type: string
                       x-auditable: false
                       x-forge-sensitive: true
@@ -39454,6 +39482,7 @@ paths:
                         type: string
                         format: date-time
                       provider_slug:
+                        description: The provider the key is for, such as `openai`. On a gateway whose `secret_name_format` is `internal_id`, a custom provider's keys are stored under its `id`, not `custom-<slug>`.
                         type: string
                       rate_limit:
                         type: number
@@ -39462,6 +39491,11 @@ paths:
                         default: 60
                       secret_id:
                         type: string
+                      secret_name:
+                        description: The name of the Secrets Store secret the gateway reads this config's key from, for example `my-gateway_openai_default` on a gateway whose `secret_name_format` is `id`, or `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default` on `internal_id`. A Google Vertex key also has two parts, named with `_part_1` and `_part_2` added on `id`, or `-part-1` and `-part-2` on `internal_id`. Absent for a config that holds no key.
+                        type: string
+                        readOnly: true
+                        x-stainless-terraform-configurability: computed
                       secret_preview:
                         type: string
                     required:
@@ -39635,6 +39669,7 @@ paths:
                         type: string
                         format: date-time
                       provider_slug:
+                        description: The provider the key is for, such as `openai`. On a gateway whose `secret_name_format` is `internal_id`, a custom provider's keys are stored under its `id`, not `custom-<slug>`.
                         type: string
                       rate_limit:
                         type: number
@@ -39643,6 +39678,11 @@ paths:
                         default: 60
                       secret_id:
                         type: string
+                      secret_name:
+                        description: The name of the Secrets Store secret the gateway reads this config's key from, for example `my-gateway_openai_default` on a gateway whose `secret_name_format` is `id`, or `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default` on `internal_id`. A Google Vertex key also has two parts, named with `_part_1` and `_part_2` added on `id`, or `-part-1` and `-part-2` on `internal_id`. Absent for a config that holds no key.
+                        type: string
+                        readOnly: true
+                        x-stainless-terraform-configurability: computed
                       secret_preview:
                         type: string
                     required:
@@ -39810,6 +39850,7 @@ paths:
                         type: string
                         format: date-time
                       provider_slug:
+                        description: The provider the key is for, such as `openai`. On a gateway whose `secret_name_format` is `internal_id`, a custom provider's keys are stored under its `id`, not `custom-<slug>`.
                         type: string
                       rate_limit:
                         type: number
@@ -39818,6 +39859,11 @@ paths:
                         default: 60
                       secret_id:
                         type: string
+                      secret_name:
+                        description: The name of the Secrets Store secret the gateway reads this config's key from, for example `my-gateway_openai_default` on a gateway whose `secret_name_format` is `id`, or `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default` on `internal_id`. A Google Vertex key also has two parts, named with `_part_1` and `_part_2` added on `id`, or `-part-1` and `-part-2` on `internal_id`. Absent for a config that holds no key.
+                        type: string
+                        readOnly: true
+                        x-stainless-terraform-configurability: computed
                       secret_preview:
                         type: string
                     required:
@@ -40000,6 +40046,7 @@ paths:
                         type: string
                         format: date-time
                       provider_slug:
+                        description: The provider the key is for, such as `openai`. On a gateway whose `secret_name_format` is `internal_id`, a custom provider's keys are stored under its `id`, not `custom-<slug>`.
                         type: string
                       rate_limit:
                         type: number
@@ -40008,6 +40055,11 @@ paths:
                         default: 60
                       secret_id:
                         type: string
+                      secret_name:
+                        description: The name of the Secrets Store secret the gateway reads this config's key from, for example `my-gateway_openai_default` on a gateway whose `secret_name_format` is `id`, or `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default` on `internal_id`. A Google Vertex key also has two parts, named with `_part_1` and `_part_2` added on `id`, or `-part-1` and `-part-2` on `internal_id`. Absent for a config that holds no key.
+                        type: string
+                        readOnly: true
+                        x-stainless-terraform-configurability: computed
                       secret_preview:
                         type: string
                     required:
@@ -44504,6 +44556,7 @@ paths:
                         items:
                           properties:
                             authorization:
+                              description: "Names the Secrets Store secret that holds the collector's Authorization header value: `<id>_otel_<authorization>` on a gateway whose `secret_name_format` is `id`, `cf-aig-<internal_id>-otel-<authorization>` on `internal_id`."
                               type: string
                               maxLength: 256
                             content_type:
@@ -44569,12 +44622,17 @@ paths:
                         nullable: true
                         x-auditable: true
                       secret_name_format:
-                        description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`."
+                        description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`, for example `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default`, and a custom provider's keys are named by its `id`. Set on create only. Without it, a new gateway gets the account's default. `internal_id` is not available to every account yet."
                         type: string
                         enum:
                           - id
                           - internal_id
                         x-auditable: true
+                        x-stainless-terraform-configurability: computed
+                      secret_name_prefix:
+                        description: 'What every Secrets Store secret name this gateway reads starts with: `<id>_` on `secret_name_format` `id`, `cf-aig-<internal_id>-` on `internal_id`. The rest of a name also depends on `secret_name_format`.'
+                        type: string
+                        readOnly: true
                         x-stainless-terraform-configurability: computed
                       spend_limits:
                         type: object
@@ -45167,6 +45225,7 @@ paths:
                         items:
                           properties:
                             authorization:
+                              description: "Names the Secrets Store secret that holds the collector's Authorization header value: `<id>_otel_<authorization>` on a gateway whose `secret_name_format` is `id`, `cf-aig-<internal_id>-otel-<authorization>` on `internal_id`."
                               type: string
                               maxLength: 256
                             content_type:
@@ -45232,12 +45291,17 @@ paths:
                         nullable: true
                         x-auditable: true
                       secret_name_format:
-                        description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`."
+                        description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`, for example `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default`, and a custom provider's keys are named by its `id`. Set on create only. Without it, a new gateway gets the account's default. `internal_id` is not available to every account yet."
                         type: string
                         enum:
                           - id
                           - internal_id
                         x-auditable: true
+                        x-stainless-terraform-configurability: computed
+                      secret_name_prefix:
+                        description: 'What every Secrets Store secret name this gateway reads starts with: `<id>_` on `secret_name_format` `id`, `cf-aig-<internal_id>-` on `internal_id`. The rest of a name also depends on `secret_name_format`.'
+                        type: string
+                        readOnly: true
                         x-stainless-terraform-configurability: computed
                       spend_limits:
                         type: object
@@ -45790,6 +45854,7 @@ paths:
                   items:
                     properties:
                       authorization:
+                        description: "Names the Secrets Store secret that holds the collector's Authorization header value: `<id>_otel_<authorization>` on a gateway whose `secret_name_format` is `id`, `cf-aig-<internal_id>-otel-<authorization>` on `internal_id`."
                         type: string
                         maxLength: 256
                       content_type:
@@ -46323,6 +46388,7 @@ paths:
                         items:
                           properties:
                             authorization:
+                              description: "Names the Secrets Store secret that holds the collector's Authorization header value: `<id>_otel_<authorization>` on a gateway whose `secret_name_format` is `id`, `cf-aig-<internal_id>-otel-<authorization>` on `internal_id`."
                               type: string
                               maxLength: 256
                             content_type:
@@ -46388,12 +46454,17 @@ paths:
                         nullable: true
                         x-auditable: true
                       secret_name_format:
-                        description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`."
+                        description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`, for example `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default`, and a custom provider's keys are named by its `id`. Set on create only. Without it, a new gateway gets the account's default. `internal_id` is not available to every account yet."
                         type: string
                         enum:
                           - id
                           - internal_id
                         x-auditable: true
+                        x-stainless-terraform-configurability: computed
+                      secret_name_prefix:
+                        description: 'What every Secrets Store secret name this gateway reads starts with: `<id>_` on `secret_name_format` `id`, `cf-aig-<internal_id>-` on `internal_id`. The rest of a name also depends on `secret_name_format`.'
+                        type: string
+                        readOnly: true
                         x-stainless-terraform-configurability: computed
                       spend_limits:
                         type: object
