@@ -301930,6 +301930,7 @@
                               "component_id": "common/name_integration",
                               "is_used_in_create": true,
                               "is_used_in_update": true,
+                              "is_used_in_use_case_update": false,
                               "parameters": null,
                               "type": "component"
                             },
@@ -301938,6 +301939,7 @@
                               "dynamic_content": null,
                               "is_used_in_create": true,
                               "is_used_in_update": false,
+                              "is_used_in_use_case_update": false,
                               "title": "Authorize Application",
                               "type": "oauth_redirect"
                             }
@@ -766464,7 +766466,7 @@
             "type": "string"
           },
           "steps": {
-            "description": "Ordered list of setup steps. Each step/field is flagged `is_used_in_create`/`is_used_in_update` for whether it belongs to the one-time create flow, the credential-update (PATCH) flow for an existing integration, or both.",
+            "description": "Ordered list of setup steps. Each step is flagged `is_used_in_create`/`is_used_in_update`/`is_used_in_use_case_update` for whether it belongs to the one-time create flow, the credential-update (PATCH) flow, the use-case change flow of an existing integration, or a combination. Fields carry only the first two flags.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/one_SetupFlowStep"
@@ -766528,6 +766530,10 @@
             "description": "Whether this step is shown when fixing an existing integration's credentials (e.g. a re-authorize/delete-and-recreate instruction, or a step holding a patchable field).",
             "type": "boolean"
           },
+          "is_used_in_use_case_update": {
+            "description": "Whether this step is shown when the use cases of an existing integration change (e.g. a manual action the user must take outside the product).",
+            "type": "boolean"
+          },
           "parameters": {
             "description": "Component parameters (for component type).",
             "additionalProperties": {
@@ -766554,6 +766560,7 @@
         "required": [
           "is_used_in_create",
           "is_used_in_update",
+          "is_used_in_use_case_update",
           "type"
         ]
       },
