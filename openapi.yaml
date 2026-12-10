@@ -81,7 +81,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-8'
+                $ref: '#/components/schemas/access_response_collection-7'
         4XX:
           description: List Access applications response failure
           content:
@@ -523,7 +523,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-9'
+                $ref: '#/components/schemas/access_response_collection-8'
         4XX:
           description: List Access application policies response failure
           content:
@@ -15133,7 +15133,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-8'
+                $ref: '#/components/schemas/access_response_collection-7'
         4XX:
           description: List Access applications response failure
           content:
@@ -15557,7 +15557,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-9'
+                $ref: '#/components/schemas/access_response_collection-8'
         4XX:
           description: List Access application policies response failure
           content:
@@ -15874,7 +15874,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-9'
+                $ref: '#/components/schemas/access_response_collection-8'
         4XX:
           description: Convert an Access application policy to a reusable policy failure.
           content:
@@ -16179,7 +16179,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-17'
+                $ref: '#/components/schemas/access_response_collection-16'
         4XX:
           description: List authenticator device AAGUIDs response failure
           content:
@@ -16233,7 +16233,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-15'
+                $ref: '#/components/schemas/access_response_collection-14'
         4XX:
           description: List Bookmark applications response failure
           content:
@@ -16877,7 +16877,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-11'
+                $ref: '#/components/schemas/access_response_collection-10'
         4XX:
           description: List custom pages response failure
           content:
@@ -17160,10 +17160,52 @@ paths:
         - access-custom-page.write
         - teams.write
   /accounts/{account_id}/access/gateway_ca:
+    delete:
+      operationId: access-gateway-ca-delete-an-SSH-ca
+      summary: Delete the SSH Certificate Authority (CA)
+      description: Deletes the account's SSH Certificate Authority (CA). Succeeds, with an empty `id`, if the account has none.
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/access_identifier'
+      responses:
+        '202':
+          description: Delete the SSH Certificate Authority (CA) response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/access_id_response'
+        4XX:
+          description: Delete the SSH Certificate Authority (CA) response failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/access_api-response-common-failure'
+      security:
+        - api_token: []
+        - api_email: []
+          api_key: []
+      tags:
+        - Gateway CA
+      x-api-token-group:
+        - 'Access: SSH Auditing Write'
+        - Zero Trust Write
+      x-fern-availability: generally-available
+      x-fern-sdk-group-name: zero-trust.access.infrastructure.ssh-ca
+      x-fern-sdk-method-name: delete
+      x-forge-availability: generally-available
+      x-forge-group-name: zero-trust.access.infrastructure.ssh-ca
+      x-forge-method-name: delete
+      x-forge-oauth-scopes:
+        - access-ssh-auditing.write
+        - teams.write
+      x-forge-require-confirmation: This deletes the account's SSH CA. SSH targets that trust it stop accepting Access for Infrastructure connections until a new CA is created and its public key is deployed to them.
     get:
       operationId: access-gateway-ca-list-SSH-ca
-      summary: List SSH Certificate Authorities (CA)
-      description: Lists SSH Certificate Authorities (CA).
+      summary: Get the SSH Certificate Authority (CA)
+      description: Gets the account's SSH Certificate Authority (CA). An account has at most one. Returns 404 with error code 12112 if the account has none.
       parameters:
         - name: account_id
           in: path
@@ -17172,13 +17214,13 @@ paths:
             $ref: '#/components/schemas/access_identifier'
       responses:
         '200':
-          description: List SSH Certificate Authorities (CA) response
+          description: Get the SSH Certificate Authority (CA) response
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-7'
+                $ref: '#/components/schemas/access_single_response-8'
         4XX:
-          description: List SSH Certificate Authorities (CA) response failure
+          description: Get the SSH Certificate Authority (CA) response failure
           content:
             application/json:
               schema:
@@ -17196,10 +17238,10 @@ paths:
         - Zero Trust Write
       x-fern-availability: generally-available
       x-fern-sdk-group-name: zero-trust.access.infrastructure.ssh-ca
-      x-fern-sdk-method-name: list
+      x-fern-sdk-method-name: get
       x-forge-availability: generally-available
       x-forge-group-name: zero-trust.access.infrastructure.ssh-ca
-      x-forge-method-name: list
+      x-forge-method-name: get
       x-forge-oauth-scopes:
         - access-ssh-auditing.read
         - access-ssh-auditing.write
@@ -17208,7 +17250,7 @@ paths:
     post:
       operationId: access-gateway-ca-add-an-SSH-ca
       summary: Add a new SSH Certificate Authority (CA)
-      description: Adds a new SSH Certificate Authority (CA).
+      description: Adds a new SSH Certificate Authority (CA). An account has at most one. Returns 409 with error code 12114 if the account already has one.
       parameters:
         - name: account_id
           in: path
@@ -17243,53 +17285,6 @@ paths:
       x-forge-availability: generally-available
       x-forge-group-name: zero-trust.access.infrastructure.ssh-ca
       x-forge-method-name: create
-      x-forge-oauth-scopes:
-        - access-ssh-auditing.write
-        - teams.write
-  /accounts/{account_id}/access/gateway_ca/{certificate_id}:
-    delete:
-      operationId: access-gateway-ca-delete-an-SSH-ca
-      summary: Delete an SSH Certificate Authority (CA)
-      description: Deletes an SSH Certificate Authority.
-      parameters:
-        - name: certificate_id
-          in: path
-          required: true
-          schema:
-            $ref: '#/components/schemas/access_uuid'
-        - name: account_id
-          in: path
-          required: true
-          schema:
-            $ref: '#/components/schemas/access_identifier'
-      responses:
-        '200':
-          description: Delete an SSH Certificate Authority (CA) response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/access_id_response'
-        4XX:
-          description: Delete an SSH Certificate Authority (CA) response failure
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/access_api-response-common-failure'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - Gateway CA
-      x-api-token-group:
-        - 'Access: SSH Auditing Write'
-        - Zero Trust Write
-      x-fern-availability: generally-available
-      x-fern-sdk-group-name: zero-trust.access.infrastructure.ssh-ca
-      x-fern-sdk-method-name: delete
-      x-forge-availability: generally-available
-      x-forge-group-name: zero-trust.access.infrastructure.ssh-ca
-      x-forge-method-name: delete
       x-forge-oauth-scopes:
         - access-ssh-auditing.write
         - teams.write
@@ -18855,7 +18850,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-12'
+                $ref: '#/components/schemas/access_response_collection-11'
         4XX:
           description: Get Access authentication logs response failure
           content:
@@ -18929,7 +18924,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-13'
+                $ref: '#/components/schemas/access_response_collection-12'
         4XX:
           description: Access JIT request logs response failure
           content:
@@ -19874,7 +19869,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-10'
+                $ref: '#/components/schemas/access_response_collection-9'
         4XX:
           description: List Access reusable policies response failure.
           content:
@@ -20536,7 +20531,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-14'
+                $ref: '#/components/schemas/access_response_collection-13'
         4XX:
           description: Update a user seat response failure
           content:
@@ -20971,7 +20966,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-16'
+                $ref: '#/components/schemas/access_response_collection-15'
         4XX:
           description: List tags response failure
           content:
@@ -21739,7 +21734,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-25'
+                $ref: '#/components/schemas/access_response_collection-24'
         4XX:
           description: Get users response failure
           content:
@@ -408401,7 +408396,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-23'
+                $ref: '#/components/schemas/access_response_collection-22'
         4XX:
           description: List Access Applications response failure
           content:
@@ -408827,7 +408822,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-24'
+                $ref: '#/components/schemas/access_response_collection-23'
         4XX:
           description: List Access policies response failure
           content:
@@ -409363,7 +409358,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-21'
+                $ref: '#/components/schemas/access_response_collection-20'
         4XX:
           description: List short-lived certificate CAs response failure
           content:
@@ -409413,7 +409408,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-22'
+                $ref: '#/components/schemas/access_response_collection-21'
         4XX:
           description: List mTLS certificates response failure
           content:
@@ -409764,7 +409759,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-19'
+                $ref: '#/components/schemas/access_response_collection-18'
         4XX:
           description: List Access groups response failure
           content:
@@ -410034,7 +410029,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-18'
+                $ref: '#/components/schemas/access_response_collection-17'
         4XX:
           description: List Access identity providers response failure
           content:
@@ -410514,7 +410509,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/access_response_collection-20'
+                $ref: '#/components/schemas/access_response_collection-19'
         4XX:
           description: List service tokens response failure
           content:
@@ -464424,7 +464419,7 @@ components:
             result:
               type: array
               items:
-                $ref: '#/components/schemas/access_certificates-2'
+                $ref: '#/components/schemas/access_app_response'
           type: object
     access_response_collection-8:
       type: object
@@ -464434,7 +464429,7 @@ components:
             result:
               type: array
               items:
-                $ref: '#/components/schemas/access_app_response'
+                $ref: '#/components/schemas/access_app_policy_result'
           type: object
     access_response_collection-9:
       type: object
@@ -464444,7 +464439,7 @@ components:
             result:
               type: array
               items:
-                $ref: '#/components/schemas/access_app_policy_result'
+                $ref: '#/components/schemas/access_reusable_policy_resp'
           type: object
     access_response_collection-10:
       type: object
@@ -464454,19 +464449,9 @@ components:
             result:
               type: array
               items:
-                $ref: '#/components/schemas/access_reusable_policy_resp'
-          type: object
-    access_response_collection-11:
-      type: object
-      allOf:
-        - $ref: '#/components/schemas/access_api-response-collection'
-        - properties:
-            result:
-              type: array
-              items:
                 $ref: '#/components/schemas/access_custom_page_without_html'
           type: object
-    access_response_collection-12:
+    access_response_collection-11:
       allOf:
         - $ref: '#/components/schemas/access_api-response-common'
         - properties:
@@ -464475,7 +464460,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_access-requests'
           type: object
-    access_response_collection-13:
+    access_response_collection-12:
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
         - properties:
@@ -464484,7 +464469,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_jit_request_log'
           type: object
-    access_response_collection-14:
+    access_response_collection-13:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464494,7 +464479,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_seats'
           type: object
-    access_response_collection-15:
+    access_response_collection-14:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464504,7 +464489,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_bookmarks'
           type: object
-    access_response_collection-16:
+    access_response_collection-15:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464514,7 +464499,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_tag'
           type: object
-    access_response_collection-17:
+    access_response_collection-16:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464529,7 +464514,7 @@ components:
                 - aaguid: fcb1bcb4-f370-078c-6993-bc24d0ae3fbe
                   name: Ledger Nano X FIDO2 Authenticator
           type: object
-    access_response_collection-18:
+    access_response_collection-17:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464555,7 +464540,7 @@ components:
                   - $ref: '#/components/schemas/access_onetimepin-2'
                   - $ref: '#/components/schemas/access_cloudflare-2'
           type: object
-    access_response_collection-19:
+    access_response_collection-18:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464565,7 +464550,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_groups-3'
           type: object
-    access_response_collection-20:
+    access_response_collection-19:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464575,7 +464560,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_service-tokens-2'
           type: object
-    access_response_collection-21:
+    access_response_collection-20:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464585,7 +464570,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_ca-2'
           type: object
-    access_response_collection-22:
+    access_response_collection-21:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464595,7 +464580,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_certificates-3'
           type: object
-    access_response_collection-23:
+    access_response_collection-22:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464605,7 +464590,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_apps'
           type: object
-    access_response_collection-24:
+    access_response_collection-23:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
@@ -464615,7 +464600,7 @@ components:
               items:
                 $ref: '#/components/schemas/access_policies'
           type: object
-    access_response_collection-25:
+    access_response_collection-24:
       type: object
       allOf:
         - $ref: '#/components/schemas/access_api-response-collection'
