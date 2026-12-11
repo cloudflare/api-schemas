@@ -265538,6 +265538,22 @@
             "schema": {
               "$ref": "#/components/schemas/zero-trust-gateway_identifier-2"
             }
+          },
+          {
+            "name": "key_type",
+            "in": "query",
+            "description": "Return only certificates whose `key_type` matches this value. Certificates without a key type never match.",
+            "schema": {
+              "$ref": "#/components/schemas/zero-trust-gateway_key_type"
+            }
+          },
+          {
+            "name": "key_type_ne",
+            "in": "query",
+            "description": "Return only certificates whose `key_type` does not match this value. Certificates without a key type are included.",
+            "schema": {
+              "$ref": "#/components/schemas/zero-trust-gateway_key_type"
+            }
           }
         ],
         "responses": {
@@ -841333,6 +841349,9 @@
             "readOnly": true,
             "x-auditable": true
           },
+          "key_type": {
+            "$ref": "#/components/schemas/zero-trust-gateway_read_only_key_type"
+          },
           "region": {
             "$ref": "#/components/schemas/zero-trust-gateway_region"
           },
@@ -842421,6 +842440,16 @@
         },
         "x-stainless-collection-type": "set"
       },
+      "zero-trust-gateway_key_type": {
+        "description": "Specify the public key algorithm of a certificate authority.",
+        "type": "string",
+        "example": "rsa",
+        "enum": [
+          "rsa",
+          "ecdsa",
+          "mldsa"
+        ]
+      },
       "zero-trust-gateway_list_item_response_collection": {
         "type": "object",
         "allOf": [
@@ -843050,6 +843079,16 @@
         "readOnly": true,
         "x-auditable": true,
         "x-stainless-terraform-configurability": "computed"
+      },
+      "zero-trust-gateway_read_only_key_type": {
+        "description": "Indicate the read-only public key algorithm of the certificate authority. Omitted for certificates without recorded key metadata.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/zero-trust-gateway_key_type"
+          }
+        ],
+        "readOnly": true,
+        "x-auditable": true
       },
       "zero-trust-gateway_read_only_timestamp": {
         "type": "string",
