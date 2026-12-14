@@ -115401,6 +115401,16 @@ paths:
                 category:
                   type: string
                   example: Domain Resolution
+                datasetAttributes:
+                  description: Dataset-specific attributes as a JSON object, at most 16 KiB when serialized. Accepted only for datasets that support event attributes.
+                  type: object
+                  example:
+                    attack_steps:
+                      - discovery
+                      - mapping
+                    user_agents:
+                      - Mozilla/5.0 (compatible; ExampleScanner/1.0)
+                  additionalProperties: true
                 datasetId:
                   type: string
                   example: durableObjectName
@@ -115702,6 +115712,16 @@ paths:
                       category:
                         type: string
                         example: Domain Resolution
+                      datasetAttributes:
+                        description: Dataset-specific attributes as a JSON object, at most 16 KiB when serialized. Accepted only for datasets that support event attributes.
+                        type: object
+                        example:
+                          attack_steps:
+                            - discovery
+                            - mapping
+                          user_agents:
+                            - Mozilla/5.0 (compatible; ExampleScanner/1.0)
+                        additionalProperties: true
                       datasetId:
                         type: string
                         example: durableObjectName
@@ -118957,6 +118977,7 @@ paths:
                   description: Global flag to automatically create indicator types if they don't exist. Individual indicators can override this with their own autoCreateType flag. When false, a non-analytics dataset still accepts pre-approved types (the same list event create accepts, such as BITCOIN or ERC-20) and registers them on first use. Analytics datasets do not check registered types.
                   type: boolean
                 indicators:
+                  description: Indicators to create, at least 1. Accounts outside Cloudforce One may send up to 100 per request.
                   type: array
                   items:
                     properties:
@@ -490718,6 +490739,12 @@ components:
         question_template:
           description: English question; only `{targets}` and `{regions}` are substituted.
           type: string
+        recommended_event_source:
+          description: 'The `definition.event_source` to pre-select when setting up a PIR on this topic, such as `analytics` for a topic built on telemetry. A hint only: a definition without `event_source` is still `operational`.'
+          type: string
+          enum:
+            - operational
+            - analytics
         recommended_sectors:
           type: array
           items:
@@ -490813,6 +490840,7 @@ components:
         - motivations
         - profile_context
         - event_rules
+        - recommended_event_source
         - recommended_sectors
         - coverage_notes
     cloudforce-one-events_PirTopicFamily:
