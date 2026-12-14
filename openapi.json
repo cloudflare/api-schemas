@@ -264906,7 +264906,7 @@
       "get": {
         "operationId": "flagship_get_definitions",
         "summary": "Get flag definitions",
-        "description": "Returns an app's evaluation-only flag definitions for SDKs that evaluate locally. Send the returned `ETag` in `If-None-Match` to avoid downloading unchanged definitions.",
+        "description": "Returns an app's evaluation-only flag definitions for SDKs that evaluate locally. Send the returned `ETag` in `If-None-Match` to avoid downloading unchanged definitions. After a stream notification, pass its version as `flagConfigEtag` to refetch even if `If-None-Match` matches.",
         "parameters": [
           {
             "name": "account_id",
@@ -264929,12 +264929,34 @@
             }
           },
           {
+            "name": "flagConfigEtag",
+            "in": "query",
+            "description": "Configuration version from a `refetchEvaluation` SSE event; forces a fresh 200 response even if `If-None-Match` matches.",
+            "schema": {
+              "description": "Configuration version from a `refetchEvaluation` SSE event; forces a fresh 200 response even if `If-None-Match` matches.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
             "name": "If-None-Match",
             "in": "header",
             "description": "Previously returned ETag, or `*`.",
             "schema": {
               "description": "Previously returned ETag, or `*`.",
               "type": "string"
+            }
+          },
+          {
+            "name": "Flagship-Event-Stream",
+            "in": "header",
+            "description": "Set to `sse` to request a single-use ticketed configuration stream in `eventStreams`.",
+            "schema": {
+              "description": "Set to `sse` to request a single-use ticketed configuration stream in `eventStreams`.",
+              "type": "string",
+              "enum": [
+                "sse"
+              ]
             }
           }
         ],
@@ -264964,6 +264986,31 @@
                 "description": "Strong entity tag for the current definitions payload.",
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid `flagConfigEtag`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "error"
+                  ]
                 }
               }
             }
@@ -265667,7 +265714,7 @@
       "post": {
         "operationId": "flagship_create_flag",
         "summary": "Create flag",
-        "description": "Creates a flag. Returns 409 if the key already exists. `type` is always inferred from variation values; legacy request-side values are ignored. Optional `metadata` can be attached at creation.",
+        "description": "Creates a flag. Returns 409 if the key already exists. `type` is always inferred from variation values; legacy request-side values are ignored. Optional `metadata` can be attached at creation, and `public: true` lets anyone evaluate the flag without credentials, on the `/public/evaluate` and `/public/ofrep` routes only.",
         "parameters": [
           {
             "name": "account_id",
@@ -265737,6 +265784,10 @@
                     },
                     "maxProperties": 32,
                     "nullable": true
+                  },
+                  "public": {
+                    "description": "When true, anyone who knows the account, app, and flag key can evaluate this flag without credentials, including from a browser, on the `/public/evaluate` and `/public/ofrep` routes. The regular `/evaluate` routes still require auth. Only the evaluation result and flag metadata are exposed; rules stay private. Defaults to false; omission semantics depend on the endpoint (PUT makes the flag private, PATCH preserves it).",
+                    "type": "boolean"
                   },
                   "rules": {
                     "description": "Targeting rules evaluated in ascending `priority`; the first matching rule wins. An empty array means the flag always serves `default_variation`.",
@@ -266307,7 +266358,7 @@
       "patch": {
         "operationId": "flagship_patch_flag",
         "summary": "Partially update flag",
-        "description": "Applies a partial update to lightweight flag fields: `enabled`, `description`, `metadata`, and `default_variation`. Only fields present in the request body are modified; omitted fields are preserved. `metadata: null` or an empty object clears metadata. `default_variation` must exist in the current `variations`. Structural changes to `variations` and `rules` use PUT. A changelog entry is appended when the flag content actually changes.",
+        "description": "Applies a partial update to lightweight flag fields: `enabled`, `public`, `description`, `metadata`, and `default_variation`. Only fields present in the request body are modified; omitted fields are preserved. `metadata: null` or an empty object clears metadata. `default_variation` must exist in the current `variations`. Structural changes to `variations` and `rules` use PUT. A changelog entry is appended when the flag content actually changes.",
         "parameters": [
           {
             "name": "account_id",
@@ -266380,6 +266431,10 @@
                     },
                     "maxProperties": 32,
                     "nullable": true
+                  },
+                  "public": {
+                    "description": "When true, anyone who knows the account, app, and flag key can evaluate this flag without credentials, including from a browser, on the `/public/evaluate` and `/public/ofrep` routes. The regular `/evaluate` routes still require auth. Only the evaluation result and flag metadata are exposed; rules stay private. Defaults to false; omission semantics depend on the endpoint (PUT makes the flag private, PATCH preserves it).",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -266620,6 +266675,10 @@
                     },
                     "maxProperties": 32,
                     "nullable": true
+                  },
+                  "public": {
+                    "description": "When true, anyone who knows the account, app, and flag key can evaluate this flag without credentials, including from a browser, on the `/public/evaluate` and `/public/ofrep` routes. The regular `/evaluate` routes still require auth. Only the evaluation result and flag metadata are exposed; rules stay private. Defaults to false; omission semantics depend on the endpoint (PUT makes the flag private, PATCH preserves it).",
+                    "type": "boolean"
                   },
                   "rules": {
                     "description": "Targeting rules evaluated in ascending `priority`; the first matching rule wins. An empty array means the flag always serves `default_variation`.",
@@ -267029,7 +267088,7 @@
       "post": {
         "operationId": "flagship_ofrep_evaluate_flags",
         "summary": "Evaluate all flags (OFREP)",
-        "description": "Evaluates every flag in the app following the [OpenFeature Remote Evaluation Protocol](https://github.com/open-feature/protocol) (OFREP) bulk contract. A flag with an invalid config appears as a failure entry rather than failing the request. Send the returned `ETag` in `If-None-Match` to receive `304` when the evaluated results are unchanged; a rollout whose targeting attribute is missing re-buckets randomly on each request, so it does not stay cached. Request-level failures omit `key` from the OFREP error body.",
+        "description": "Evaluates every flag in the app following the [OpenFeature Remote Evaluation Protocol](https://github.com/open-feature/protocol) (OFREP) bulk contract. A flag with an invalid config appears as a failure entry rather than failing the request. Send the returned `ETag` in `If-None-Match` to receive `304` when the evaluated results and `metadata.version` are unchanged; pass an SSE event version as `flagConfigEtag` to refetch with `200` even if the HTTP validator matches. A rollout whose targeting attribute is missing re-buckets randomly on each request, so it does not stay cached. Request-level failures omit `key` from the OFREP error body.",
         "parameters": [
           {
             "name": "account_id",
@@ -267052,12 +267111,34 @@
             }
           },
           {
+            "name": "flagConfigEtag",
+            "in": "query",
+            "description": "Configuration version from a `refetchEvaluation` SSE event; forces a fresh 200 response even if `If-None-Match` matches.",
+            "schema": {
+              "description": "Configuration version from a `refetchEvaluation` SSE event; forces a fresh 200 response even if `If-None-Match` matches.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
             "name": "If-None-Match",
             "in": "header",
             "description": "Previously returned ETag, or `*`.",
             "schema": {
               "description": "Previously returned ETag, or `*`.",
               "type": "string"
+            }
+          },
+          {
+            "name": "Flagship-Event-Stream",
+            "in": "header",
+            "description": "Set to `sse` to request a single-use ticketed configuration stream in `eventStreams`.",
+            "schema": {
+              "description": "Set to `sse` to request a single-use ticketed configuration stream in `eventStreams`.",
+              "type": "string",
+              "enum": [
+                "sse"
+              ]
             }
           }
         ],
@@ -267102,7 +267183,7 @@
             }
           },
           "400": {
-            "description": "Malformed JSON, non-object body, or invalid context.",
+            "description": "Malformed JSON, non-object body, invalid context, or invalid `flagConfigEtag`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -267163,6 +267244,16 @@
           },
           "404": {
             "description": "App not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flagship_OfrepEvaluationFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB.",
             "content": {
               "application/json": {
                 "schema": {
@@ -267355,6 +267446,16 @@
           },
           "404": {
             "description": "Flag or app not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flagship_OfrepEvaluationFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB.",
             "content": {
               "application/json": {
                 "schema": {
@@ -600249,7 +600350,7 @@
       "get": {
         "operationId": "dns-records-for-a-zone-list-dns-records",
         "summary": "List DNS Records",
-        "description": "List, search, sort, and filter a zone's DNS records. Requests with `cursor` or `prev_cursor` use cursor pagination. Otherwise, the endpoint uses offset pagination. To start cursor pagination, set `cursor` to an empty value, then pass `result_info.cursor` from the previous response to request the next page. Cursor-paginated responses do not include `page`, `total_count`, or `total_pages`. Cursor tokens are opaque and can vary in length. Pass them back unchanged and do not assume a fixed length.\n",
+        "description": "List, search, sort, and filter a zone's DNS records. Requests with `cursor` or `prev_cursor` use cursor pagination. Otherwise, the endpoint uses offset pagination. To start cursor pagination, set `cursor` to an empty value, then pass `result_info.cursor` from the previous response to request the next page. Repeat the same filters and sort settings on each continuation request. Cursor-paginated responses do not include `page`, `total_count`, or `total_pages`. Cursor tokens are opaque and can vary in length. Pass them back unchanged and do not assume a fixed length.\n",
         "parameters": [
           {
             "name": "zone_id",
@@ -741644,6 +741745,10 @@
             },
             "maxProperties": 32
           },
+          "public": {
+            "description": "Whether the flag can be evaluated without credentials.",
+            "type": "boolean"
+          },
           "rules": {
             "description": "Targeting rules evaluated in ascending `priority`; the first matching rule wins. An empty array means the flag always serves `default_variation`.",
             "type": "array",
@@ -741683,12 +741788,43 @@
           "default_variation",
           "variations",
           "rules",
-          "enabled"
+          "enabled",
+          "public"
         ]
       },
       "flagship_FlagDefinitions": {
         "type": "object",
         "properties": {
+          "eventStreams": {
+            "description": "Stream advertised when `Flagship-Event-Stream: sse` is requested and a ticket is available.",
+            "type": "array",
+            "items": {
+              "properties": {
+                "inactivityDelaySec": {
+                  "type": "integer",
+                  "exclusiveMinimum": true,
+                  "minimum": 0
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "sse"
+                  ]
+                },
+                "url": {
+                  "description": "Single-use, ticket-authenticated SSE URL.",
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "type",
+                "url",
+                "inactivityDelaySec"
+              ],
+              "type": "object"
+            }
+          },
           "flags": {
             "type": "object",
             "additionalProperties": {
@@ -741727,6 +741863,13 @@
                   },
                   "maxProperties": 32
                 },
+                "public": {
+                  "description": "Present only on flags that can be evaluated without credentials.",
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
                 "rules": {
                   "type": "array",
                   "items": {
@@ -741750,10 +741893,24 @@
               ],
               "type": "object"
             }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "description": "Hash of the configuration used for this response.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "version"
+            ]
           }
         },
         "required": [
-          "flags"
+          "flags",
+          "metadata"
         ]
       },
       "flagship_FlagsPage": {
@@ -741911,6 +742068,36 @@
       "flagship_OfrepBulkEvaluationResponse": {
         "type": "object",
         "properties": {
+          "eventStreams": {
+            "description": "Stream advertised when `Flagship-Event-Stream: sse` is requested and a ticket is available.",
+            "type": "array",
+            "items": {
+              "properties": {
+                "inactivityDelaySec": {
+                  "type": "integer",
+                  "exclusiveMinimum": true,
+                  "minimum": 0
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "sse"
+                  ]
+                },
+                "url": {
+                  "description": "Single-use, ticket-authenticated SSE URL.",
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "type",
+                "url",
+                "inactivityDelaySec"
+              ],
+              "type": "object"
+            }
+          },
           "flags": {
             "description": "One entry per flag in the app. A flag with an invalid config is reported as a failure entry.",
             "type": "array",
@@ -741924,10 +742111,24 @@
                 }
               ]
             }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "description": "Hash of the configuration used for this response.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "version"
+            ]
           }
         },
         "required": [
-          "flags"
+          "flags",
+          "metadata"
         ]
       },
       "flagship_OfrepEvaluationFailure": {
