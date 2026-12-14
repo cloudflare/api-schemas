@@ -672941,6 +672941,9 @@
           "allow_email_alias": {
             "$ref": "#/components/schemas/access_allow_email_alias"
           },
+          "capabilities": {
+            "$ref": "#/components/schemas/access_ssh_capabilities"
+          },
           "usernames": {
             "$ref": "#/components/schemas/access_usernames"
           }
@@ -681931,6 +681934,41 @@
         "type": "boolean",
         "example": true,
         "x-auditable": true
+      },
+      "access_ssh_capabilities": {
+        "description": "Sets the SSH actions the policy allows. Omit this field to allow shell, exec and SFTP. Actions you leave out of the object default to false. Set at least one to true. An update that omits this field resets the policy to shell, exec and SFTP.",
+        "type": "object",
+        "properties": {
+          "exec": {
+            "description": "Allows remote command execution, including rsync and legacy scp.",
+            "type": "boolean",
+            "x-auditable": true
+          },
+          "local_port_forwarding": {
+            "description": "Allows local and dynamic port forwarding (`ssh -L` and `ssh -D`). The target opens the forwarded connections, subject to its sshd settings.",
+            "type": "boolean",
+            "x-auditable": true
+          },
+          "sftp": {
+            "description": "Allows SFTP. On OpenSSH 9.0 and later, scp uses SFTP unless you pass `-O`.",
+            "type": "boolean",
+            "x-auditable": true
+          },
+          "shell": {
+            "description": "Allows an interactive shell.",
+            "type": "boolean",
+            "x-auditable": true
+          }
+        },
+        "example": {
+          "exec": true,
+          "local_port_forwarding": false,
+          "sftp": false,
+          "shell": true
+        },
+        "additionalProperties": false,
+        "nullable": true,
+        "title": "SSH Capabilities"
       },
       "access_ssh_props": {
         "allOf": [
