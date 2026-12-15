@@ -466392,6 +466392,7 @@ components:
               type: object
               allOf:
                 - $ref: '#/components/schemas/access_generic-oauth-config'
+                - $ref: '#/components/schemas/access_oidc-scopes-support'
                 - $ref: '#/components/schemas/access_custom-claims-support'
                 - properties:
                     conditional_access_enabled:
@@ -466426,6 +466427,7 @@ components:
             config:
               allOf:
                 - $ref: '#/components/schemas/access_generic-oauth-config-2'
+                - $ref: '#/components/schemas/access_oidc-scopes-support'
                 - properties:
                     conditional_access_enabled:
                       description: Should Cloudflare try to load authentication contexts from your account
@@ -466670,6 +466672,7 @@ components:
             config:
               allOf:
                 - $ref: '#/components/schemas/access_generic-oauth-config'
+                - $ref: '#/components/schemas/access_oidc-scopes-support'
                 - $ref: '#/components/schemas/access_custom-claims-support'
                 - properties:
                     centrify_account:
@@ -466693,6 +466696,7 @@ components:
             config:
               allOf:
                 - $ref: '#/components/schemas/access_generic-oauth-config-2'
+                - $ref: '#/components/schemas/access_oidc-scopes-support'
                 - properties:
                     centrify_account:
                       description: Your centrify account url
@@ -469670,7 +469674,7 @@ components:
                       type: boolean
                       x-auditable: true
                     scopes:
-                      description: OAuth scopes
+                      description: OAuth scopes. If omitted or empty, defaults to openid, email, and profile. If the list includes openid, it is stored exactly as sent, so email and profile may be removed. If the list does not include openid, openid, email, and profile are added. Removing email requires the identity provider to still return an email claim in the id_token, or email_claim_name to be set.
                       type: array
                       items:
                         type: string
@@ -469679,6 +469683,7 @@ components:
                         - openid
                         - email
                         - profile
+                      x-stainless-terraform-configurability: computed_optional
                     token_url:
                       description: The token_endpoint URL of your IdP. Updates that change its origin (scheme, host, or port) require client_secret in the request. Path-only changes do not require client_secret.
                       type: string
@@ -469716,7 +469721,7 @@ components:
                         - given_name
                         - locale
                     scopes:
-                      description: OAuth scopes
+                      description: OAuth scopes. If omitted or empty, defaults to openid, email, and profile. If the list includes openid, it is stored exactly as sent, so email and profile may be removed. If the list does not include openid, openid, email, and profile are added. Removing email requires the identity provider to still return an email claim in the id_token, or email_claim_name to be set.
                       type: array
                       items:
                         type: string
@@ -469725,6 +469730,7 @@ components:
                         - openid
                         - email
                         - profile
+                      x-stainless-terraform-configurability: computed_optional
                     token_url:
                       description: The token_endpoint URL of your IdP. Updates that change its origin (scheme, host, or port) require client_secret in the request. Path-only changes do not require client_secret.
                       type: string
@@ -469733,6 +469739,18 @@ components:
                   type: object
           type: object
       title: Zone-Level Generic OAuth
+    access_oidc-scopes-support:
+      type: object
+      properties:
+        scopes:
+          description: OAuth scopes to request. If omitted or empty, Cloudflare requests the default scopes for this identity provider. If set, the list must include openid and is used exactly as sent, so email and profile may be removed. Removing email requires the identity provider to still return an email claim in the id_token, or email_claim_name to be set.
+          type: array
+          items:
+            type: string
+            x-auditable: true
+          example:
+            - openid
+            - email
     access_oidc_claim_rule:
       description: |-
         Matches an OIDC claim.
@@ -470078,6 +470096,7 @@ components:
             config:
               allOf:
                 - $ref: '#/components/schemas/access_generic-oauth-config'
+                - $ref: '#/components/schemas/access_oidc-scopes-support'
                 - $ref: '#/components/schemas/access_custom-claims-support'
                 - properties:
                     authorization_server_id:
@@ -470101,6 +470120,7 @@ components:
             config:
               allOf:
                 - $ref: '#/components/schemas/access_generic-oauth-config-2'
+                - $ref: '#/components/schemas/access_oidc-scopes-support'
                 - properties:
                     okta_account:
                       description: Your okta account url
@@ -470143,6 +470163,7 @@ components:
             config:
               allOf:
                 - $ref: '#/components/schemas/access_generic-oauth-config'
+                - $ref: '#/components/schemas/access_oidc-scopes-support'
                 - $ref: '#/components/schemas/access_custom-claims-support'
                 - properties:
                     onelogin_account:
@@ -470161,6 +470182,7 @@ components:
             config:
               allOf:
                 - $ref: '#/components/schemas/access_generic-oauth-config-2'
+                - $ref: '#/components/schemas/access_oidc-scopes-support'
                 - properties:
                     onelogin_account:
                       description: Your OneLogin account url
@@ -470377,6 +470399,7 @@ components:
             config:
               allOf:
                 - $ref: '#/components/schemas/access_generic-oauth-config'
+                - $ref: '#/components/schemas/access_oidc-scopes-support'
                 - $ref: '#/components/schemas/access_custom-claims-support'
                 - properties:
                     ping_env_id:
@@ -470395,6 +470418,7 @@ components:
             config:
               allOf:
                 - $ref: '#/components/schemas/access_generic-oauth-config-2'
+                - $ref: '#/components/schemas/access_oidc-scopes-support'
                 - properties:
                     ping_env_id:
                       description: Your PingOne environment identifier
