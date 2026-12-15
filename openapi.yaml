@@ -9975,6 +9975,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/abuse-reports_MitigationAppealResult'
+        '400':
+          description: |-
+            The request was rejected before any appeal was created: the path parameters or body are malformed,
+            no mitigation was selected, a mitigation appeal has a missing or unsupported
+            reason (it must be `removed` or `misclassified`), the report does not support
+            this appeal, or the report-level appeal is invalid or incomplete.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/abuse-reports_Message'
+                  success:
+                    type: boolean
+                required:
+                  - success
         '401':
           description: |-
             The request is not authorized. Missing or invalid credentials may be
@@ -466219,6 +466238,14 @@ components:
             - $ref: '#/components/schemas/access_bookmark_props-2'
           title: Bookmark application
           type: object
+    access_assertion_alg:
+      description: The algorithm Access uses to sign the JWT sent to the origin. Uses `RS256` when omitted. Setting a value requires post-quantum signing keys to be provisioned for the account.
+      type: string
+      example: ML-DSA-44
+      enum:
+        - RS256
+        - ML-DSA-44
+      x-auditable: true
     access_associated_hostnames:
       description: The hostnames of the applications that will use this certificate.
       type: array
@@ -466540,6 +466567,8 @@ components:
       properties:
         app_launcher_visible:
           $ref: '#/components/schemas/access_app_launcher_visible'
+        assertion_alg:
+          $ref: '#/components/schemas/access_assertion_alg'
         domain:
           description: The URL or domain of the bookmark.
           type: string
@@ -466565,6 +466594,8 @@ components:
           type: boolean
           default: true
           x-auditable: true
+        assertion_alg:
+          $ref: '#/components/schemas/access_assertion_alg'
         domain:
           description: The URL or domain of the bookmark.
           type: string
@@ -467908,6 +467939,8 @@ components:
       properties:
         allowed_idps:
           $ref: '#/components/schemas/access_allowed_idps'
+        assertion_alg:
+          $ref: '#/components/schemas/access_assertion_alg'
         auto_redirect_to_identity:
           $ref: '#/components/schemas/access_auto_redirect_to_identity-2'
         custom_deny_url:
@@ -467931,6 +467964,8 @@ components:
       properties:
         allowed_idps:
           $ref: '#/components/schemas/access_allowed_idps'
+        assertion_alg:
+          $ref: '#/components/schemas/access_assertion_alg'
         auto_redirect_to_identity:
           $ref: '#/components/schemas/access_auto_redirect_to_identity-2'
         domain:
@@ -468883,6 +468918,8 @@ components:
       type: object
       allOf:
         - properties:
+            assertion_alg:
+              $ref: '#/components/schemas/access_assertion_alg'
             mfa_config:
               $ref: '#/components/schemas/access_infra_mfa_config'
             name:
@@ -469239,6 +469276,8 @@ components:
           $ref: '#/components/schemas/access_allow_authenticate_via_warp-2'
         allowed_idps:
           $ref: '#/components/schemas/access_allowed_idps'
+        assertion_alg:
+          $ref: '#/components/schemas/access_assertion_alg'
         auto_redirect_to_identity:
           $ref: '#/components/schemas/access_auto_redirect_to_identity-2'
         custom_deny_message:
@@ -469287,6 +469326,8 @@ components:
           $ref: '#/components/schemas/access_allow_authenticate_via_warp-2'
         allowed_idps:
           $ref: '#/components/schemas/access_allowed_idps'
+        assertion_alg:
+          $ref: '#/components/schemas/access_assertion_alg'
         auto_redirect_to_identity:
           $ref: '#/components/schemas/access_auto_redirect_to_identity-2'
         custom_deny_message:
@@ -471267,6 +471308,8 @@ components:
           $ref: '#/components/schemas/access_allowed_idps'
         app_launcher_visible:
           $ref: '#/components/schemas/access_app_launcher_visible'
+        assertion_alg:
+          $ref: '#/components/schemas/access_assertion_alg'
         auto_redirect_to_identity:
           $ref: '#/components/schemas/access_auto_redirect_to_identity-2'
         custom_pages:
@@ -471298,6 +471341,8 @@ components:
           $ref: '#/components/schemas/access_allowed_idps'
         app_launcher_visible:
           $ref: '#/components/schemas/access_app_launcher_visible'
+        assertion_alg:
+          $ref: '#/components/schemas/access_assertion_alg'
         auto_redirect_to_identity:
           $ref: '#/components/schemas/access_auto_redirect_to_identity-2'
         logo_url:
@@ -472398,6 +472443,8 @@ components:
           $ref: '#/components/schemas/access_allowed_idps'
         app_launcher_visible:
           $ref: '#/components/schemas/access_app_launcher_visible'
+        assertion_alg:
+          $ref: '#/components/schemas/access_assertion_alg'
         auto_redirect_to_identity:
           $ref: '#/components/schemas/access_auto_redirect_to_identity-2'
         cors_headers:
@@ -472473,6 +472520,8 @@ components:
           $ref: '#/components/schemas/access_allowed_idps'
         app_launcher_visible:
           $ref: '#/components/schemas/access_app_launcher_visible'
+        assertion_alg:
+          $ref: '#/components/schemas/access_assertion_alg'
         auto_redirect_to_identity:
           $ref: '#/components/schemas/access_auto_redirect_to_identity-2'
         cors_headers:
@@ -561416,6 +561465,11 @@ components:
                   type: boolean
                   example: true
                   title: Rocket Loader
+                search_for_agents:
+                  description: Whether to enable Search for Agents. Does not provision or link an AI Search instance. Configure an AI Search instance for the hostname separately.
+                  type: boolean
+                  example: true
+                  title: Search for Agents
                 security_level:
                   description: The Security Level to configure.
                   type: string
