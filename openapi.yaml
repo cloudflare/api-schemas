@@ -539397,6 +539397,8 @@ components:
         filter:
           description: |
             Optional Logpush filter predicate to restrict which events are ingested.
+            Deprecated from 2027-01-01T00:00:00Z onwards: setting a non-empty filter
+            on dataset creation is rejected with HTTP 400.
             See [Logpush filters](https://developers.cloudflare.com/logs/reference/filters/)
             for syntax and examples.
           type: string
@@ -539683,7 +539685,11 @@ components:
             Optional Logpush filter predicate to restrict which events are
             ingested. If omitted, the existing filter is left unchanged. Set
             to an empty string (`""`) to clear the filter. Otherwise,
-            replaces the dataset's filter entirely.
+            replaces the dataset's filter entirely. Deprecated from
+            2027-01-01T00:00:00Z onwards: adding a filter or changing it to a
+            different filter is rejected with HTTP 400 (omitting the filter,
+            clearing it with `""`, or resending the existing filter remains
+            allowed).
             See [Logpush filters](https://developers.cloudflare.com/logs/reference/filters/)
             for syntax and examples.
           type: string
