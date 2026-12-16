@@ -11116,7 +11116,7 @@ paths:
                           items:
                             properties:
                               auth_config_summary:
-                                description: Safe subset of auth_credentials surfaced to the dashboard. Includes auth_mode (dcr|manual), has_client_secret, client_secret_version, and the OAuth endpoints + client_id for manual servers. Never includes the secret value.
+                                description: OAuth configuration summary. Server details include the saved public client ID for DCR and CIMD registrations. Manual OAuth configurations can also include endpoint URLs and secret status.
                                 type: object
                                 properties:
                                   auth_mode:
@@ -11173,6 +11173,9 @@ paths:
                                   - stale
                                   - manual
                                 readOnly: true
+                              automatic_xaa_enabled:
+                                description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                                type: boolean
                               created_at:
                                 type: string
                                 format: date-time
@@ -11350,6 +11353,27 @@ paths:
                                   required:
                                     - name
                                   type: object
+                              xaa_last_checked_at:
+                                description: Time of the last successful XAA discovery for this registration.
+                                type: string
+                                format: date-time
+                                nullable: true
+                                readOnly: true
+                              xaa_mode:
+                                description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                                type: string
+                                enum:
+                                  - automatic
+                                  - allow_unadvertised
+                                  - off
+                              xaa_support:
+                                description: Whether the authorization server advertises Cross App Access (XAA) support.
+                                type: string
+                                enum:
+                                  - unknown
+                                  - advertised
+                                  - not_advertised
+                                readOnly: true
                             required:
                               - id
                               - name
@@ -11622,7 +11646,7 @@ paths:
                         items:
                           properties:
                             auth_config_summary:
-                              description: Safe subset of auth_credentials surfaced to the dashboard. Includes auth_mode (dcr|manual), has_client_secret, client_secret_version, and the OAuth endpoints + client_id for manual servers. Never includes the secret value.
+                              description: OAuth configuration summary. Server details include the saved public client ID for DCR and CIMD registrations. Manual OAuth configurations can also include endpoint URLs and secret status.
                               type: object
                               properties:
                                 auth_mode:
@@ -11679,6 +11703,9 @@ paths:
                                 - stale
                                 - manual
                               readOnly: true
+                            automatic_xaa_enabled:
+                              description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                              type: boolean
                             created_at:
                               type: string
                               format: date-time
@@ -11856,6 +11883,27 @@ paths:
                                 required:
                                   - name
                                 type: object
+                            xaa_last_checked_at:
+                              description: Time of the last successful XAA discovery for this registration.
+                              type: string
+                              format: date-time
+                              nullable: true
+                              readOnly: true
+                            xaa_mode:
+                              description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                              type: string
+                              enum:
+                                - automatic
+                                - allow_unadvertised
+                                - off
+                            xaa_support:
+                              description: Whether the authorization server advertises Cross App Access (XAA) support.
+                              type: string
+                              enum:
+                                - unknown
+                                - advertised
+                                - not_advertised
+                              readOnly: true
                           required:
                             - id
                             - name
@@ -12175,7 +12223,7 @@ paths:
                         items:
                           properties:
                             auth_config_summary:
-                              description: Safe subset of auth_credentials surfaced to the dashboard. Includes auth_mode (dcr|manual), has_client_secret, client_secret_version, and the OAuth endpoints + client_id for manual servers. Never includes the secret value.
+                              description: OAuth configuration summary. Server details include the saved public client ID for DCR and CIMD registrations. Manual OAuth configurations can also include endpoint URLs and secret status.
                               type: object
                               properties:
                                 auth_mode:
@@ -12232,6 +12280,9 @@ paths:
                                 - stale
                                 - manual
                               readOnly: true
+                            automatic_xaa_enabled:
+                              description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                              type: boolean
                             created_at:
                               type: string
                               format: date-time
@@ -12409,6 +12460,27 @@ paths:
                                 required:
                                   - name
                                 type: object
+                            xaa_last_checked_at:
+                              description: Time of the last successful XAA discovery for this registration.
+                              type: string
+                              format: date-time
+                              nullable: true
+                              readOnly: true
+                            xaa_mode:
+                              description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                              type: string
+                              enum:
+                                - automatic
+                                - allow_unadvertised
+                                - off
+                            xaa_support:
+                              description: Whether the authorization server advertises Cross App Access (XAA) support.
+                              type: string
+                              enum:
+                                - unknown
+                                - advertised
+                                - not_advertised
+                              readOnly: true
                           required:
                             - id
                             - name
@@ -12682,7 +12754,7 @@ paths:
                         items:
                           properties:
                             auth_config_summary:
-                              description: Safe subset of auth_credentials surfaced to the dashboard. Includes auth_mode (dcr|manual), has_client_secret, client_secret_version, and the OAuth endpoints + client_id for manual servers. Never includes the secret value.
+                              description: OAuth configuration summary. Server details include the saved public client ID for DCR and CIMD registrations. Manual OAuth configurations can also include endpoint URLs and secret status.
                               type: object
                               properties:
                                 auth_mode:
@@ -12739,6 +12811,9 @@ paths:
                                 - stale
                                 - manual
                               readOnly: true
+                            automatic_xaa_enabled:
+                              description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                              type: boolean
                             created_at:
                               type: string
                               format: date-time
@@ -12916,6 +12991,27 @@ paths:
                                 required:
                                   - name
                                 type: object
+                            xaa_last_checked_at:
+                              description: Time of the last successful XAA discovery for this registration.
+                              type: string
+                              format: date-time
+                              nullable: true
+                              readOnly: true
+                            xaa_mode:
+                              description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                              type: string
+                              enum:
+                                - automatic
+                                - allow_unadvertised
+                                - off
+                            xaa_support:
+                              description: Whether the authorization server advertises Cross App Access (XAA) support.
+                              type: string
+                              enum:
+                                - unknown
+                                - advertised
+                                - not_advertised
+                              readOnly: true
                           required:
                             - id
                             - name
@@ -13184,7 +13280,7 @@ paths:
                     items:
                       properties:
                         auth_config_summary:
-                          description: Safe subset of auth_credentials surfaced to the dashboard. Includes auth_mode (dcr|manual), has_client_secret, client_secret_version, and the OAuth endpoints + client_id for manual servers. Never includes the secret value.
+                          description: OAuth configuration summary. Server details include the saved public client ID for DCR and CIMD registrations. Manual OAuth configurations can also include endpoint URLs and secret status.
                           type: object
                           properties:
                             auth_mode:
@@ -13241,6 +13337,9 @@ paths:
                             - stale
                             - manual
                           readOnly: true
+                        automatic_xaa_enabled:
+                          description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                          type: boolean
                         created_at:
                           type: string
                           format: date-time
@@ -13393,6 +13492,27 @@ paths:
                             required:
                               - name
                             type: object
+                        xaa_last_checked_at:
+                          description: Time of the last successful XAA discovery for this registration.
+                          type: string
+                          format: date-time
+                          nullable: true
+                          readOnly: true
+                        xaa_mode:
+                          description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                          type: string
+                          enum:
+                            - automatic
+                            - allow_unadvertised
+                            - off
+                        xaa_support:
+                          description: Whether the authorization server advertises Cross App Access (XAA) support.
+                          type: string
+                          enum:
+                            - unknown
+                            - advertised
+                            - not_advertised
+                          readOnly: true
                       required:
                         - id
                         - name
@@ -13489,6 +13609,9 @@ paths:
                     - oauth
                     - bearer
                     - unauthenticated
+                automatic_xaa_enabled:
+                  description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                  type: boolean
                 client_secret:
                   description: Provides 'client_secret' for a pre-registered OAuth client. This field is accepted on create or update only when 'auth_credentials.auth_mode' is 'manual'. It is required when creating an MCP server with manual OAuth credentials or changing an existing server to use manual OAuth credentials. Omit 'client_secret' on update to preserve the existing secret. Provide a new 'client_secret' to rotate the secret. The secret is never returned by read, create, or update requests.
                   type: string
@@ -13574,6 +13697,13 @@ paths:
                     required:
                       - name
                     type: object
+                xaa_mode:
+                  description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                  type: string
+                  enum:
+                    - automatic
+                    - allow_unadvertised
+                    - off
               required:
                 - id
                 - name
@@ -13591,7 +13721,7 @@ paths:
                     type: object
                     properties:
                       auth_config_summary:
-                        description: Safe subset of auth_credentials surfaced to the dashboard. Includes auth_mode (dcr|manual), has_client_secret, client_secret_version, and the OAuth endpoints + client_id for manual servers. Never includes the secret value.
+                        description: OAuth configuration summary. Server details include the saved public client ID for DCR and CIMD registrations. Manual OAuth configurations can also include endpoint URLs and secret status.
                         type: object
                         properties:
                           auth_mode:
@@ -13648,6 +13778,9 @@ paths:
                           - stale
                           - manual
                         readOnly: true
+                      automatic_xaa_enabled:
+                        description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                        type: boolean
                       created_at:
                         type: string
                         format: date-time
@@ -13800,6 +13933,27 @@ paths:
                           required:
                             - name
                           type: object
+                      xaa_last_checked_at:
+                        description: Time of the last successful XAA discovery for this registration.
+                        type: string
+                        format: date-time
+                        nullable: true
+                        readOnly: true
+                      xaa_mode:
+                        description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                        type: string
+                        enum:
+                          - automatic
+                          - allow_unadvertised
+                          - off
+                      xaa_support:
+                        description: Whether the authorization server advertises Cross App Access (XAA) support.
+                        type: string
+                        enum:
+                          - unknown
+                          - advertised
+                          - not_advertised
+                        readOnly: true
                     required:
                       - id
                       - name
@@ -13904,7 +14058,7 @@ paths:
                     type: object
                     properties:
                       auth_config_summary:
-                        description: Safe subset of auth_credentials surfaced to the dashboard. Includes auth_mode (dcr|manual), has_client_secret, client_secret_version, and the OAuth endpoints + client_id for manual servers. Never includes the secret value.
+                        description: OAuth configuration summary. Server details include the saved public client ID for DCR and CIMD registrations. Manual OAuth configurations can also include endpoint URLs and secret status.
                         type: object
                         properties:
                           auth_mode:
@@ -13961,6 +14115,9 @@ paths:
                           - stale
                           - manual
                         readOnly: true
+                      automatic_xaa_enabled:
+                        description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                        type: boolean
                       created_at:
                         type: string
                         format: date-time
@@ -14113,6 +14270,27 @@ paths:
                           required:
                             - name
                           type: object
+                      xaa_last_checked_at:
+                        description: Time of the last successful XAA discovery for this registration.
+                        type: string
+                        format: date-time
+                        nullable: true
+                        readOnly: true
+                      xaa_mode:
+                        description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                        type: string
+                        enum:
+                          - automatic
+                          - allow_unadvertised
+                          - off
+                      xaa_support:
+                        description: Whether the authorization server advertises Cross App Access (XAA) support.
+                        type: string
+                        enum:
+                          - unknown
+                          - advertised
+                          - not_advertised
+                        readOnly: true
                     required:
                       - id
                       - name
@@ -14211,7 +14389,7 @@ paths:
                     type: object
                     properties:
                       auth_config_summary:
-                        description: Safe subset of auth_credentials surfaced to the dashboard. Includes auth_mode (dcr|manual), has_client_secret, client_secret_version, and the OAuth endpoints + client_id for manual servers. Never includes the secret value.
+                        description: OAuth configuration summary. Server details include the saved public client ID for DCR and CIMD registrations. Manual OAuth configurations can also include endpoint URLs and secret status.
                         type: object
                         properties:
                           auth_mode:
@@ -14268,6 +14446,9 @@ paths:
                           - stale
                           - manual
                         readOnly: true
+                      automatic_xaa_enabled:
+                        description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                        type: boolean
                       created_at:
                         type: string
                         format: date-time
@@ -14420,6 +14601,27 @@ paths:
                           required:
                             - name
                           type: object
+                      xaa_last_checked_at:
+                        description: Time of the last successful XAA discovery for this registration.
+                        type: string
+                        format: date-time
+                        nullable: true
+                        readOnly: true
+                      xaa_mode:
+                        description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                        type: string
+                        enum:
+                          - automatic
+                          - allow_unadvertised
+                          - off
+                      xaa_support:
+                        description: Whether the authorization server advertises Cross App Access (XAA) support.
+                        type: string
+                        enum:
+                          - unknown
+                          - advertised
+                          - not_advertised
+                        readOnly: true
                     required:
                       - id
                       - name
@@ -14520,6 +14722,9 @@ paths:
                   x-auditable: false
                   x-forge-sensitive: true
                   x-sensitive: true
+                automatic_xaa_enabled:
+                  description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                  type: boolean
                 client_secret:
                   description: Provides 'client_secret' for a pre-registered OAuth client. This field is accepted on create or update only when 'auth_credentials.auth_mode' is 'manual'. It is required when creating an MCP server with manual OAuth credentials or changing an existing server to use manual OAuth credentials. Omit 'client_secret' on update to preserve the existing secret. Provide a new 'client_secret' to rotate the secret. The secret is never returned by read, create, or update requests.
                   type: string
@@ -14595,6 +14800,13 @@ paths:
                       - name
                     type: object
                   nullable: true
+                xaa_mode:
+                  description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                  type: string
+                  enum:
+                    - automatic
+                    - allow_unadvertised
+                    - off
       responses:
         '200':
           description: Returns the updated Object
@@ -14607,7 +14819,7 @@ paths:
                     type: object
                     properties:
                       auth_config_summary:
-                        description: Safe subset of auth_credentials surfaced to the dashboard. Includes auth_mode (dcr|manual), has_client_secret, client_secret_version, and the OAuth endpoints + client_id for manual servers. Never includes the secret value.
+                        description: OAuth configuration summary. Server details include the saved public client ID for DCR and CIMD registrations. Manual OAuth configurations can also include endpoint URLs and secret status.
                         type: object
                         properties:
                           auth_mode:
@@ -14664,6 +14876,9 @@ paths:
                           - stale
                           - manual
                         readOnly: true
+                      automatic_xaa_enabled:
+                        description: Compatibility field for xaa_mode. Both automatic and allow_unadvertised read as true. Writing this field alone selects automatic for true or off for false. Omit it on unrelated updates to preserve the current mode. New servers default to automatic.
+                        type: boolean
                       created_at:
                         type: string
                         format: date-time
@@ -14816,6 +15031,27 @@ paths:
                           required:
                             - name
                           type: object
+                      xaa_last_checked_at:
+                        description: Time of the last successful XAA discovery for this registration.
+                        type: string
+                        format: date-time
+                        nullable: true
+                        readOnly: true
+                      xaa_mode:
+                        description: Per-server XAA preference for on-behalf connections. The automatic mode requires advertised support. The allow_unadvertised mode also permits attempts after successful discovery without the profile. Off skips attempts. Unknown discovery never enables a new attempt. Omit on create for automatic or on update to preserve the setting.
+                        type: string
+                        enum:
+                          - automatic
+                          - allow_unadvertised
+                          - off
+                      xaa_support:
+                        description: Whether the authorization server advertises Cross App Access (XAA) support.
+                        type: string
+                        enum:
+                          - unknown
+                          - advertised
+                          - not_advertised
+                        readOnly: true
                     required:
                       - id
                       - name
