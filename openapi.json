@@ -14482,6 +14482,189 @@
         ]
       }
     },
+    "/accounts/{account_id}/access/logs/idp_diagnostics": {
+      "get": {
+        "operationId": "access-logs-list-idp-diagnostics",
+        "summary": "List Access identity provider diagnostic sessions",
+        "description": "Lists captured authentication attempts from the last 30 days, newest first.\nRequires permission to list identity providers in this account. Results include\nonly providers the caller can read. All supplied filters must match.\nThe public endpoint does not support protocol filtering or return the protocol.\nIt rejects the `until` parameter.\n",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "description": "Identifier of the account whose sessions to list.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/access_identifier"
+            }
+          },
+          {
+            "name": "idp_id",
+            "in": "query",
+            "description": "Filter by a single identity provider UUID. Specify at most once.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ray_id",
+            "in": "query",
+            "description": "Filter by the Cloudflare Ray ID. Specify at most once.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "user_email",
+            "in": "query",
+            "description": "Filter by the user's email address.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "env",
+            "in": "query",
+            "description": "Filter by the authentication environment.",
+            "schema": {
+              "$ref": "#/components/schemas/access_environment"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "description": "Filter by the authentication outcome.",
+            "schema": {
+              "$ref": "#/components/schemas/access_outcome"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "description": "Lower time bound in Unix seconds or RFC 3339 format. Cannot extend the 30-day window.",
+            "schema": {
+              "oneOf": [
+                {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/access_page"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Number of sessions per page.",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching sessions with page, per_page, count, total_count and total_pages in result_info.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/access_api-response-common"
+                    },
+                    {
+                      "properties": {
+                        "result": {
+                          "description": "Matching diagnostic sessions on this page.",
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/access_session"
+                          }
+                        },
+                        "result_info": {
+                          "description": "Pagination details for the filtered sessions.",
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "description": "Number of sessions on this page.",
+                              "type": "integer"
+                            },
+                            "page": {
+                              "description": "Current page number, starting at 1.",
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "description": "Maximum number of sessions per page.",
+                              "type": "integer"
+                            },
+                            "total_count": {
+                              "description": "Number of matching sessions across all pages.",
+                              "type": "integer"
+                            },
+                            "total_pages": {
+                              "description": "Number of pages of matching sessions.",
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Invalid query parameters or insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_token": []
+          },
+          {
+            "api_email": [],
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Access identity provider diagnostics"
+        ],
+        "x-api-token-group": [
+          "Access: Audit Logs Read",
+          "Zero Trust Read",
+          "Zero Trust Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "zero-trust.access.logs.idp-diagnostics",
+        "x-fern-sdk-method-name": "list",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "zero-trust.access.logs.idp-diagnostics",
+        "x-forge-method-name": "list",
+        "x-forge-oauth-scopes": [
+          "access-audit-log.read",
+          "teams.read",
+          "teams.write"
+        ]
+      }
+    },
     "/accounts/{account_id}/access/logs/jit_requests": {
       "get": {
         "operationId": "access-jit-request-logs-list",
@@ -711237,6 +711420,14 @@
           "worker_id"
         ]
       },
+      "access_environment": {
+        "description": "Whether the authentication attempt occurred in test or production.",
+        "type": "string",
+        "enum": [
+          "test",
+          "prod"
+        ]
+      },
       "access_everyone_rule": {
         "description": "Matches everyone.",
         "type": "object",
@@ -714867,6 +715058,15 @@
             "$ref": "#/components/schemas/access_user_seat_expiration_inactive_time-2"
           }
         }
+      },
+      "access_outcome": {
+        "description": "Result of the authentication attempt.",
+        "type": "string",
+        "enum": [
+          "success",
+          "failed",
+          "degraded"
+        ]
       },
       "access_passkeys": {
         "type": "object",
@@ -718508,6 +718708,69 @@
           "service_token_tag"
         ],
         "title": "Service Token Tag"
+      },
+      "access_session": {
+        "description": "Diagnostic information for one identity provider authentication attempt.",
+        "type": "object",
+        "properties": {
+          "attempt_id": {
+            "description": "Identifier for the authentication attempt. Matches the session `id`.",
+            "type": "string",
+            "format": "uuid"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/access_environment"
+          },
+          "id": {
+            "description": "Unique identifier of the diagnostic session within the account.",
+            "type": "string",
+            "format": "uuid"
+          },
+          "idp_id": {
+            "description": "UUID of the identity provider used for the attempt.",
+            "type": "string",
+            "format": "uuid"
+          },
+          "idp_name": {
+            "description": "Name of the identity provider.",
+            "type": "string"
+          },
+          "logged_at": {
+            "description": "Time the authentication attempt was logged.",
+            "type": "string",
+            "format": "date-time"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/access_outcome"
+          },
+          "payload": {
+            "description": "Diagnostic details vary by provider. At every nesting depth, values of\nfields matching client_secret, access_token, id_token, raw_token,\nrefresh_token, ssn, password, secret, credential or private_key after\nname normalization are replaced with `[REDACTED]`.\n",
+            "type": "object",
+            "additionalProperties": true
+          },
+          "ray_id": {
+            "description": "Cloudflare Ray ID associated with the authentication attempt.",
+            "type": "string"
+          },
+          "user_email": {
+            "description": "Email address of the user attempting to sign in, when available.",
+            "type": "string"
+          },
+          "user_name": {
+            "description": "Name of the user attempting to sign in, when available.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "logged_at",
+          "attempt_id",
+          "idp_id",
+          "idp_name",
+          "environment",
+          "outcome",
+          "payload"
+        ]
       },
       "access_session_duration": {
         "description": "The amount of time that tokens issued for applications will be valid. Must be in the format `300ms` or `2h45m`. Valid time units are: ns, us (or µs), ms, s, m, h.",
