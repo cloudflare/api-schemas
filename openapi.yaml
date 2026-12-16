@@ -6706,73 +6706,6 @@ paths:
       x-forge-method-name: check
       x-stability: beta
       x-stainless-skip: true
-  /{account_or_zone}/{account_or_zone_id}/pay-per-use/usage-stats:
-    get:
-      operationId: generated:get:/account_or_zone/account_or_zone_id/pay-per-use/usage-stats
-      summary: Get pay-per-use usage statistics
-      description: Returns reported usage and the full gross value across all Pay Per Use zones and publisher usage for a publisher account or zone over an explicit UTC range of at most 90 days, summed by buyer. Ranges up to and including 7 days use hourly data points; longer ranges use daily data points. Both bounds are rounded down to the selected UTC interval. Empty periods are omitted. Buyers and their data points are paginated, while totals cover every buyer in the range.
-      parameters:
-        - name: account_or_zone
-          in: path
-          description: Whether ${account_or_zone} is an account ID (`accounts`) or a zone ID (`zones`).
-          required: true
-          schema:
-            type: string
-            enum:
-              - accounts
-              - zones
-        - name: account_or_zone_id
-          in: path
-          description: The account ID or zone ID, as selected by ${account_or_zone}.
-          required: true
-          schema:
-            type: string
-          x-auditable: true
-        - name: since
-          in: query
-          description: Requested inclusive beginning of the statistics range as an RFC3339 timestamp. Rounded down to the selected UTC interval.
-          required: true
-          schema:
-            type: string
-            format: date-time
-        - name: until
-          in: query
-          description: Requested exclusive end of the statistics range as an RFC3339 timestamp. Rounded down to the selected UTC interval. The requested duration from since cannot exceed 90 days.
-          required: true
-          schema:
-            type: string
-            format: date-time
-        - $ref: '#/components/parameters/pay-per-crawl_PPUPage'
-        - $ref: '#/components/parameters/pay-per-crawl_PPUPerPage'
-      responses:
-        '200':
-          description: Usage statistics returned successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_PPUUsageStatsResponse'
-        '400':
-          $ref: '#/components/responses/pay-per-crawl_PPUBadRequest'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-        '500':
-          description: Usage statistics could not be retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_apiErrorResponse'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_usage_stats
-      x-fern-sdk-group-name: pay-per-use.usage-stats
-      x-fern-sdk-method-name: get-account
-      x-forge-group-name: pay-per-use.usage-stats
-      x-forge-method-name: get-account
-      x-stability: beta
-      x-stainless-skip: true
   /{account_or_zone}/{account_or_zone_id}/rulesets:
     get:
       operationId: generated:get:/account_or_zone/account_or_zone_id/rulesets
@@ -224237,7 +224170,7 @@ paths:
     patch:
       operationId: pay-per-crawl.patchPPUBuyerConfiguration
       summary: Update pay-per-use operator configuration
-      description: Updates one or more fields of an existing pay-per-use operator configuration. Re-enabling a disabled operator billed through Stripe requires completed Stripe onboarding, while an operator billed manually does not; an already-enabled operator is not affected by later Stripe status changes. A Cloudflare-verified operator's name cannot be changed, but its default price can.
+      description: Updates the display name of an existing pay-per-use buyer configuration while Cloudflare has not verified it. Only Cloudflare enables or verifies a buyer.
       parameters:
         - $ref: '#/components/parameters/pay-per-crawl_AccountID'
       requestBody:
@@ -224275,7 +224208,7 @@ paths:
     put:
       operationId: pay-per-crawl.putPPUBuyerConfiguration
       summary: Set pay-per-use operator configuration
-      description: "Creates or updates the pay-per-use operator configuration for an account. The request replaces the whole configuration and only name is required: enabled is false and default_price_usd_microcents is unset when they are omitted or null, for an existing operator too. Re-enabling a disabled operator billed through Stripe requires completed Stripe onboarding, while an operator billed manually does not; an already-enabled operator is not affected by later Stripe status changes. A Cloudflare-verified operator's name cannot be changed, but its default price can."
+      description: Creates or updates the pay-per-use buyer display name for an account while Cloudflare has not verified it. Only Cloudflare enables or verifies a buyer, and those read-only states are preserved on an existing buyer.
       parameters:
         - $ref: '#/components/parameters/pay-per-crawl_AccountID'
       requestBody:
@@ -224312,7 +224245,7 @@ paths:
     get:
       operationId: pay-per-crawl.getPPUBuyerUsageStats
       summary: Get pay-per-use usage statistics for a buyer
-      description: Returns the usage the requesting buyer reported against its deals with publishers, and its full gross value, over an explicit UTC range of at most 90 days, grouped by publisher and price agreement. Usage of domains returned by the enabled domains endpoint is not included. Ranges up to and including 7 days use hourly data points; longer ranges use daily data points. Because source data is aggregated hourly, both requested bounds are rounded down to the selected UTC interval and the resolved bounds are returned in the response. The resolved range must contain at least one complete interval. Empty periods are omitted. usage_count counts reported events and unit_count the units they report, which is what they are charged for. Publishers and their data points are paginated, while totals cover every publisher in the range. The account needs the pay-per-use operator entitlement; a buyer without usage gets empty lists.
+      description: Returns the usage the requesting buyer reported against its deals with publishers, and its full gross value, over an explicit UTC range of at most 90 days, grouped by publisher and price agreement. Ranges up to and including 7 days use hourly data points; longer ranges use daily data points. Because source data is aggregated hourly, both requested bounds are rounded down to the selected UTC interval and the resolved bounds are returned in the response. The resolved range must contain at least one complete interval. Empty periods are omitted. usage_count counts reported events and unit_count the units they report, which is what they are charged for. Publishers and their data points are paginated, while totals cover every publisher in the range. The account needs the pay-per-use operator entitlement; a buyer without usage gets empty lists.
       parameters:
         - $ref: '#/components/parameters/pay-per-crawl_AccountID'
         - name: since
@@ -224775,165 +224708,11 @@ paths:
       x-forge-oauth-scopes:
         - account-settings.write
       x-stability: beta
-  /accounts/{account_id}/pay-per-use/enabled-domains:
-    get:
-      operationId: pay-per-use.listEnabledDomains
-      summary: List enabled Pay Per Use domains
-      description: Returns publisher domains associated with the requesting Pay Per Use operator through an accepted price agreement. License expiration is the earlier non-null boundary from the price agreement and publisher zone lifecycles. A future expiration remains active and is exposed to the operator. After expiration, the license remains listed as expired for one calendar month before it is omitted; an active agreement for the same domain takes precedence. Report usage for these domains with uri. Publisher offers are listed by the enabled publishers endpoint instead. The requesting account must be an active Pay Per Use operator.
-      parameters:
-        - name: account_id
-          in: path
-          description: Account identifier for the participant
-          required: true
-          schema:
-            type: string
-          x-auditable: true
-        - name: cursor
-          in: query
-          description: Opaque, account-bound cursor returned by the previous page. Cursors expire after one hour; restart pagination without a cursor after receiving a 400 response for an expired cursor.
-          schema:
-            type: string
-        - name: per_page
-          in: query
-          description: Maximum number of domains to return
-          schema:
-            type: integer
-            default: 100
-            maximum: 100
-            minimum: 1
-      responses:
-        '200':
-          description: Enabled domains returned successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_EnabledDomainsResponse'
-        '400':
-          description: Invalid cursor or page size
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_apiErrorResponse'
-        '401':
-          description: Invalid or insufficiently scoped API token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_apiErrorResponse'
-        '403':
-          description: Account is not an active Pay Per Use operator
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_apiErrorResponse'
-        '500':
-          description: Enabled domains could not be retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_apiErrorResponse'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_enabled_domains
-      x-api-token-group:
-        - Observability Write
-        - Observability Read
-        - Account Security Insights Partner Integrations Write
-        - Account Security Insights Partner Integrations Read
-        - Workers Metadata Read-Only
-        - Workers Editor
-        - Workers Content Read-Only
-        - Workers Admin
-        - Account Abuse Protection PII Read
-        - Workers R2 Storage Metadata Read
-        - AI Search Index Engine
-        - Account Security Center Insights Write
-        - Account Security Center Insights Read
-        - Auto Rag Write Run Engine
-        - Trust and Safety Write
-        - Trust and Safety Read
-        - DNS View Write
-        - DNS View Read
-        - SCIM Provisioning
-        - Load Balancers Account Write
-        - Load Balancers Account Read
-        - 'Zero Trust: PII Read'
-        - DDoS Botnet Feed Write
-        - DDoS Botnet Feed Read
-        - Workers R2 Storage Write
-        - Workers R2 Storage Read
-        - DDoS Protection Write
-        - DDoS Protection Read
-        - Workers Tail Read
-        - Workers KV Storage Write
-        - Workers KV Storage Read
-        - Workers Scripts Write
-        - Workers Scripts Read
-        - 'Load Balancing: Monitors and Pools Write'
-        - 'Load Balancing: Monitors and Pools Read'
-        - Account Firewall Access Rules Write
-        - Account Firewall Access Rules Read
-        - DNS Firewall Write
-        - DNS Firewall Read
-        - Billing Write
-        - Billing Read
-        - Account Settings Write
-        - Account Settings Read
-      x-fern-sdk-group-name: pay-per-use.enabled-domains
-      x-fern-sdk-method-name: list
-      x-forge-group-name: pay-per-use.enabled-domains
-      x-forge-method-name: list
-      x-forge-oauth-scopes:
-        - workers-r2.metadata_read
-        - account-firewall-access-rules.read
-        - account-security-center-partner-integrations.read
-        - dns-view.read
-        - load-balancers-account.read
-        - workers-r2.read
-        - ddos-botnet-feed.read
-        - account-security-center-partner-integrations.write
-        - dns-firewall.read
-        - fraud-detection-pii.read
-        - account-firewall-access-rules.write
-        - ddos-botnet-feed.write
-        - dns-view.write
-        - load-balancers-account.write
-        - ddos-protection.read
-        - workers-kv-storage.read
-        - workers-r2.write
-        - dns-firewall.write
-        - teams-pii.read
-        - account-security-center-insights.read
-        - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
-        - trust-and-safety.read
-        - workers-tail.read
-        - workers-kv-storage.write
-        - ddos-protection.write
-        - account-security-center-insights.write
-        - trust-and-safety.write
-        - observability.read
-        - account-settings.read
-        - load-balancing-monitors-and-pools.write
-        - workers-scripts.read
-        - ai-search.index
-        - rag.run
-        - observability.write
-        - account-settings.write
-        - workers-scripts.write
-        - workers-scripts.content_read
-        - workers-scripts.metadata_read
-        - workers-scripts.edit
-        - workers-scripts.admin
-      x-stability: beta
   /accounts/{account_id}/pay-per-use/enabled-publishers:
     get:
       operationId: pay-per-use.listEnabledPublishers
       summary: List enabled Pay Per Use publishers
-      description: Returns the publishers the requesting Pay Per Use operator has an accepted deal with, one item per publisher with the domains it covers. Licensing is per publisher, and the domains are informational and do not restrict usage. Each item shows one accepted deal and its accepted price agreements; report usage with the item's publisher_id and, as agreement_id, the id of the price agreement the use is charged against, within the window its effective_at and expires_at report. An active deal takes precedence over an expired one. License expiration is the earlier non-null boundary from the deal and the publisher lifecycle. A future expiration remains active and is exposed to the operator. After expiration, the license remains listed as expired for one calendar month before it is omitted. Zone agreements are listed by the enabled domains endpoint instead. Items are ordered alphabetically by publisher_name, ignoring case and accents, then by publisher_id; a publisher renamed while you paginate can be skipped or listed twice. The requesting account must be an active Pay Per Use operator.
+      description: Returns the publishers the requesting Pay Per Use operator has an accepted deal with, one item per publisher with the domains it covers. Licensing is per publisher, and the domains are informational and do not restrict usage. Each item shows one accepted deal and its accepted price agreements; report usage with the item's publisher_id and, as agreement_id, the id of the price agreement the use is charged against, within the window its effective_at and expires_at report. An active deal takes precedence over an expired one. License expiration is the earlier non-null boundary from the deal and the publisher lifecycle. A future expiration remains active and is exposed to the operator. After expiration, the license remains listed as expired for one calendar month before it is omitted. Items are ordered alphabetically by publisher_name, ignoring case and accents, then by publisher_id; a publisher renamed while you paginate can be skipped or listed twice. The requesting account must be an active Pay Per Use operator.
       parameters:
         - name: account_id
           in: path
@@ -225082,163 +224861,6 @@ paths:
         - workers-scripts.metadata_read
         - workers-scripts.edit
         - workers-scripts.admin
-      x-stability: beta
-  /accounts/{account_id}/pay-per-use/proposals:
-    get:
-      operationId: pay-per-crawl.listPPUProposals
-      summary: List pay-per-use price proposals
-      description: Lists a paginated set of outstanding pay-per-use publisher price proposals for an operator. Listing remains available while the operator is disabled or its name is unverified so proposals can be rejected.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_AccountID'
-        - $ref: '#/components/parameters/pay-per-crawl_PPUPage'
-        - $ref: '#/components/parameters/pay-per-crawl_PPUPerPage'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_PPUProposalsResponse'
-        '400':
-          $ref: '#/components/responses/pay-per-crawl_PPUBadRequest'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-        '404':
-          $ref: '#/components/responses/pay-per-crawl_PPUNotFound'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_pricing
-      x-api-token-group:
-        - Observability Write
-        - Observability Read
-        - Account Security Insights Partner Integrations Write
-        - Account Security Insights Partner Integrations Read
-        - Workers Metadata Read-Only
-        - Workers Editor
-        - Workers Content Read-Only
-        - Workers Admin
-        - Account Abuse Protection PII Read
-        - Workers R2 Storage Metadata Read
-        - AI Search Index Engine
-        - Account Security Center Insights Write
-        - Account Security Center Insights Read
-        - Auto Rag Write Run Engine
-        - Trust and Safety Write
-        - Trust and Safety Read
-        - DNS View Write
-        - DNS View Read
-        - SCIM Provisioning
-        - Load Balancers Account Write
-        - Load Balancers Account Read
-        - 'Zero Trust: PII Read'
-        - DDoS Botnet Feed Write
-        - DDoS Botnet Feed Read
-        - Workers R2 Storage Write
-        - Workers R2 Storage Read
-        - DDoS Protection Write
-        - DDoS Protection Read
-        - Workers Tail Read
-        - Workers KV Storage Write
-        - Workers KV Storage Read
-        - Workers Scripts Write
-        - Workers Scripts Read
-        - 'Load Balancing: Monitors and Pools Write'
-        - 'Load Balancing: Monitors and Pools Read'
-        - Account Firewall Access Rules Write
-        - Account Firewall Access Rules Read
-        - DNS Firewall Write
-        - DNS Firewall Read
-        - Billing Write
-        - Billing Read
-        - Account Settings Write
-        - Account Settings Read
-      x-fern-sdk-group-name: pay-per-use.proposals
-      x-fern-sdk-method-name: list
-      x-forge-group-name: pay-per-use.proposals
-      x-forge-method-name: list
-      x-forge-oauth-scopes:
-        - workers-r2.metadata_read
-        - account-firewall-access-rules.read
-        - account-security-center-partner-integrations.read
-        - dns-view.read
-        - load-balancers-account.read
-        - workers-r2.read
-        - ddos-botnet-feed.read
-        - account-security-center-partner-integrations.write
-        - dns-firewall.read
-        - fraud-detection-pii.read
-        - account-firewall-access-rules.write
-        - ddos-botnet-feed.write
-        - dns-view.write
-        - load-balancers-account.write
-        - ddos-protection.read
-        - workers-kv-storage.read
-        - workers-r2.write
-        - dns-firewall.write
-        - teams-pii.read
-        - account-security-center-insights.read
-        - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
-        - trust-and-safety.read
-        - workers-tail.read
-        - workers-kv-storage.write
-        - ddos-protection.write
-        - account-security-center-insights.write
-        - trust-and-safety.write
-        - observability.read
-        - account-settings.read
-        - load-balancing-monitors-and-pools.write
-        - workers-scripts.read
-        - ai-search.index
-        - rag.run
-        - observability.write
-        - account-settings.write
-        - workers-scripts.write
-        - workers-scripts.content_read
-        - workers-scripts.metadata_read
-        - workers-scripts.edit
-        - workers-scripts.admin
-      x-stability: beta
-    post:
-      operationId: pay-per-crawl.postPPUProposalDecision
-      summary: Decide a pay-per-use price proposal
-      description: Accepts or rejects the pending pay-per-use price proposal identified by price_id in the request body. Acceptance requires an enabled operator with a verified name, and an enabled publisher zone; rejection remains available for cleanup.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_AccountID'
-      requestBody:
-        $ref: '#/components/requestBodies/pay-per-crawl_PPUOperatorProposalActionRequest'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_PPUPriceResponse'
-        '400':
-          $ref: '#/components/responses/pay-per-crawl_PPUBadRequest'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-        '404':
-          $ref: '#/components/responses/pay-per-crawl_PPUNotFound'
-        '409':
-          $ref: '#/components/responses/pay-per-crawl_PPUConflict'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_pricing
-      x-api-token-group:
-        - Account Settings Write
-      x-fern-sdk-group-name: pay-per-use.proposals
-      x-fern-sdk-method-name: decide
-      x-forge-group-name: pay-per-use.proposals
-      x-forge-method-name: decide
-      x-forge-oauth-scopes:
-        - account-settings.write
       x-stability: beta
   /accounts/{account_id}/pay-per-use/publisher/balance:
     get:
@@ -225390,7 +225012,7 @@ paths:
     get:
       operationId: pay-per-crawl.getPPUPublisherConfiguration
       summary: Get pay-per-use publisher configuration
-      description: Returns the publisher's own configuration, including its stable publisher ID, the one deals and usage reports name, plus its display name and enabled state. The account needs the pay-per-use publisher entitlement.
+      description: Returns the publisher's own configuration, including its stable publisher ID (the one deals and usage reports name), its display name and enabled state, its ordered suggested prices, and the domains, description and labels Cloudflare manages for its buyer-catalog listing. The account needs the pay-per-use publisher entitlement.
       parameters:
         - $ref: '#/components/parameters/pay-per-crawl_AccountID'
       responses:
@@ -225831,7 +225453,7 @@ paths:
     get:
       operationId: pay-per-crawl.listPPUPublisherCatalog
       summary: List the pay-per-use publisher catalog
-      description: Returns every pay-per-use publisher a buyer can propose a deal to, with the description, covered domains, suggested prices and labels the publisher shows every buyer. Suggested prices are guidance only and do not constrain deal prices. Items are ordered alphabetically by publisher_name, ignoring case and accents, then by publisher_id; a publisher renamed while you paginate can be skipped or listed twice. The requesting account must have the pay-per-use operator entitlement.
+      description: Returns every pay-per-use publisher a buyer can propose a deal to, with the description, covered domains, suggested prices and labels the publisher shows every buyer. Suggested prices are guidance only and do not constrain deal prices. Items are ordered with ranked publishers first, then unranked publishers alphabetically by publisher_name, ignoring case and accents, then by publisher_id; a publisher renamed or re-ranked while you paginate can be skipped or listed twice. The requesting account must have the pay-per-use operator entitlement.
       parameters:
         - $ref: '#/components/parameters/pay-per-crawl_AccountID'
         - name: cursor
@@ -225987,7 +225609,7 @@ paths:
         content:
           application/jsonl:
             schema:
-              description: "UTF-8 JSON Lines document with exactly one object per line and a maximum entry size of 32 KiB, excluding its LF or CRLF line terminator. Each object requires used_at (an RFC 3339 timestamp string, any UTC offset, between the Unix epoch and now), an opaque id that is a nonempty string or a number, and the content used. Usage of a publisher requires publisher_id, agreement_id and uri: publisher_id and agreement_id are the 32-character lowercase hexadecimal identifiers of the publisher and of one of its price agreements, the agreement_id of a price returned by the enabled publishers and deals endpoints, and the line is charged at that price agreement's price for each unit it reports. units is optional, an integer from 1 to 1000000, and a line without it reports one unit: a deal priced per use sends none, and a deal priced per word or per second sends the count. Cloudflare does not interpret what a unit is; the charge is units times the price. Its uri is one absolute URI with a scheme or a nonempty list of them; it describes the use and does not change the charge. Usage of a domain returned by the enabled domains endpoint requires only uri, a single absolute HTTP or HTTPS URI with a hostname, does not accept units, and is charged at that domain's price. A null value counts as absent. Event IDs are assumed unique within a participant and are not enforced by this endpoint. No other or duplicate fields are accepted."
+              description: "UTF-8 JSON Lines document with exactly one object per line and a maximum entry size of 32 KiB, excluding its LF or CRLF line terminator. Each object requires used_at (an RFC 3339 timestamp string, any UTC offset, between the Unix epoch and now), an opaque id that is a nonempty string or a number, publisher_id, agreement_id and uri. publisher_id and agreement_id are the 32-character lowercase hexadecimal identifiers of the publisher and of one of its price agreements, the agreement_id of a price returned by the enabled publishers and deals endpoints, and the line is charged at that price agreement's price for each unit it reports. units is optional, an integer from 1 to 1000000, and a line without it reports one unit: a deal priced per use sends none, and a deal priced per word or per second sends the count. Cloudflare does not interpret what a unit is; the charge is units times the price. Its uri is one absolute URI with a scheme or a nonempty list of them; it describes the use and does not change the charge. A null value counts as absent. Event IDs are assumed unique within a participant and are not enforced by this endpoint. No other or duplicate fields are accepted."
               type: string
       responses:
         '200':
@@ -226062,176 +225684,6 @@ paths:
       x-fern-sdk-method-name: submit
       x-forge-group-name: pay-per-use.usage-reports
       x-forge-method-name: submit
-      x-forge-oauth-scopes:
-        - account-settings.write
-      x-stability: beta
-  /accounts/{account_id}/pay-per-use/usage-stats:
-    get:
-      operationId: pay-per-crawl.getPPUUsageStats
-      summary: Get pay-per-use usage statistics
-      description: Returns reported usage and the full gross value across all Pay Per Use zones and publisher usage for a publisher account over an explicit UTC range of at most 90 days, summed by buyer. Ranges up to and including 7 days use hourly data points; longer ranges use daily data points. Both bounds are rounded down to the selected UTC interval. Empty periods are omitted. Buyers and their data points are paginated, while totals cover every buyer in the range.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_AccountID'
-        - name: since
-          in: query
-          description: Requested inclusive beginning of the statistics range as an RFC3339 timestamp. Rounded down to the selected UTC interval.
-          required: true
-          schema:
-            type: string
-            format: date-time
-        - name: until
-          in: query
-          description: Requested exclusive end of the statistics range as an RFC3339 timestamp. Rounded down to the selected UTC interval. The requested duration from since cannot exceed 90 days.
-          required: true
-          schema:
-            type: string
-            format: date-time
-        - $ref: '#/components/parameters/pay-per-crawl_PPUPage'
-        - $ref: '#/components/parameters/pay-per-crawl_PPUPerPage'
-      responses:
-        '200':
-          description: Usage statistics returned successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_PPUUsageStatsResponse'
-        '400':
-          $ref: '#/components/responses/pay-per-crawl_PPUBadRequest'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-        '500':
-          description: Usage statistics could not be retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_apiErrorResponse'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_usage_stats
-      x-api-token-group:
-        - Observability Write
-        - Observability Read
-        - Account Security Insights Partner Integrations Write
-        - Account Security Insights Partner Integrations Read
-        - Workers Metadata Read-Only
-        - Workers Editor
-        - Workers Content Read-Only
-        - Workers Admin
-        - Account Abuse Protection PII Read
-        - Workers R2 Storage Metadata Read
-        - AI Search Index Engine
-        - Account Security Center Insights Write
-        - Account Security Center Insights Read
-        - Auto Rag Write Run Engine
-        - Trust and Safety Write
-        - Trust and Safety Read
-        - DNS View Write
-        - DNS View Read
-        - SCIM Provisioning
-        - Load Balancers Account Write
-        - Load Balancers Account Read
-        - 'Zero Trust: PII Read'
-        - DDoS Botnet Feed Write
-        - DDoS Botnet Feed Read
-        - Workers R2 Storage Write
-        - Workers R2 Storage Read
-        - DDoS Protection Write
-        - DDoS Protection Read
-        - Workers Tail Read
-        - Workers KV Storage Write
-        - Workers KV Storage Read
-        - Workers Scripts Write
-        - Workers Scripts Read
-        - 'Load Balancing: Monitors and Pools Write'
-        - 'Load Balancing: Monitors and Pools Read'
-        - Account Firewall Access Rules Write
-        - Account Firewall Access Rules Read
-        - DNS Firewall Write
-        - DNS Firewall Read
-        - Billing Write
-        - Billing Read
-        - Account Settings Write
-        - Account Settings Read
-      x-fern-ignore: true
-      x-forge-oauth-scopes:
-        - workers-r2.metadata_read
-        - account-firewall-access-rules.read
-        - account-security-center-partner-integrations.read
-        - dns-view.read
-        - load-balancers-account.read
-        - workers-r2.read
-        - ddos-botnet-feed.read
-        - account-security-center-partner-integrations.write
-        - dns-firewall.read
-        - fraud-detection-pii.read
-        - account-firewall-access-rules.write
-        - ddos-botnet-feed.write
-        - dns-view.write
-        - load-balancers-account.write
-        - ddos-protection.read
-        - workers-kv-storage.read
-        - workers-r2.write
-        - dns-firewall.write
-        - teams-pii.read
-        - account-security-center-insights.read
-        - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
-        - trust-and-safety.read
-        - workers-tail.read
-        - workers-kv-storage.write
-        - ddos-protection.write
-        - account-security-center-insights.write
-        - trust-and-safety.write
-        - observability.read
-        - account-settings.read
-        - load-balancing-monitors-and-pools.write
-        - workers-scripts.read
-        - ai-search.index
-        - rag.run
-        - observability.write
-        - account-settings.write
-        - workers-scripts.write
-        - workers-scripts.content_read
-        - workers-scripts.metadata_read
-        - workers-scripts.edit
-        - workers-scripts.admin
-      x-forge-skip: true
-      x-stability: beta
-  /accounts/{account_id}/pay-per-use/zones_can_be_enabled:
-    patch:
-      operationId: pay-per-crawl.setPPUZonesCanBeEnabled
-      summary: Set pay-per-use zone eligibility
-      description: Sets pay-per-use eligibility for a list of account zones. An omitted can_be_enabled value leaves that zone unchanged. Revoking eligibility disables the zone immediately while existing accepted licenses remain active until the start of the next UTC month.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_AccountID'
-      requestBody:
-        $ref: '#/components/requestBodies/pay-per-crawl_PPUZonesCanBeEnabledPayload'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_apiNoResultResponse'
-        '400':
-          $ref: '#/components/responses/pay-per-crawl_PPUBadRequest'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_configuration
-      x-api-token-group:
-        - Account Settings Write
-      x-fern-sdk-group-name: pay-per-use.zones.eligibility
-      x-fern-sdk-method-name: bulk-edit
-      x-forge-group-name: pay-per-use.zones.eligibility
-      x-forge-method-name: bulk-edit
       x-forge-oauth-scopes:
         - account-settings.write
       x-stability: beta
@@ -444778,335 +444230,6 @@ paths:
       x-forge-oauth-scopes:
         - workers-routes.write
         - zone-settings.write
-  /zones/{zone_id}/pay-per-use/can_be_enabled:
-    get:
-      operationId: pay-per-crawl.getPPUZoneCanBeEnabled
-      summary: Get pay-per-use zone eligibility
-      description: Gets whether pay-per-use can be enabled for a zone and the current zone-level grace period.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_ZoneID'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_PPUZoneCanBeEnabledResponse'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_configuration
-      x-api-token-group:
-        - Workers Metadata Read-Only
-        - Workers Editor
-        - Workers Content Read-Only
-        - Workers Admin
-        - Zone Settings Write
-        - Zone Settings Read
-        - Workers Routes Write
-        - Workers Routes Read
-      x-fern-sdk-group-name: pay-per-use.zones.eligibility
-      x-fern-sdk-method-name: get
-      x-forge-group-name: pay-per-use.zones.eligibility
-      x-forge-method-name: get
-      x-forge-oauth-scopes:
-        - workers-routes.read
-        - zone-settings.read
-        - workers-scripts.content_read
-        - workers-scripts.metadata_read
-        - workers-routes.write
-        - workers-scripts.edit
-        - workers-scripts.admin
-        - zone-settings.write
-      x-stability: beta
-  /zones/{zone_id}/pay-per-use/configuration:
-    get:
-      operationId: pay-per-crawl.getPPUZoneConfiguration
-      summary: Get pay-per-use zone configuration
-      description: Gets the pay-per-use configuration, zone-level grace period, and read-only non-billable classification timestamp for a zone.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_ZoneID'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_PPUZoneConfigurationResultResponse'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_configuration
-      x-api-token-group:
-        - Workers Metadata Read-Only
-        - Workers Editor
-        - Workers Content Read-Only
-        - Workers Admin
-        - Zone Settings Write
-        - Zone Settings Read
-        - Workers Routes Write
-        - Workers Routes Read
-      x-fern-sdk-group-name: pay-per-use.zones.configuration
-      x-fern-sdk-method-name: get
-      x-forge-group-name: pay-per-use.zones.configuration
-      x-forge-method-name: get
-      x-forge-oauth-scopes:
-        - workers-routes.read
-        - zone-settings.read
-        - workers-scripts.content_read
-        - workers-scripts.metadata_read
-        - workers-routes.write
-        - workers-scripts.edit
-        - workers-scripts.admin
-        - zone-settings.write
-      x-stability: beta
-    patch:
-      operationId: pay-per-crawl.patchPPUZoneConfiguration
-      summary: Update pay-per-use zone configuration
-      description: Enables or disables an existing pay-per-use zone configuration. Omitting enabled leaves the zone unchanged. Enabling a disabled billable zone requires completed publisher Stripe onboarding, while non-billable zones do not; an already-enabled zone is not affected by later Stripe status changes. Disabling starts a disabled period immediately while existing accepted licenses remain active until the start of the next UTC month; re-enabling before expiry clears the schedule and restores those licenses.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_ZoneID'
-      requestBody:
-        $ref: '#/components/requestBodies/pay-per-crawl_PPUZoneConfigurationUpdate'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_PPUZoneConfigurationResponse'
-        '400':
-          $ref: '#/components/responses/pay-per-crawl_PPUBadRequest'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-        '404':
-          $ref: '#/components/responses/pay-per-crawl_PPUNotFound'
-        '409':
-          $ref: '#/components/responses/pay-per-crawl_PPUConflict'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_configuration
-      x-api-token-group:
-        - Zone Settings Write
-        - Workers Routes Write
-      x-fern-sdk-group-name: pay-per-use.zones.configuration
-      x-fern-sdk-method-name: edit
-      x-forge-group-name: pay-per-use.zones.configuration
-      x-forge-method-name: edit
-      x-forge-oauth-scopes:
-        - workers-routes.write
-        - zone-settings.write
-      x-stability: beta
-  /zones/{zone_id}/pay-per-use/operators:
-    get:
-      operationId: pay-per-crawl.listPPUOperators
-      summary: List pay-per-use operators
-      description: Lists a paginated set of enabled pay-per-use operators with verified names and their prices for a zone.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_ZoneID'
-        - $ref: '#/components/parameters/pay-per-crawl_PPUPage'
-        - $ref: '#/components/parameters/pay-per-crawl_PPUPerPage'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_PPUOperatorPricesResponse'
-        '400':
-          $ref: '#/components/responses/pay-per-crawl_PPUBadRequest'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-        '404':
-          $ref: '#/components/responses/pay-per-crawl_PPUNotFound'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_pricing
-      x-api-token-group:
-        - Workers Metadata Read-Only
-        - Workers Editor
-        - Workers Content Read-Only
-        - Workers Admin
-        - Zone Settings Write
-        - Zone Settings Read
-        - Workers Routes Write
-        - Workers Routes Read
-      x-fern-sdk-group-name: pay-per-use.pricing
-      x-fern-sdk-method-name: list-operators
-      x-forge-group-name: pay-per-use.pricing
-      x-forge-method-name: list-operators
-      x-forge-oauth-scopes:
-        - workers-routes.read
-        - zone-settings.read
-        - workers-scripts.content_read
-        - workers-scripts.metadata_read
-        - workers-routes.write
-        - workers-scripts.edit
-        - workers-scripts.admin
-        - zone-settings.write
-      x-stability: beta
-  /zones/{zone_id}/pay-per-use/operators/{operator_id}/price:
-    delete:
-      operationId: pay-per-crawl.deletePPUPublisherPrice
-      summary: Opt out of a pay-per-use operator price
-      description: Opts a zone out by scheduling the current accepted pay-per-use operator price to expire at the start of the next UTC month. Use the withdraw action for a pending proposal.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_ZoneID'
-        - $ref: '#/components/parameters/pay-per-crawl_PPUOperatorID'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_apiNoResultResponse'
-        '400':
-          $ref: '#/components/responses/pay-per-crawl_PPUBadRequest'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-        '404':
-          $ref: '#/components/responses/pay-per-crawl_PPUNotFound'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_pricing
-      x-api-token-group:
-        - Zone Settings Write
-        - Workers Routes Write
-      x-fern-sdk-group-name: pay-per-use.pricing
-      x-fern-sdk-method-name: opt-out-operator-price
-      x-forge-group-name: pay-per-use.pricing
-      x-forge-method-name: opt-out-operator-price
-      x-forge-oauth-scopes:
-        - workers-routes.write
-        - zone-settings.write
-      x-stability: beta
-    post:
-      operationId: pay-per-crawl.postPPUPublisherPriceAction
-      summary: Set a pay-per-use operator price
-      description: Proposes a required price, withdraws a pending proposal, accepts an operator's default pay-per-use price, or resumes an accepted price before its scheduled expiry. Propose, accept_default, and resume require an enabled operator with a verified name, and an enabled publisher zone.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_ZoneID'
-        - $ref: '#/components/parameters/pay-per-crawl_PPUOperatorID'
-      requestBody:
-        $ref: '#/components/requestBodies/pay-per-crawl_PPUPublisherPriceActionRequest'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_PPUPriceResponse'
-        '400':
-          $ref: '#/components/responses/pay-per-crawl_PPUBadRequest'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-        '404':
-          $ref: '#/components/responses/pay-per-crawl_PPUNotFound'
-        '409':
-          $ref: '#/components/responses/pay-per-crawl_PPUConflict'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_pricing
-      x-api-token-group:
-        - Zone Settings Write
-        - Workers Routes Write
-      x-fern-sdk-group-name: pay-per-use.pricing
-      x-fern-sdk-method-name: set-operator-price
-      x-forge-group-name: pay-per-use.pricing
-      x-forge-method-name: set-operator-price
-      x-forge-oauth-scopes:
-        - workers-routes.write
-        - zone-settings.write
-      x-stability: beta
-  /zones/{zone_id}/pay-per-use/usage-stats:
-    get:
-      operationId: pay-per-crawl.getPPUZoneUsageStats
-      summary: Get pay-per-use usage statistics for a zone
-      description: Returns reported usage and the full gross value for one Pay Per Use zone over an explicit UTC range of at most 90 days. Usage from every snapshotted price is summed by buyer. Ranges up to and including 7 days use hourly data points; longer ranges use daily data points. Because source data is aggregated hourly, both requested bounds are rounded down to the selected UTC interval and the resolved bounds are returned in the response. The resolved range must contain at least one complete interval. Empty periods are omitted. Buyers and their data points are paginated, while totals cover every buyer in the range. Values are raw usage counts and USD microcents; total_price_usd_microcents is the full value before the publisher revenue share.
-      parameters:
-        - $ref: '#/components/parameters/pay-per-crawl_ZoneID'
-        - name: since
-          in: query
-          description: Requested inclusive beginning of the statistics range as an RFC3339 timestamp. Rounded down to the selected UTC interval.
-          required: true
-          schema:
-            type: string
-            format: date-time
-        - name: until
-          in: query
-          description: Requested exclusive end of the statistics range as an RFC3339 timestamp. Rounded down to the selected UTC interval. The requested duration from since cannot exceed 90 days.
-          required: true
-          schema:
-            type: string
-            format: date-time
-        - $ref: '#/components/parameters/pay-per-crawl_PPUPage'
-        - $ref: '#/components/parameters/pay-per-crawl_PPUPerPage'
-      responses:
-        '200':
-          description: Usage statistics returned successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_PPUUsageStatsResponse'
-        '400':
-          $ref: '#/components/responses/pay-per-crawl_PPUBadRequest'
-        '403':
-          $ref: '#/components/responses/pay-per-crawl_PPUForbidden'
-        '404':
-          $ref: '#/components/responses/pay-per-crawl_PPUNotFound'
-        '500':
-          description: Usage statistics could not be retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/pay-per-crawl_apiErrorResponse'
-      security:
-        - api_token: []
-        - api_email: []
-          api_key: []
-      tags:
-        - ppu_usage_stats
-      x-api-token-group:
-        - Workers Metadata Read-Only
-        - Workers Editor
-        - Workers Content Read-Only
-        - Workers Admin
-        - Zone Settings Write
-        - Zone Settings Read
-        - Workers Routes Write
-        - Workers Routes Read
-      x-fern-ignore: true
-      x-forge-oauth-scopes:
-        - workers-routes.read
-        - zone-settings.read
-        - workers-scripts.content_read
-        - workers-scripts.metadata_read
-        - workers-routes.write
-        - workers-scripts.edit
-        - workers-scripts.admin
-        - zone-settings.write
-      x-forge-skip: true
-      x-stability: beta
   /zones/{zone_id}/precursor:
     get:
       operationId: precursor-for-a-zone-get-config
@@ -461747,17 +460870,6 @@ components:
         minLength: 32
         pattern: ^[0-9a-f]{32}$
       x-auditable: true
-    pay-per-crawl_PPUOperatorID:
-      description: Stable pay-per-use operator identifier.
-      in: path
-      name: operator_id
-      required: true
-      schema:
-        type: string
-        maxLength: 32
-        minLength: 32
-        pattern: ^[0-9a-f]{32}$
-      x-auditable: true
     pay-per-crawl_PPUPage:
       description: Page number.
       in: query
@@ -461775,14 +460887,6 @@ components:
         default: 100
         maximum: 100
         minimum: 1
-    pay-per-crawl_ZoneID:
-      description: zone id
-      in: path
-      name: zone_id
-      required: true
-      schema:
-        type: string
-      x-auditable: true
     posture-api_AccountTag:
       description: Cloudflare account ID for the user making the request.
       example: 46148281d8a93d002ef242d8b0d5f9f6
@@ -541577,58 +540681,6 @@ components:
           type: string
       required:
         - id
-    pay-per-crawl_EnabledDomain:
-      type: object
-      properties:
-        domain:
-          type: string
-          minLength: 1
-        license_expires_at:
-          description: Earlier non-null exclusive expiration from the accepted price agreement and publisher zone lifecycles, or null when neither expires
-          type: string
-          format: date-time
-          nullable: true
-        license_status:
-          description: Whether the selected accepted price agreement is currently active or retained after expiration
-          type: string
-          enum:
-            - active
-            - expired
-        price_usd_microcents:
-          description: Price of one use under the selected accepted agreement, in microcents. For an active license this is the price currently in effect; for an expired license it is the last accepted price.
-          type: integer
-          format: int64
-      required:
-        - domain
-        - license_status
-        - license_expires_at
-        - price_usd_microcents
-    pay-per-crawl_EnabledDomainsResponse:
-      type: object
-      properties:
-        result:
-          $ref: '#/components/schemas/pay-per-crawl_EnabledDomainsResult'
-        result_info:
-          $ref: '#/components/schemas/pay-per-crawl_ResultInfo'
-        success:
-          type: boolean
-      required:
-        - success
-        - result
-    pay-per-crawl_EnabledDomainsResult:
-      type: object
-      properties:
-        cursor:
-          description: Opaque, account-bound cursor for the next page. It expires after one hour and is null on the final page.
-          type: string
-          nullable: true
-        domains:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_EnabledDomain'
-      required:
-        - cursor
-        - domains
     pay-per-crawl_EnabledPublisher:
       type: object
       properties:
@@ -542074,17 +541126,6 @@ components:
     pay-per-crawl_PPUOperatorConfiguration:
       type: object
       properties:
-        default_price_usd_microcents:
-          description: 'Default price of one use in microcents. 1 USD = 100,000,000 microcents. Must be a multiple of 100 ($0.000001) between $0.001 and $9,999.999. Optional: when omitted or null the operator has no default price, and one it had is cleared.'
-          type: integer
-          maximum: 999999900000
-          minimum: 100000
-          multipleOf: 100
-          nullable: true
-        enabled:
-          description: 'Optional: when omitted or null the operator is disabled.'
-          type: boolean
-          nullable: true
         name:
           type: string
       required:
@@ -542120,15 +541161,10 @@ components:
           description: Whether Cloudflare has verified the operator. Set by Cloudflare only.
           type: boolean
           readOnly: true
-        default_price_usd_microcents:
-          description: Default price of one use in microcents. 1 USD = 100,000,000 microcents. Null until the buyer sets one.
-          type: integer
-          maximum: 999999900000
-          minimum: 100000
-          multipleOf: 100
-          nullable: true
         enabled:
+          description: Whether Cloudflare has enabled the operator. Set by Cloudflare only.
           type: boolean
+          readOnly: true
         id:
           description: Stable pay-per-use buyer identifier, which deals and the publisher's usage stats name.
           type: string
@@ -542139,7 +541175,6 @@ components:
         - id
         - name
         - enabled
-        - default_price_usd_microcents
         - cf_verified
         - billing_method
     pay-per-crawl_PPUOperatorConfigurationResultResponse:
@@ -542160,115 +541195,30 @@ components:
         success:
           type: boolean
     pay-per-crawl_PPUOperatorConfigurationStatus:
-      description: The operator configuration as write responses return it. Requests cannot set cf_verified.
+      description: The operator configuration as write responses return it. Only Cloudflare sets enabled and cf_verified.
       type: object
       properties:
         cf_verified:
           description: Whether Cloudflare has verified the operator. Set by Cloudflare only.
           type: boolean
           readOnly: true
-        default_price_usd_microcents:
-          description: Default price of one use in microcents. 1 USD = 100,000,000 microcents. Null until the buyer sets one.
-          type: integer
-          maximum: 999999900000
-          minimum: 100000
-          multipleOf: 100
-          nullable: true
         enabled:
+          description: Whether Cloudflare has enabled the operator. Set by Cloudflare only.
           type: boolean
+          readOnly: true
         name:
           type: string
       required:
         - name
         - enabled
-        - default_price_usd_microcents
         - cf_verified
     pay-per-crawl_PPUOperatorConfigurationUpdate:
       type: object
       properties:
-        default_price_usd_microcents:
-          description: Default price of one use in microcents. 1 USD = 100,000,000 microcents. Must be a multiple of 100 ($0.000001) between $0.001 and $9,999.999.
-          type: integer
-          maximum: 999999900000
-          minimum: 100000
-          multipleOf: 100
-        enabled:
-          type: boolean
         name:
           type: string
-      minProperties: 1
-    pay-per-crawl_PPUOperatorPrice:
-      type: object
-      properties:
-        current_price:
-          description: Accepted price active at the current time.
-          allOf:
-            - $ref: '#/components/schemas/pay-per-crawl_PPUPrice'
-        default_price_usd_microcents:
-          description: The operator's default price of one use in microcents.
-          type: integer
-        name:
-          type: string
-        operator_id:
-          description: Stable pay-per-use operator identifier.
-          type: string
-          maxLength: 32
-          minLength: 32
-          pattern: ^[0-9a-f]{32}$
-        proposed_price:
-          description: Price proposal awaiting operator acceptance.
-          allOf:
-            - $ref: '#/components/schemas/pay-per-crawl_PPUPrice'
-        scheduled_price:
-          description: Accepted replacement with a future effective_at.
-          allOf:
-            - $ref: '#/components/schemas/pay-per-crawl_PPUPrice'
       required:
-        - operator_id
         - name
-        - default_price_usd_microcents
-    pay-per-crawl_PPUOperatorPrices:
-      type: object
-      properties:
-        operators:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_PPUOperatorPrice'
-      required:
-        - operators
-    pay-per-crawl_PPUOperatorPricesResponse:
-      type: object
-      properties:
-        errors:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        messages:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        result:
-          $ref: '#/components/schemas/pay-per-crawl_PPUOperatorPrices'
-        result_info:
-          $ref: '#/components/schemas/pay-per-crawl_ResultInfo'
-        success:
-          type: boolean
-    pay-per-crawl_PPUOperatorProposalActionRequest:
-      type: object
-      properties:
-        action:
-          type: string
-          enum:
-            - accept
-            - reject
-        price_id:
-          description: Pending pay-per-use price id returned in the operator proposal queue.
-          type: integer
-          format: int64
-          minimum: 1
-      required:
-        - action
-        - price_id
     pay-per-crawl_PPUOperatorUsageStats:
       type: object
       properties:
@@ -542469,100 +541419,6 @@ components:
         - usage_count
         - unit_count
         - total_price_usd_microcents
-    pay-per-crawl_PPUPrice:
-      type: object
-      properties:
-        created_at:
-          type: string
-          format: date-time
-        effective_at:
-          description: The first accepted price is effective from the start of the current UTC day. A replacement becomes effective at the start of the next UTC day.
-          type: string
-          format: date-time
-          nullable: true
-        expires_at:
-          description: The exclusive per-agreement expiration timestamp. Publisher opt-out schedules it for the start of the next UTC month. When an active price is replaced, the previous price expires at the start of the next UTC day as the replacement becomes effective. Zone-wide grace is represented by the zone configuration expires_at instead.
-          type: string
-          format: date-time
-          nullable: true
-        price_usd_microcents:
-          description: Price of one use in microcents. 1 USD = 100,000,000 microcents.
-          type: integer
-        status:
-          type: string
-          enum:
-            - proposed
-            - accepted
-            - rejected
-      required:
-        - status
-        - price_usd_microcents
-        - created_at
-    pay-per-crawl_PPUPriceResponse:
-      type: object
-      properties:
-        errors:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        messages:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        result:
-          allOf:
-            - $ref: '#/components/schemas/pay-per-crawl_PPUPrice'
-          nullable: true
-        result_info:
-          $ref: '#/components/schemas/pay-per-crawl_ResultInfo'
-        success:
-          type: boolean
-    pay-per-crawl_PPUProposal:
-      type: object
-      properties:
-        created_at:
-          type: string
-          format: date-time
-        price_id:
-          description: Use this value to accept or reject this specific pending proposal.
-          type: integer
-          format: int64
-        price_usd_microcents:
-          description: Proposed price of one use in microcents.
-          type: integer
-        zone_name:
-          type: string
-          nullable: true
-      required:
-        - price_id
-        - price_usd_microcents
-        - created_at
-    pay-per-crawl_PPUProposals:
-      type: object
-      properties:
-        proposals:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_PPUProposal'
-      required:
-        - proposals
-    pay-per-crawl_PPUProposalsResponse:
-      type: object
-      properties:
-        errors:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        messages:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        result:
-          $ref: '#/components/schemas/pay-per-crawl_PPUProposals'
-        result_info:
-          $ref: '#/components/schemas/pay-per-crawl_ResultInfo'
-        success:
-          type: boolean
     pay-per-crawl_PPUPublisherBalance:
       type: object
       properties:
@@ -542706,7 +541562,7 @@ components:
           type: string
           pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
         net_usd_microcents:
-          description: Publisher's share for the month, after the Cloudflare take rate that applied to the usage. A deal with no rate gives the publisher the full gross; zone usage keeps the 30% cut.
+          description: Publisher's share for the month, after the Cloudflare take rate that applied to the usage. A deal with no rate gives the publisher the full gross.
           type: integer
           format: int64
           minimum: 0
@@ -542731,7 +541587,7 @@ components:
               type: string
               nullable: true
             publishers:
-              description: One page of publishers, ordered by name and then publisher_id.
+              description: One page of publishers, ranked publishers first, then unranked publishers by publisher_name and publisher_id.
               type: array
               items:
                 $ref: '#/components/schemas/pay-per-crawl_PPUCatalogPublisher'
@@ -542747,9 +541603,20 @@ components:
     pay-per-crawl_PPUPublisherConfiguration:
       type: object
       properties:
+        description:
+          description: Plain-text description shown in the buyer catalog, or null when it is not set.
+          type: string
+          maxLength: 5000
+          nullable: true
         display_name:
           description: The publisher's display name.
           type: string
+        domains:
+          description: The domains the publisher covers, sorted. Cloudflare manages this coverage for the publisher.
+          type: array
+          items:
+            type: string
+          maxItems: 100
         enabled:
           description: Whether Pay Per Use is enabled for the publisher.
           type: boolean
@@ -542757,10 +541624,26 @@ components:
           description: Stable pay-per-use publisher identifier, which deals and usage reports name.
           type: string
           pattern: ^[0-9a-f]{32}$
+        labels:
+          description: Sorted labels that classify the publisher, such as its category and topics.
+          type: array
+          items:
+            $ref: '#/components/schemas/pay-per-crawl_PPUDealLabel'
+          maxItems: 50
+        suggested_prices:
+          description: Ordered non-binding prices shown to buyers.
+          type: array
+          items:
+            $ref: '#/components/schemas/pay-per-crawl_PPUPublisherSuggestedPrice'
+          maxItems: 100
       required:
         - id
         - display_name
         - enabled
+        - domains
+        - description
+        - suggested_prices
+        - labels
     pay-per-crawl_PPUPublisherConfigurationResponse:
       type: object
       properties:
@@ -542774,75 +541657,6 @@ components:
       required:
         - success
         - result
-    pay-per-crawl_PPUPublisherPriceAcceptDefaultRequest:
-      type: object
-      properties:
-        action:
-          type: string
-          enum:
-            - accept_default
-      not:
-        required:
-          - price_usd_microcents
-        type: object
-      required:
-        - action
-    pay-per-crawl_PPUPublisherPriceActionRequest:
-      discriminator:
-        mapping:
-          accept_default: '#/components/schemas/pay-per-crawl_PPUPublisherPriceAcceptDefaultRequest'
-          propose: '#/components/schemas/pay-per-crawl_PPUPublisherPriceProposeRequest'
-          resume: '#/components/schemas/pay-per-crawl_PPUPublisherPriceResumeRequest'
-          withdraw: '#/components/schemas/pay-per-crawl_PPUPublisherPriceWithdrawRequest'
-        propertyName: action
-      oneOf:
-        - $ref: '#/components/schemas/pay-per-crawl_PPUPublisherPriceProposeRequest'
-        - $ref: '#/components/schemas/pay-per-crawl_PPUPublisherPriceWithdrawRequest'
-        - $ref: '#/components/schemas/pay-per-crawl_PPUPublisherPriceAcceptDefaultRequest'
-        - $ref: '#/components/schemas/pay-per-crawl_PPUPublisherPriceResumeRequest'
-    pay-per-crawl_PPUPublisherPriceProposeRequest:
-      type: object
-      properties:
-        action:
-          type: string
-          enum:
-            - propose
-        price_usd_microcents:
-          description: Price of one use in microcents. Must be a multiple of 100 ($0.000001) between $0.001 and $9,999.999.
-          type: integer
-          format: int64
-          maximum: 999999900000
-          minimum: 100000
-          multipleOf: 100
-      required:
-        - action
-        - price_usd_microcents
-    pay-per-crawl_PPUPublisherPriceResumeRequest:
-      type: object
-      properties:
-        action:
-          type: string
-          enum:
-            - resume
-      not:
-        required:
-          - price_usd_microcents
-        type: object
-      required:
-        - action
-    pay-per-crawl_PPUPublisherPriceWithdrawRequest:
-      type: object
-      properties:
-        action:
-          type: string
-          enum:
-            - withdraw
-      not:
-        required:
-          - price_usd_microcents
-        type: object
-      required:
-        - action
     pay-per-crawl_PPUPublisherSuggestedPrice:
       description: A publisher's non-binding price for one content type and unit. A dimension matching a pay-per-use label slug is standardized; any other value is free text.
       type: object
@@ -543031,293 +541845,6 @@ components:
       required:
         - success
         - result
-    pay-per-crawl_PPUUsageStats:
-      type: object
-      properties:
-        buyers:
-          description: Range-wide usage and gross value totals for the current buyer page, ordered by buyer name and operator ID.
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_PPUUsageStatsBuyer'
-        data:
-          description: Sparse time-series data for buyers on the current page.
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_PPUUsageStatsDataPoint'
-        interval:
-          description: UTC aggregation interval selected from the requested range duration.
-          type: string
-          enum:
-            - hour
-            - day
-        last_updated_at:
-          description: Time the latest included usage-report rollup run finished, or null before the first run completes.
-          type: string
-          format: date-time
-          nullable: true
-        since:
-          description: Inclusive beginning of the resolved range after UTC interval alignment.
-          type: string
-          format: date-time
-        totals:
-          $ref: '#/components/schemas/pay-per-crawl_PPUUsageStatsTotals'
-        until:
-          description: Exclusive end of the resolved range after UTC interval alignment.
-          type: string
-          format: date-time
-      required:
-        - interval
-        - since
-        - until
-        - last_updated_at
-        - totals
-        - buyers
-        - data
-    pay-per-crawl_PPUUsageStatsBuyer:
-      type: object
-      properties:
-        operator_id:
-          description: Stable identifier for the buyer.
-          type: string
-          maxLength: 32
-          minLength: 32
-          pattern: ^[0-9a-f]{32}$
-        operator_name:
-          type: string
-        total_price_usd_microcents:
-          description: Full gross value attributed to this buyer over the resolved range before the publisher revenue share.
-          type: integer
-          format: int64
-          minimum: 1
-        unit_count:
-          description: Number of units attributed to this buyer over the resolved range.
-          type: integer
-          format: int64
-          minimum: 1
-        usage_count:
-          description: Number of reported usage events attributed to this buyer over the resolved range. An event counts once, however many units it reports.
-          type: integer
-          format: int64
-          minimum: 1
-      required:
-        - operator_id
-        - operator_name
-        - usage_count
-        - unit_count
-        - total_price_usd_microcents
-    pay-per-crawl_PPUUsageStatsDataPoint:
-      type: object
-      properties:
-        operator_id:
-          description: Stable identifier for the buyer represented by this data point.
-          type: string
-          maxLength: 32
-          minLength: 32
-          pattern: ^[0-9a-f]{32}$
-        operator_name:
-          type: string
-        period_start:
-          description: Inclusive start of the UTC hour or day represented by this data point.
-          type: string
-          format: date-time
-        total_price_usd_microcents:
-          description: Full gross value of this data point in USD microcents before the publisher revenue share.
-          type: integer
-          format: int64
-          minimum: 1
-        unit_count:
-          description: Number of units represented by this data point.
-          type: integer
-          format: int64
-          minimum: 1
-        usage_count:
-          type: integer
-          format: int64
-          minimum: 1
-      required:
-        - period_start
-        - operator_id
-        - operator_name
-        - usage_count
-        - unit_count
-        - total_price_usd_microcents
-    pay-per-crawl_PPUUsageStatsResponse:
-      type: object
-      properties:
-        result:
-          $ref: '#/components/schemas/pay-per-crawl_PPUUsageStats'
-        result_info:
-          $ref: '#/components/schemas/pay-per-crawl_ResultInfo'
-        success:
-          type: boolean
-      required:
-        - success
-        - result
-    pay-per-crawl_PPUUsageStatsTotals:
-      type: object
-      properties:
-        total_price_usd_microcents:
-          description: Full gross value of reported usage in USD microcents before the publisher revenue share. 1 USD = 100,000,000 microcents.
-          type: integer
-          format: int64
-          minimum: 0
-        unit_count:
-          description: Number of units reported by those usage events. A zone usage event contributes one unit.
-          type: integer
-          format: int64
-          minimum: 0
-        usage_count:
-          description: Number of reported usage events in the selected window. An event counts once, however many units it reports.
-          type: integer
-          format: int64
-          minimum: 0
-      required:
-        - usage_count
-        - unit_count
-        - total_price_usd_microcents
-    pay-per-crawl_PPUZoneCanBeEnabled:
-      type: object
-      properties:
-        can_be_enabled:
-          type: boolean
-        disabled_at:
-          description: The start of the current disabled period after an enabled zone is disabled directly or by eligibility revocation. Null before the first disabled period and while enabled. Restoring eligibility alone does not clear it.
-          type: string
-          format: date-time
-          nullable: true
-        enabled:
-          type: boolean
-        expires_at:
-          description: The exclusive end of the zone-level grace period. Existing agreements remain usable until this time while the zone is disabled. Null while enabled or when a disabled zone has no grace period.
-          type: string
-          format: date-time
-          nullable: true
-        id:
-          type: string
-        non_billable_since:
-          description: When this zone was classified for local-only, non-billable settlement. Null for billable or unconfigured zones. Immutable.
-          type: string
-          format: date-time
-          nullable: true
-          readOnly: true
-      required:
-        - id
-        - can_be_enabled
-        - disabled_at
-        - expires_at
-        - enabled
-        - non_billable_since
-    pay-per-crawl_PPUZoneCanBeEnabledResponse:
-      type: object
-      properties:
-        errors:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        messages:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        result:
-          $ref: '#/components/schemas/pay-per-crawl_PPUZoneCanBeEnabled'
-        result_info:
-          $ref: '#/components/schemas/pay-per-crawl_ResultInfo'
-        success:
-          type: boolean
-    pay-per-crawl_PPUZoneCanBeEnabledUpdate:
-      type: object
-      properties:
-        can_be_enabled:
-          type: boolean
-        id:
-          type: string
-      required:
-        - id
-    pay-per-crawl_PPUZoneConfiguration:
-      type: object
-      properties:
-        can_be_enabled:
-          type: boolean
-        disabled_at:
-          description: The start of the current disabled period after an enabled zone is disabled directly or by eligibility revocation. Null before the first disabled period and while enabled. Restoring eligibility alone does not clear it.
-          type: string
-          format: date-time
-          nullable: true
-        enabled:
-          type: boolean
-        expires_at:
-          description: The exclusive end of the zone-level grace period. Existing agreements remain usable until this time while the zone is disabled. Null while enabled or when a disabled zone has no grace period.
-          type: string
-          format: date-time
-          nullable: true
-      required:
-        - can_be_enabled
-        - disabled_at
-        - expires_at
-        - enabled
-    pay-per-crawl_PPUZoneConfigurationResponse:
-      type: object
-      properties:
-        errors:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        messages:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        result:
-          $ref: '#/components/schemas/pay-per-crawl_PPUZoneConfiguration'
-        result_info:
-          $ref: '#/components/schemas/pay-per-crawl_ResultInfo'
-        success:
-          type: boolean
-    pay-per-crawl_PPUZoneConfigurationResult:
-      allOf:
-        - $ref: '#/components/schemas/pay-per-crawl_PPUZoneConfiguration'
-        - properties:
-            non_billable_since:
-              description: When this zone was classified for local-only, non-billable settlement. Null for billable or unconfigured zones. Immutable.
-              type: string
-              format: date-time
-              nullable: true
-              readOnly: true
-          required:
-            - non_billable_since
-          type: object
-    pay-per-crawl_PPUZoneConfigurationResultResponse:
-      type: object
-      properties:
-        errors:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        messages:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_Msg'
-        result:
-          $ref: '#/components/schemas/pay-per-crawl_PPUZoneConfigurationResult'
-        result_info:
-          $ref: '#/components/schemas/pay-per-crawl_ResultInfo'
-        success:
-          type: boolean
-    pay-per-crawl_PPUZoneConfigurationUpdate:
-      type: object
-      properties:
-        enabled:
-          type: boolean
-    pay-per-crawl_PPUZonesCanBeEnabledPayload:
-      type: object
-      properties:
-        zones:
-          type: array
-          items:
-            $ref: '#/components/schemas/pay-per-crawl_PPUZoneCanBeEnabledUpdate'
-          maxItems: 100
-          minItems: 1
-      required:
-        - zones
     pay-per-crawl_RESTError:
       type: object
       properties:
@@ -597852,38 +596379,6 @@ components:
           schema:
             $ref: '#/components/schemas/pay-per-crawl_PPUOperatorConfigurationUpdate'
       description: Pay-per-use operator configuration update
-      required: true
-      x-auditable: true
-    pay-per-crawl_PPUOperatorProposalActionRequest:
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/pay-per-crawl_PPUOperatorProposalActionRequest'
-      description: Pay-per-use operator proposal decision
-      required: true
-      x-auditable: true
-    pay-per-crawl_PPUPublisherPriceActionRequest:
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/pay-per-crawl_PPUPublisherPriceActionRequest'
-      description: Pay-per-use publisher price action
-      required: true
-      x-auditable: true
-    pay-per-crawl_PPUZoneConfigurationUpdate:
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/pay-per-crawl_PPUZoneConfigurationUpdate'
-      description: Pay-per-use zone configuration update
-      required: true
-      x-auditable: true
-    pay-per-crawl_PPUZonesCanBeEnabledPayload:
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/pay-per-crawl_PPUZonesCanBeEnabledPayload'
-      description: Pay-per-use zone eligibility updates
       required: true
       x-auditable: true
     pay-per-crawl_ZonesCanBeEnabledQueryPayload:
