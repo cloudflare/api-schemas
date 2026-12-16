@@ -331118,6 +331118,1707 @@
         }
       ]
     },
+    "/accounts/{account_id}/media": {
+      "get": {
+        "operationId": "stream-videos-list-videos-media-alias",
+        "summary": "List videos",
+        "description": "Lists up to 1000 videos from a single request. For a specific range, refer to the optional parameters.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_media_state"
+            }
+          },
+          {
+            "name": "creator",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_creator"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_type"
+            }
+          },
+          {
+            "name": "asc",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_asc"
+            }
+          },
+          {
+            "name": "video_name",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_video_name"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_search"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_end"
+            }
+          },
+          {
+            "name": "include_counts",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_include_counts"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "Filter by video ID(s). Can be a single ID or a comma-separated list of IDs.",
+            "schema": {
+              "type": "string",
+              "example": "ea95132c15732412d22c1476fa83f27a"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Filter by video name/UID(s). Can be a single name or a comma-separated list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "live_input_id",
+            "in": "query",
+            "description": "Filter by live input ID to find videos associated with a specific live stream.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Alias for 'end'. Returns videos created before this date/time (RFC 3339 format).",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "Alias for 'start'. Returns videos created after this date/time (RFC 3339 format).",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of videos to return (default 1000, max 1000).",
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List videos response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_video_response_collection"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "List videos response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "AI Search Index Engine",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos",
+        "x-fern-sdk-method-name": "list-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos",
+        "x-forge-method-name": "list-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write",
+          "ai-search.index"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "post": {
+        "operationId": "stream-videos-initiate-video-uploads-using-tus-media-alias",
+        "summary": "Initiate video uploads using TUS",
+        "description": "Initiates a video upload using the TUS protocol. On success, the server responds with a status code 201 (created) and includes a `location` header to indicate where the content should be uploaded. Refer to https://tus.io for protocol details.",
+        "parameters": [
+          {
+            "name": "Tus-Resumable",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_tus_resumable"
+            }
+          },
+          {
+            "name": "Upload-Creator",
+            "in": "header",
+            "schema": {
+              "$ref": "#/components/schemas/stream_creator"
+            }
+          },
+          {
+            "name": "Upload-Length",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_upload_length"
+            }
+          },
+          {
+            "name": "Upload-Metadata",
+            "in": "header",
+            "schema": {
+              "$ref": "#/components/schemas/stream_upload_metadata"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          },
+          {
+            "name": "direct_user",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_direct_user"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Initiate video uploads using TUS response. Returns a 201 Created status with Location header for TUS uploads.",
+            "headers": {
+              "Location": {
+                "description": "The URL where the upload should be sent.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Stream-Media-ID": {
+                "description": "The unique identifier for the video being uploaded.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tus-Resumable": {
+                "description": "The TUS protocol version.",
+                "schema": {
+                  "type": "string",
+                  "example": "1.0.0"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Initiate video uploads using TUS response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos",
+        "x-fern-sdk-method-name": "create-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos",
+        "x-forge-method-name": "create-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/clip": {
+      "post": {
+        "operationId": "stream-video-clipping-clip-videos-given-a-start-and-end-time-media-alias",
+        "summary": "Clip videos given a start and end time",
+        "description": "Clips a video based on the specified start and end times provided in seconds.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_videoClipStandard"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Clip videos given a start and end time response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_clipResponseSingle"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Clip videos given a start and end time response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos",
+        "x-fern-sdk-method-name": "clip-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos",
+        "x-forge-method-name": "clip-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/copy": {
+      "post": {
+        "operationId": "stream-videos-upload-videos-from-a-url-media-alias",
+        "summary": "Upload videos from a URL",
+        "description": "Uploads a video to Stream from a provided URL.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          },
+          {
+            "name": "Upload-Creator",
+            "in": "header",
+            "schema": {
+              "$ref": "#/components/schemas/stream_creator"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_video_copy_request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload videos from a URL response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_video_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Upload videos from a URL response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos",
+        "x-fern-sdk-method-name": "copy-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos",
+        "x-forge-method-name": "copy-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/direct_upload": {
+      "post": {
+        "operationId": "stream-videos-upload-videos-via-direct-upload-ur-ls-media-alias",
+        "summary": "Upload videos via direct upload URLs",
+        "description": "Creates a direct upload endpoint that allows an end-user to upload a video without an API key. `encodingMode` is fixed when the upload URL is created and cannot be changed when the generated URL is used.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          },
+          {
+            "name": "Upload-Creator",
+            "in": "header",
+            "schema": {
+              "$ref": "#/components/schemas/stream_creator"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_direct_upload_request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload videos via direct upload URLs response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_direct_upload_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Upload videos via direct upload URLs response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.direct-upload",
+        "x-fern-sdk-method-name": "create-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.direct-upload",
+        "x-forge-method-name": "create-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/keys": {
+      "get": {
+        "operationId": "stream-signing-keys-list-signing-keys-media-alias",
+        "summary": "List signing keys",
+        "description": "Lists the video ID and creation date and time when a signing key was created.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List signing keys response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_key_response_collection"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "List signing keys response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.keys",
+        "x-fern-sdk-method-name": "list-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.keys",
+        "x-forge-method-name": "list-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "post": {
+        "operationId": "stream-signing-keys-create-signing-keys-media-alias",
+        "summary": "Create signing keys",
+        "description": "Creates an RSA private key in PEM and JWK formats. Key files are only displayed once after creation. Keys are created, used, and deleted independently of videos, and every key can sign any video.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Create signing keys response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_key_generation_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Create signing keys response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.keys",
+        "x-fern-sdk-method-name": "create-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.keys",
+        "x-forge-method-name": "create-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/keys/{identifier}": {
+      "delete": {
+        "operationId": "stream-signing-keys-delete-signing-keys-media-alias",
+        "summary": "Delete signing keys",
+        "description": "Deletes signing keys and revokes all signed URLs generated with the key.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete signing keys response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_deleted_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Delete signing keys response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.keys",
+        "x-fern-sdk-method-name": "delete-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.keys",
+        "x-forge-method-name": "delete-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-require-confirmation": "Permanently delete signing key? All tokens created with this key will become unauthorized!",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/live_inputs": {
+      "get": {
+        "operationId": "stream-live-inputs-list-live-inputs-media-alias",
+        "summary": "List live inputs",
+        "description": "Lists the live inputs created for an account. To get the credentials needed to stream to a specific live input, request a single live input.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          },
+          {
+            "name": "include_counts",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_include_counts"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List live inputs response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_live_input_response_collection"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "List live inputs response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs",
+        "x-fern-sdk-method-name": "list-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs",
+        "x-forge-method-name": "list-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "post": {
+        "operationId": "stream-live-inputs-create-a-live-input-media-alias",
+        "summary": "Create a live input",
+        "description": "Creates a live input, and returns credentials that you or your users can use to stream live video to Cloudflare Stream.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Prevents duplicate live inputs from being created when retrying this request. The key is scoped to the account, may contain up to 255 bytes, and expires six hours after the live input is created. Reusing a key for a deleted input before expiry returns a 409 Conflict response.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_create_input_request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Create a live input response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_live_input_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Create a live input response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs",
+        "x-fern-sdk-method-name": "create-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs",
+        "x-forge-method-name": "create-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/live_inputs/{live_input_identifier}": {
+      "delete": {
+        "operationId": "stream-live-inputs-delete-a-live-input-media-alias",
+        "summary": "Delete a live input",
+        "description": "Permanently delete a live input, making it inaccessible and blocking current and future broadcasts to it. Existing recordings will be retained.",
+        "parameters": [
+          {
+            "name": "live_input_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_live_input_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete a live input response.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "4XX": {
+            "description": "Delete a live input response failure.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs",
+        "x-fern-sdk-method-name": "delete-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs",
+        "x-forge-method-name": "delete-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-require-confirmation": "Permanently delete this live input? It cannot be recreated.",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "get": {
+        "operationId": "stream-live-inputs-retrieve-a-live-input-media-alias",
+        "summary": "Retrieve a live input",
+        "description": "Retrieves details of an existing live input.",
+        "parameters": [
+          {
+            "name": "live_input_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_live_input_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retrieve a live input response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_live_input_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Retrieve a live input response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs",
+        "x-fern-sdk-method-name": "get-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs",
+        "x-forge-method-name": "get-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "put": {
+        "operationId": "stream-live-inputs-update-a-live-input-media-alias",
+        "summary": "Update a live input",
+        "description": "Updates a specified live input.",
+        "parameters": [
+          {
+            "name": "live_input_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_live_input_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_update_input_request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update a live input response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_live_input_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Update a live input response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs",
+        "x-fern-sdk-method-name": "update-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs",
+        "x-forge-method-name": "update-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/live_inputs/{live_input_identifier}/disable": {
+      "post": {
+        "operationId": "stream-live-inputs-disable-a-live-input-media-alias",
+        "summary": "Disable a live input",
+        "description": "Prevents a live input from being streamed to and terminates any active broadcasts until re-enabled.",
+        "parameters": [
+          {
+            "name": "live_input_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_live_input_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Disable a live input response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_live_input_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Disable a live input response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs",
+        "x-fern-sdk-method-name": "disable-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs",
+        "x-forge-method-name": "disable-media-alias",
+        "x-forge-require-confirmation": "Disable this live input? Active broadcasts will be terminated and future connections will be blocked until it is re-enabled.",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/live_inputs/{live_input_identifier}/enable": {
+      "post": {
+        "operationId": "stream-live-inputs-enable-a-live-input-media-alias",
+        "summary": "Enable a live input",
+        "description": "Allows a disabled live input to start receiving broadcasts again.",
+        "parameters": [
+          {
+            "name": "live_input_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_live_input_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enable a live input response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_live_input_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Enable a live input response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs",
+        "x-fern-sdk-method-name": "enable-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs",
+        "x-forge-method-name": "enable-media-alias",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/live_inputs/{live_input_identifier}/outputs": {
+      "get": {
+        "operationId": "stream-live-inputs-list-all-outputs-associated-with-a-specified-live-input-media-alias",
+        "summary": "List all outputs associated with a specified live input",
+        "description": "Retrieves all outputs associated with a specified live input.",
+        "parameters": [
+          {
+            "name": "live_input_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_live_input_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List all outputs associated with a specified live input response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_output_response_collection"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "List all outputs associated with a specified live input response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs.outputs",
+        "x-fern-sdk-method-name": "list-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs.outputs",
+        "x-forge-method-name": "list-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "post": {
+        "operationId": "stream-live-inputs-create-a-new-output,-connected-to-a-live-input-media-alias",
+        "summary": "Create a new output, connected to a live input",
+        "description": "Creates a new output that can be used to simulcast or restream live video to other RTMP or SRT destinations. Outputs are always linked to a specific live input — one live input can have many outputs.",
+        "parameters": [
+          {
+            "name": "live_input_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_live_input_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_create_output_request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Create a new output, connected to a live input response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_output_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Create a new output, connected to a live input response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs.outputs",
+        "x-fern-sdk-method-name": "create-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs.outputs",
+        "x-forge-method-name": "create-media-alias",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/live_inputs/{live_input_identifier}/outputs/{output_identifier}": {
+      "delete": {
+        "operationId": "stream-live-inputs-delete-an-output-media-alias",
+        "summary": "Delete an output",
+        "description": "Deletes an output and removes it from the associated live input.",
+        "parameters": [
+          {
+            "name": "output_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_output_identifier"
+            }
+          },
+          {
+            "name": "live_input_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_live_input_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete an output response.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "4XX": {
+            "description": "Delete an output response failure.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs.outputs",
+        "x-fern-sdk-method-name": "delete-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs.outputs",
+        "x-forge-method-name": "delete-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-require-confirmation": "Delete this output? Any active broadcast to this target will be terminated.",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "put": {
+        "operationId": "stream-live-inputs-update-an-output-media-alias",
+        "summary": "Update an output",
+        "description": "Updates the state of an output.",
+        "parameters": [
+          {
+            "name": "output_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_output_identifier"
+            }
+          },
+          {
+            "name": "live_input_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_live_input_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_update_output_request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update an output response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_output_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Update an output response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs.outputs",
+        "x-fern-sdk-method-name": "update-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs.outputs",
+        "x-forge-method-name": "update-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/live_inputs/{live_input_identifier}/rotate_keys": {
+      "post": {
+        "operationId": "stream-live-inputs-rotate-keys-for-a-live-input-media-alias",
+        "summary": "Rotate keys for a live input",
+        "description": "Rotates the credentials for a live input without changing its identifier. Old credentials are revoked, broadcasts using stale credentials are automatically disconnected shortly after rotation, and the response returns refreshed credentials.",
+        "parameters": [
+          {
+            "name": "live_input_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_live_input_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rotate keys for a live input response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_live_input_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Rotate keys for a live input response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.live-inputs",
+        "x-fern-sdk-method-name": "rotate-keys-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.live-inputs",
+        "x-forge-method-name": "rotate-keys-media-alias",
+        "x-forge-require-confirmation": "Rotate keys for this live input? Active broadcasts will be terminated. New broadcasts cannot start with outdated credentials.",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/storage-usage": {
+      "get": {
+        "operationId": "stream-videos-storage-usage-media-alias",
+        "summary": "Storage use",
+        "description": "Returns information about an account's storage use.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          },
+          {
+            "name": "creator",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/stream_creator"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns information about an account's storage use response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_storage_use_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Returns information about an account's storage use response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "AI Search Index Engine",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream",
+        "x-fern-sdk-method-name": "storage-usage-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream",
+        "x-forge-method-name": "storage-usage-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write",
+          "ai-search.index"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
     "/accounts/{account_id}/media/usage": {
       "get": {
         "operationId": "usage-analytics-get-account-media-usage",
@@ -331212,6 +332913,1812 @@
           "stream.write"
         ],
         "x-forge-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/watermarks": {
+      "get": {
+        "operationId": "stream-watermark-profile-list-watermark-profiles-media-alias",
+        "summary": "List watermark profiles",
+        "description": "Lists all watermark profiles for an account.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List watermark profiles response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_watermark_response_collection"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "List watermark profiles response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.watermarks",
+        "x-fern-sdk-method-name": "list-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.watermarks",
+        "x-forge-method-name": "list-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "post": {
+        "operationId": "stream-watermark-profile-create-watermark-profiles-via-basic-upload-media-alias",
+        "summary": "Create watermark profiles via basic upload",
+        "description": "Creates watermark profiles using a single `HTTP POST multipart/form-data` request.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "$ref": "#/components/schemas/stream_name"
+                  },
+                  "opacity": {
+                    "$ref": "#/components/schemas/stream_opacity"
+                  },
+                  "padding": {
+                    "$ref": "#/components/schemas/stream_padding"
+                  },
+                  "position": {
+                    "$ref": "#/components/schemas/stream_position"
+                  },
+                  "scale": {
+                    "$ref": "#/components/schemas/stream_scale"
+                  },
+                  "url": {
+                    "description": "URL of the watermark image to copy.",
+                    "type": "string",
+                    "format": "uri",
+                    "x-auditable": false
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_watermark_basic_upload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Create watermark profiles via basic upload response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_watermark_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Create watermark profiles via basic upload response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.watermarks",
+        "x-fern-sdk-method-name": "create-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.watermarks",
+        "x-forge-method-name": "create-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/watermarks/{identifier}": {
+      "delete": {
+        "operationId": "stream-watermark-profile-delete-watermark-profiles-media-alias",
+        "summary": "Delete watermark profiles",
+        "description": "Deletes a watermark profile.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_watermark_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete watermark profiles response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/stream_api-response-single"
+                    },
+                    {
+                      "properties": {
+                        "result": {
+                          "type": "string",
+                          "example": "",
+                          "x-auditable": true
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Delete watermark profiles response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.watermarks",
+        "x-fern-sdk-method-name": "delete-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.watermarks",
+        "x-forge-method-name": "delete-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-require-confirmation": "Remove this watermark profile? New upload requests referencing this profile will fail.",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "get": {
+        "operationId": "stream-watermark-profile-watermark-profile-details-media-alias",
+        "summary": "Watermark profile details",
+        "description": "Retrieves details for a single watermark profile.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_watermark_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Watermark profile details response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_watermark_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Watermark profile details response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.watermarks",
+        "x-fern-sdk-method-name": "get-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.watermarks",
+        "x-forge-method-name": "get-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/webhook": {
+      "delete": {
+        "operationId": "stream-webhook-delete-webhooks-media-alias",
+        "summary": "Delete webhooks",
+        "description": "Deletes the on-demand video webhook.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete webhooks response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_deleted_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Delete webhooks response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.webhooks",
+        "x-fern-sdk-method-name": "delete-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.webhooks",
+        "x-forge-method-name": "delete-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-require-confirmation": "Delete this webhook? If recreated, the secret will change.",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "get": {
+        "operationId": "stream-webhook-view-webhooks-media-alias",
+        "summary": "View webhook",
+        "description": "Retrieve current on-demand webhook information.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "View webhooks response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_webhook_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "View webhooks response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.webhooks",
+        "x-fern-sdk-method-name": "get-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.webhooks",
+        "x-forge-method-name": "get-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "put": {
+        "operationId": "stream-webhook-create-webhooks-media-alias",
+        "summary": "Create VOD webhooks",
+        "description": "Create a webhook for notifications about on-demand video uploads.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_webhook_request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Create webhooks response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_webhook_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Create webhooks response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.webhooks",
+        "x-fern-sdk-method-name": "replace-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.webhooks",
+        "x-forge-method-name": "replace-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-require-confirmation": "Create a webhook for on-demand operations? Will replace previously configured webhook. Live input webhooks are handled via Notifications Service.",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/{identifier}": {
+      "delete": {
+        "operationId": "stream-videos-delete-video-media-alias",
+        "summary": "Delete video",
+        "description": "Deletes a video and its copies from Cloudflare Stream.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete video response."
+          },
+          "4XX": {
+            "description": "Delete video response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos",
+        "x-fern-sdk-method-name": "delete-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos",
+        "x-forge-method-name": "delete-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-require-confirmation": "Permanently delete this video?",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "get": {
+        "operationId": "stream-videos-retrieve-video-details-media-alias",
+        "summary": "Retrieve video details",
+        "description": "Fetches details for a single video.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retrieve video details response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_video_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Retrieve video details response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "AI Search Index Engine",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos",
+        "x-fern-sdk-method-name": "get-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos",
+        "x-forge-method-name": "get-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write",
+          "ai-search.index"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "post": {
+        "operationId": "stream-videos-update-video-details-media-alias",
+        "summary": "Edit video details",
+        "description": "Edit details for a single video.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_video_update"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Edit video details response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_video_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Edit video details response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos",
+        "x-fern-sdk-method-name": "edit-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos",
+        "x-forge-method-name": "edit-media-alias",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/{identifier}/audio": {
+      "get": {
+        "operationId": "list-audio-tracks-media-alias",
+        "summary": "List additional audio tracks on a video",
+        "description": "Lists additional audio tracks on a video. Note this API will not return information for audio attached to the video upload.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lists additional audio tracks on a video.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_listAudioTrackResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Lists additional audio tracks on a video response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "AI Search Index Engine",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.audio-tracks",
+        "x-fern-sdk-method-name": "list-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.audio-tracks",
+        "x-forge-method-name": "list-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write",
+          "ai-search.index"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/{identifier}/audio/copy": {
+      "post": {
+        "operationId": "add-audio-track-media-alias",
+        "summary": "Add audio tracks to a video",
+        "description": "Adds an additional audio track to a video using the provided audio track URL.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_copyAudioTrack"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Add audio tracks to a video.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_addAudioTrackResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Add audio tracks to a video response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.audio-tracks",
+        "x-fern-sdk-method-name": "copy-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.audio-tracks",
+        "x-forge-method-name": "copy-media-alias",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/{identifier}/audio/{audio_identifier}": {
+      "delete": {
+        "operationId": "delete-audio-tracks-media-alias",
+        "summary": "Delete additional audio tracks on a video",
+        "description": "Deletes additional audio tracks on a video. Deleting a default audio track is not allowed. You must assign another audio track as default prior to deletion.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "audio_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_audio_identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deletes additional audio tracks on a video.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_deleted_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Deletes additional audio tracks on a video response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_deleted_response"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.audio-tracks",
+        "x-fern-sdk-method-name": "delete-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.audio-tracks",
+        "x-forge-method-name": "delete-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-require-confirmation": "Permanently delete this audio track?",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "patch": {
+        "operationId": "edit-audio-tracks-media-alias",
+        "summary": "Edit additional audio tracks on a video",
+        "description": "Edits additional audio tracks on a video. Editing the default status of an audio track to `true` will mark all other audio tracks on the video default status to `false`.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "audio_identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_audio_identifier"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_editAudioTrack"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Edits additional audio tracks on a video.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_addAudioTrackResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Edits additional audio tracks on a video response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.audio-tracks",
+        "x-fern-sdk-method-name": "edit-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.audio-tracks",
+        "x-forge-method-name": "edit-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/{identifier}/captions": {
+      "get": {
+        "operationId": "stream-subtitles/-captions-list-captions-or-subtitles-media-alias",
+        "summary": "List captions or subtitles",
+        "description": "Lists the available captions or subtitles for a specific video.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List captions or subtitles response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_language_response_collection"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "List captions or subtitles response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "AI Search Index Engine",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.captions",
+        "x-fern-sdk-method-name": "list-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.captions",
+        "x-forge-method-name": "list-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write",
+          "ai-search.index"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/{identifier}/captions/{language}": {
+      "delete": {
+        "operationId": "stream-subtitles/-captions-delete-captions-or-subtitles-media-alias",
+        "summary": "Delete captions or subtitles",
+        "description": "Removes the captions or subtitles from a video.",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_language"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete captions or subtitles response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/stream_api-response-common"
+                    },
+                    {
+                      "properties": {
+                        "result": {
+                          "type": "string",
+                          "example": "",
+                          "x-auditable": true
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Delete captions or subtitles response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.captions.language",
+        "x-fern-sdk-method-name": "delete-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.captions.language",
+        "x-forge-method-name": "delete-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-require-confirmation": "Remove this caption?",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "get": {
+        "operationId": "stream-subtitles/-captions-get-caption-or-subtitle-for-language-media-alias",
+        "summary": "List captions or subtitles for a provided language",
+        "description": "Lists the captions or subtitles for provided language.",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_language"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List captions or subtitles response for a provided language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_language_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "List captions or subtitles response for a provided language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Metadata Read",
+          "AI Search Index Engine",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.captions.language",
+        "x-fern-sdk-method-name": "get-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.captions.language",
+        "x-forge-method-name": "get-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.metadata_read",
+          "stream.read",
+          "stream.write",
+          "ai-search.index"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "put": {
+        "operationId": "stream-subtitles/-captions-upload-captions-or-subtitles-media-alias",
+        "summary": "Upload captions or subtitles",
+        "description": "Uploads the caption or subtitle file to the endpoint for a specific BCP47 language. One caption or subtitle file per language is allowed.",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_language"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_caption_basic_upload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload captions or subtitles response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_language_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Upload captions or subtitles response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.captions.language",
+        "x-fern-sdk-method-name": "upload-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.captions.language",
+        "x-forge-method-name": "upload-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/{identifier}/captions/{language}/generate": {
+      "post": {
+        "operationId": "stream-subtitles/-captions-generate-caption-or-subtitle-for-language-media-alias",
+        "summary": "Generate captions or subtitles for a provided language via AI",
+        "description": "Generate captions or subtitles for provided language via AI.",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_language"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Generate captions or subtitles response for a provided language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_language_response_single"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Generate captions or subtitles response for a provided language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.captions.language",
+        "x-fern-sdk-method-name": "generate-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.captions.language",
+        "x-forge-method-name": "generate-media-alias",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/{identifier}/captions/{language}/vtt": {
+      "get": {
+        "operationId": "stream-subtitles/-captions-get-vtt-caption-or-subtitle-media-alias",
+        "summary": "Return WebVTT captions for a provided language",
+        "description": "Return WebVTT captions for a provided language.",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_language"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Return WebVTT caption or subtitle response.",
+            "content": {
+              "text/vtt": {
+                "schema": {
+                  "type": "string",
+                  "example": "'WEBVTT\n 00:00:00.000 --> 00:00:02.480\n This is example response'\n"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Return WebVTT caption or subtitle response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "AI Search Index Engine",
+          "Stream Write",
+          "Stream Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.captions.language.vtt",
+        "x-fern-sdk-method-name": "get-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.captions.language.vtt",
+        "x-forge-method-name": "get-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.read",
+          "stream.write",
+          "ai-search.index"
+        ],
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/{identifier}/downloads/{download_type}": {
+      "delete": {
+        "operationId": "stream-downloads-delete-type-specific-downloads-media-alias",
+        "summary": "Delete download",
+        "description": "Delete specific type of download. For backwards-compatibility, DELETE requests to /downloads will delete the default download.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          },
+          {
+            "name": "download_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_download_type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete downloads response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_deleted_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Delete downloads response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-api-token-group": [
+          "Stream Write"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.downloads",
+        "x-fern-sdk-method-name": "delete-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.downloads",
+        "x-forge-method-name": "delete-media-alias",
+        "x-forge-oauth-scopes": [
+          "stream.write"
+        ],
+        "x-forge-require-confirmation": "Remove this download? It will need to be regenerated for future use.",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      },
+      "post": {
+        "operationId": "stream-downloads-create-type-specific-downloads-media-alias",
+        "summary": "Create download",
+        "description": "Creates a download for a video of specified type. For backwards-compatibility, POST requests to /downloads will enable the default download.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier-2"
+            }
+          },
+          {
+            "name": "download_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_download_type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Create download of specified type response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_downloads_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Create downloads of specified type response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.downloads",
+        "x-fern-sdk-method-name": "create-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.downloads",
+        "x-forge-method-name": "create-media-alias",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
+      }
+    },
+    "/accounts/{account_id}/media/{identifier}/token": {
+      "post": {
+        "operationId": "stream-videos-create-signed-url-tokens-for-videos-media-alias",
+        "summary": "Create signed URL tokens for videos",
+        "description": "Creates a signed URL token for a video. If a body is not provided in the request, a token is created with default values.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_identifier"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/stream_account_identifier"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stream_signed_token_request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Create signed URL tokens for videos response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_signed_token_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Create signed URL tokens for videos response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/stream_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_email": [],
+            "api_key": [],
+            "api_token": []
+          }
+        ],
+        "tags": [
+          "stream_other"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-ignore": true,
+        "x-fern-sdk-group-name": "stream.videos.token",
+        "x-fern-sdk-method-name": "create-media-alias",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "stream.videos.token",
+        "x-forge-method-name": "create-media-alias",
+        "x-forge-require-confirmation": "Provision temporary token? For use at scale, consider creating a signing key instead.",
+        "x-forge-skip": true,
+        "x-stainless-skip": true
       }
     },
     "/accounts/{account_id}/members": {
