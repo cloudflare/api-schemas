@@ -9167,8 +9167,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -75009,8 +75009,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -75147,8 +75147,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -75288,8 +75288,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -90606,7 +90606,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/r2-data-catalog_api-response-common-failure'
         '403':
-          description: Forbidden.
+          description: Forbidden, for example because the account is not enabled for the requested jurisdiction.
           content:
             application/json:
               schema:
@@ -90618,7 +90618,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/r2-data-catalog_api-response-common-failure'
         '409':
-          description: Catalog already enabled.
+          description: Conflict, for example because a catalog for this bucket already exists in a different jurisdiction.
           content:
             application/json:
               schema:
@@ -127061,6 +127061,60 @@ paths:
         - calls.write
         - realtime.write
         - realtime.admin
+      x-stainless-skip: true
+  /accounts/{account_id}/calls/apps/{app_id}/secrets/rotate:
+    post:
+      operationId: calls-apps-rotate-secret
+      summary: Rotate an SFU app secret (deprecated endpoint)
+      description: Deprecated. Use `POST /accounts/{account_id}/realtime/sfu_apps/{app_id}/secrets/rotate` instead.
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/calls_account_identifier'
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/calls_identifier'
+      responses:
+        '200':
+          description: The existing SFU app ID and its newly issued secret.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/calls_app_secret_rotation_response'
+        '500':
+          description: Rotation could not be confirmed. Do not retry automatically.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/calls_api-response-common-failure'
+        4XX:
+          description: The request is invalid, is not authorized, or the app could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/calls_api-response-common-failure'
+      deprecated: true
+      security:
+        - api_token: []
+      tags:
+        - Realtime SFU Apps
+      x-fern-availability: deprecated
+      x-fern-sdk-group-name: realtime.sfu.apps.legacy
+      x-fern-sdk-method-name: rotate-secret
+      x-forge-availability: deprecated
+      x-forge-group-name: realtime.sfu.apps.legacy
+      x-forge-method-name: rotate-secret
+      x-forge-require-confirmation: The current secret stays valid for up to seven days. Any older secret stops working.
       x-stainless-skip: true
   /accounts/{account_id}/calls/turn_keys:
     get:
@@ -180365,8 +180419,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -205237,8 +205291,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -213159,8 +213213,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -213294,8 +213348,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -236318,8 +236372,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -239436,8 +239490,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -241445,8 +241499,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -241606,8 +241660,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -241767,8 +241821,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -241928,8 +241982,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -242050,8 +242104,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -242179,8 +242233,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -242399,8 +242453,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -242513,8 +242567,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -242734,8 +242788,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -242853,8 +242907,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -243013,8 +243067,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -243208,8 +243262,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -243354,8 +243408,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -243477,8 +243531,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -243600,8 +243654,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -243795,8 +243849,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -243937,8 +243991,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -247333,8 +247387,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -249772,7 +249826,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/r2-data-catalog_api-response-common-failure'
         '403':
-          description: Forbidden.
+          description: Forbidden, for example because the account is not enabled for the requested jurisdiction.
           content:
             application/json:
               schema:
@@ -249784,7 +249838,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/r2-data-catalog_api-response-common-failure'
         '409':
-          description: Catalog already enabled.
+          description: Conflict, for example because a catalog for this bucket already exists in a different jurisdiction.
           content:
             application/json:
               schema:
@@ -257757,6 +257811,58 @@ paths:
       x-forge-availability: generally-available
       x-forge-group-name: realtime.sfu.apps
       x-forge-method-name: update
+  /accounts/{account_id}/realtime/sfu_apps/{app_id}/secrets/rotate:
+    post:
+      operationId: realtime-sfu-apps-rotate-secret
+      summary: Rotate an SFU app secret
+      description: Issues a new secret without changing the app ID. Store the returned secret securely; it cannot be retrieved later. The previous secret remains valid for up to seven days. Rotating again replaces that previous secret, so do not automatically retry this request.
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/calls_account_identifier'
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/calls_identifier'
+      responses:
+        '200':
+          description: The existing SFU app ID and its newly issued secret.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/calls_app_secret_rotation_response'
+        '500':
+          description: Rotation could not be confirmed. Do not retry automatically.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/calls_api-response-common-failure'
+        4XX:
+          description: The request is invalid, is not authorized, or the app could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/calls_api-response-common-failure'
+      security:
+        - api_token: []
+      tags:
+        - Realtime SFU Apps
+      x-fern-availability: generally-available
+      x-fern-sdk-group-name: realtime.sfu.apps
+      x-fern-sdk-method-name: rotate-secret
+      x-forge-availability: generally-available
+      x-forge-group-name: realtime.sfu.apps
+      x-forge-method-name: rotate-secret
+      x-forge-require-confirmation: The current secret stays valid for up to seven days. Any older secret stops working.
   /accounts/{account_id}/realtime/turn_keys:
     get:
       operationId: realtime-turn-keys-list
@@ -291069,8 +291175,8 @@ paths:
         - teams-pii.read
         - account-security-center-insights.read
         - scim-provisioning.write
-        - load-balancing-monitors-and-pools.read
         - trust-and-safety.read
+        - load-balancing-monitors-and-pools.read
         - workers-tail.read
         - workers-kv-storage.write
         - ddos-protection.write
@@ -506236,6 +506342,23 @@ components:
             result:
               $ref: '#/components/schemas/calls_app_with_secret'
           type: object
+    calls_app_secret_rotation_response:
+      allOf:
+        - $ref: '#/components/schemas/calls_api-response-single'
+        - properties:
+            result:
+              type: object
+              properties:
+                id:
+                  $ref: '#/components/schemas/calls_identifier'
+                secret:
+                  $ref: '#/components/schemas/calls_secret'
+              required:
+                - id
+                - secret
+          required:
+            - result
+          type: object
     calls_app_with_secret:
       type: object
       properties:
@@ -564489,10 +564612,7 @@ components:
           example: 550e8400-e29b-41d4-a716-446655440000
           x-auditable: true
         jurisdiction:
-          description: Specifies the data-locality jurisdiction of the catalog. The first enable sets it, and it cannot change. Currently always `default`.
-          type: string
-          example: default
-          x-auditable: true
+          $ref: '#/components/schemas/r2-data-catalog_catalog-jurisdiction'
         maintenance_config:
           description: Configures maintenance for the catalog.
           type: object
@@ -564514,13 +564634,17 @@ components:
     r2-data-catalog_catalog-activation-request:
       description: |
         Contains the optional request to enable a catalog. Send an empty body
-        to keep the defaults. If you include `credential`, the service checks
-        that the token can access the bucket, then stores it as the catalog's
-        maintenance credential, like the store credentials operation.
+        to keep the defaults. Omitting `jurisdiction` means `default`. A
+        `fedramp` catalog requires an account enabled for FedRAMP and, on
+        first enable, a `credential`. If you include `credential`, the service
+        checks that the token can access the bucket, then stores it as the
+        catalog's maintenance credential, like the store credentials operation.
       type: object
       properties:
         credential:
           $ref: '#/components/schemas/r2-data-catalog_catalog-credential-request'
+        jurisdiction:
+          $ref: '#/components/schemas/r2-data-catalog_catalog-jurisdiction'
     r2-data-catalog_catalog-activation-response:
       description: Contains response from activating an R2 bucket as a catalog.
       type: object
@@ -564569,6 +564693,14 @@ components:
           x-sensitive: true
       required:
         - token
+    r2-data-catalog_catalog-jurisdiction:
+      description: Specifies the data-locality jurisdiction of the catalog. The first enable sets it, and it cannot change. Must match the jurisdiction of the R2 bucket.
+      type: string
+      example: default
+      enum:
+        - default
+        - fedramp
+      x-auditable: true
     r2-data-catalog_catalog-list:
       description: Contains the list of catalogs.
       type: object
@@ -580014,13 +580146,15 @@ components:
         - host
         - created
     rum_page:
-      description: Current page within the paginated list of results.
+      description: Current page within the paginated list of results. Missing, invalid, or zero values fall back to the default of 1.
       type: number
       example: 1
+      default: 1
     rum_per_page:
-      description: Number of items to return per page of results.
+      description: Number of items to return per page of results. Missing, invalid, or zero values fall back to the default of 10.
       type: number
       example: 10
+      default: 10
     rum_result_info:
       type: object
       properties:
