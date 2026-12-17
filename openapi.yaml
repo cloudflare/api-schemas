@@ -282282,6 +282282,120 @@ paths:
         - tag.read
         - tag.write
       x-stability: beta
+  /accounts/{account_id}/tags/suggestions:
+    get:
+      operationId: tags-suggestions
+      summary: Get tag suggestions
+      description: |
+        Returns account-wide autocomplete suggestions from committed tags: distinct
+        tag keys (kind=key), or the distinct values of one exact, case-sensitive
+        original tag key (kind=value&key=...). The query must contain at least two
+        Unicode code points. Matching uses versioned Unicode simple folding without
+        normalization; %, _, backslash and punctuation are literal characters, not
+        operators. Results preserve full original strings and are ordered by match
+        quality (exact, word-start, then other substring) with original-byte ties.
+
+        The suggestions are backed by the asynchronously maintained tag catalogue
+        and are eventually consistent with committed tags; no cross-page snapshot
+        is promised.
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/resource-tagging_account_id'
+        - name: kind
+          in: query
+          description: Selects key suggestions, or value suggestions scoped to the exact selected key.
+          required: true
+          schema:
+            type: string
+            enum:
+              - key
+              - value
+        - name: key
+          in: query
+          description: |
+            Required for kind=value: the exact, case-sensitive original tag key whose
+            values are suggested. Send key= to select the historic empty tag key.
+            Must not be supplied for kind=key.
+          schema:
+            type: string
+          allowEmptyValue: true
+        - name: q
+          in: query
+          description: |
+            The query text to match. At least two Unicode code points, counted as
+            decoded code points. Case variants of matched text are preserved and
+            returned in full.
+          required: true
+          schema:
+            type: string
+            minLength: 2
+          x-fern-parameter-name: query
+          x-forge-parameter-name: query
+        - name: per_page
+          in: query
+          description: Number of suggestions per page. The page size is bound to the traversal cursor.
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+            minimum: 1
+        - name: cursor
+          in: query
+          description: |
+            The result_info.cursor from the previous page. Send it with the same
+            kind, key, q and per_page.
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Tag suggestions response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/resource-tagging_tag_suggestions_response_collection'
+        4XX:
+          description: Tag suggestions response failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/resource-tagging_api-response-common-failure'
+        5XX:
+          description: |
+            Tag suggestions response failure. Retry after the delay in the
+            Retry-After header, restarting from the first page. No partial
+            results or cursor are returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/resource-tagging_api-response-common-failure'
+      security:
+        - api_token: []
+        - api_email: []
+          api_key: []
+      tags:
+        - Resource Tagging
+      x-api-token-group:
+        - Tag Write
+        - Tag Read
+      x-cfPlanAvailability:
+        business: false
+        enterprise: true
+        free: false
+        pro: false
+      x-fern-availability: beta
+      x-fern-sdk-group-name: tags.suggestions
+      x-fern-sdk-method-name: list
+      x-forge-availability: beta
+      x-forge-group-name: tags.suggestions
+      x-forge-method-name: list
+      x-forge-oauth-scopes:
+        - tag.read
+        - tag.write
+      x-stability: beta
   /accounts/{account_id}/tags/summary:
     get:
       operationId: tags-list-key-summary
@@ -546793,10 +546907,7 @@ components:
         fields:
           description: |
             Controls which fields the API ingests. Defaults to all available
-            fields when absent. Deprecated from 2027-01-01T00:00:00Z onwards:
-            selecting a partial subset of fields on dataset creation is
-            rejected with HTTP 400 (omitting `fields` or enabling all
-            available fields remains allowed).
+            fields when absent.
           type: array
           items:
             $ref: '#/components/schemas/lex_LogField'
@@ -546804,8 +546915,6 @@ components:
         filter:
           description: |
             Optional Logpush filter predicate to restrict which events are ingested.
-            Deprecated from 2027-01-01T00:00:00Z onwards: setting a non-empty filter
-            on dataset creation is rejected with HTTP 400.
             See [Logpush filters](https://developers.cloudflare.com/logs/reference/filters/)
             for syntax and examples.
           type: string
@@ -547082,11 +547191,7 @@ components:
         fields:
           description: |
             Controls which fields the API ingests after the update. Defaults
-            to all available fields when absent. Deprecated from
-            2027-01-01T00:00:00Z onwards: changing the field selection to a
-            different partial subset is rejected with HTTP 400 (omitting
-            `fields`, enabling all available fields, or resending the
-            dataset's existing field selection remains allowed).
+            to all available fields when absent.
           type: array
           items:
             $ref: '#/components/schemas/lex_LogField'
@@ -547096,11 +547201,7 @@ components:
             Optional Logpush filter predicate to restrict which events are
             ingested. If omitted, the existing filter is left unchanged. Set
             to an empty string (`""`) to clear the filter. Otherwise,
-            replaces the dataset's filter entirely. Deprecated from
-            2027-01-01T00:00:00Z onwards: adding a filter or changing it to a
-            different filter is rejected with HTTP 400 (omitting the filter,
-            clearing it with `""`, or resending the existing filter remains
-            allowed).
+            replaces the dataset's filter entirely.
             See [Logpush filters](https://developers.cloudflare.com/logs/reference/filters/)
             for syntax and examples.
           type: string
@@ -581729,6 +581830,55 @@ components:
             result_info:
               $ref: '#/components/schemas/resource-tagging_cursor_result_info'
           type: object
+    resource-tagging_tag_suggestion:
+      type: object
+      properties:
+        text:
+          description: The full original tag key or value string.
+          type: string
+        type:
+          description: Whether text is a tag key, or a value of the selected key.
+          type: string
+          enum:
+            - key
+            - value
+      required:
+        - type
+        - text
+    resource-tagging_tag_suggestions_response_collection:
+      allOf:
+        - $ref: '#/components/schemas/resource-tagging_api-response-common'
+        - properties:
+            result:
+              description: Distinct suggestions in match-quality order.
+              type: array
+              items:
+                $ref: '#/components/schemas/resource-tagging_tag_suggestion'
+            result_info:
+              $ref: '#/components/schemas/resource-tagging_tag_suggestions_result_info'
+          type: object
+    resource-tagging_tag_suggestions_result_info:
+      type: object
+      properties:
+        count:
+          description: Indicates the number of suggestions returned in the current page.
+          type: integer
+          example: 20
+        cursor:
+          description: |
+            Present only when a following page exists; include it, with the same
+            kind, key, q and per_page, to continue traversal. Absent on the last
+            page. Cursors expire or become invalid on an incompatible request or
+            serving generation, or a missing anchor; a rejected cursor must restart
+            from the first page.
+          type: string
+        per_page:
+          description: The page size bound to this traversal.
+          type: integer
+          example: 20
+      required:
+        - count
+        - per_page
     resource-tagging_tag_values_response_collection:
       allOf:
         - $ref: '#/components/schemas/resource-tagging_api-response-common'

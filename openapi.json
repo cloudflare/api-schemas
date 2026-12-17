@@ -403459,6 +403459,142 @@
         "x-stability": "beta"
       }
     },
+    "/accounts/{account_id}/tags/suggestions": {
+      "get": {
+        "operationId": "tags-suggestions",
+        "summary": "Get tag suggestions",
+        "description": "Returns account-wide autocomplete suggestions from committed tags: distinct\ntag keys (kind=key), or the distinct values of one exact, case-sensitive\noriginal tag key (kind=value&key=...). The query must contain at least two\nUnicode code points. Matching uses versioned Unicode simple folding without\nnormalization; %, _, backslash and punctuation are literal characters, not\noperators. Results preserve full original strings and are ordered by match\nquality (exact, word-start, then other substring) with original-byte ties.\n\nThe suggestions are backed by the asynchronously maintained tag catalogue\nand are eventually consistent with committed tags; no cross-page snapshot\nis promised.\n",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/resource-tagging_account_id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Selects key suggestions, or value suggestions scoped to the exact selected key.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "key",
+                "value"
+              ]
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "Required for kind=value: the exact, case-sensitive original tag key whose\nvalues are suggested. Send key= to select the historic empty tag key.\nMust not be supplied for kind=key.\n",
+            "schema": {
+              "type": "string"
+            },
+            "allowEmptyValue": true
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "The query text to match. At least two Unicode code points, counted as\ndecoded code points. Case variants of matched text are preserved and\nreturned in full.\n",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2
+            },
+            "x-fern-parameter-name": "query",
+            "x-forge-parameter-name": "query"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Number of suggestions per page. The page size is bound to the traversal cursor.",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The result_info.cursor from the previous page. Send it with the same\nkind, key, q and per_page.\n",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tag suggestions response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/resource-tagging_tag_suggestions_response_collection"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Tag suggestions response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/resource-tagging_api-response-common-failure"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Tag suggestions response failure. Retry after the delay in the\nRetry-After header, restarting from the first page. No partial\nresults or cursor are returned.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/resource-tagging_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_token": []
+          },
+          {
+            "api_email": [],
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Resource Tagging"
+        ],
+        "x-api-token-group": [
+          "Tag Write",
+          "Tag Read"
+        ],
+        "x-cfPlanAvailability": {
+          "business": false,
+          "enterprise": true,
+          "free": false,
+          "pro": false
+        },
+        "x-fern-availability": "beta",
+        "x-fern-sdk-group-name": "tags.suggestions",
+        "x-fern-sdk-method-name": "list",
+        "x-forge-availability": "beta",
+        "x-forge-group-name": "tags.suggestions",
+        "x-forge-method-name": "list",
+        "x-forge-oauth-scopes": [
+          "tag.read",
+          "tag.write"
+        ],
+        "x-stability": "beta"
+      }
+    },
     "/accounts/{account_id}/tags/summary": {
       "get": {
         "operationId": "tags-list-key-summary",
@@ -790968,7 +791104,7 @@
             "x-auditable": true
           },
           "fields": {
-            "description": "Controls which fields the API ingests. Defaults to all available\nfields when absent. Deprecated from 2027-01-01T00:00:00Z onwards:\nselecting a partial subset of fields on dataset creation is\nrejected with HTTP 400 (omitting `fields` or enabling all\navailable fields remains allowed).\n",
+            "description": "Controls which fields the API ingests. Defaults to all available\nfields when absent.\n",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/lex_LogField"
@@ -790976,7 +791112,7 @@
             "x-stainless-terraform-configurability": "computed_optional"
           },
           "filter": {
-            "description": "Optional Logpush filter predicate to restrict which events are ingested.\nDeprecated from 2027-01-01T00:00:00Z onwards: setting a non-empty filter\non dataset creation is rejected with HTTP 400.\nSee [Logpush filters](https://developers.cloudflare.com/logs/reference/filters/)\nfor syntax and examples.\n",
+            "description": "Optional Logpush filter predicate to restrict which events are ingested.\nSee [Logpush filters](https://developers.cloudflare.com/logs/reference/filters/)\nfor syntax and examples.\n",
             "type": "string",
             "x-auditable": true,
             "x-stainless-terraform-configurability": "computed_optional"
@@ -791331,7 +791467,7 @@
             "x-stainless-terraform-configurability": "computed_optional"
           },
           "fields": {
-            "description": "Controls which fields the API ingests after the update. Defaults\nto all available fields when absent. Deprecated from\n2027-01-01T00:00:00Z onwards: changing the field selection to a\ndifferent partial subset is rejected with HTTP 400 (omitting\n`fields`, enabling all available fields, or resending the\ndataset's existing field selection remains allowed).\n",
+            "description": "Controls which fields the API ingests after the update. Defaults\nto all available fields when absent.\n",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/lex_LogField"
@@ -791339,7 +791475,7 @@
             "x-stainless-terraform-configurability": "computed_optional"
           },
           "filter": {
-            "description": "Optional Logpush filter predicate to restrict which events are\ningested. If omitted, the existing filter is left unchanged. Set\nto an empty string (`\"\"`) to clear the filter. Otherwise,\nreplaces the dataset's filter entirely. Deprecated from\n2027-01-01T00:00:00Z onwards: adding a filter or changing it to a\ndifferent filter is rejected with HTTP 400 (omitting the filter,\nclearing it with `\"\"`, or resending the existing filter remains\nallowed).\nSee [Logpush filters](https://developers.cloudflare.com/logs/reference/filters/)\nfor syntax and examples.\n",
+            "description": "Optional Logpush filter predicate to restrict which events are\ningested. If omitted, the existing filter is left unchanged. Set\nto an empty string (`\"\"`) to clear the filter. Otherwise,\nreplaces the dataset's filter entirely.\nSee [Logpush filters](https://developers.cloudflare.com/logs/reference/filters/)\nfor syntax and examples.\n",
             "type": "string",
             "nullable": true,
             "x-auditable": true,
@@ -839257,6 +839393,72 @@
             },
             "type": "object"
           }
+        ]
+      },
+      "resource-tagging_tag_suggestion": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "The full original tag key or value string.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Whether text is a tag key, or a value of the selected key.",
+            "type": "string",
+            "enum": [
+              "key",
+              "value"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ]
+      },
+      "resource-tagging_tag_suggestions_response_collection": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/resource-tagging_api-response-common"
+          },
+          {
+            "properties": {
+              "result": {
+                "description": "Distinct suggestions in match-quality order.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/resource-tagging_tag_suggestion"
+                }
+              },
+              "result_info": {
+                "$ref": "#/components/schemas/resource-tagging_tag_suggestions_result_info"
+              }
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "resource-tagging_tag_suggestions_result_info": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "Indicates the number of suggestions returned in the current page.",
+            "type": "integer",
+            "example": 20
+          },
+          "cursor": {
+            "description": "Present only when a following page exists; include it, with the same\nkind, key, q and per_page, to continue traversal. Absent on the last\npage. Cursors expire or become invalid on an incompatible request or\nserving generation, or a missing anchor; a rejected cursor must restart\nfrom the first page.\n",
+            "type": "string"
+          },
+          "per_page": {
+            "description": "The page size bound to this traversal.",
+            "type": "integer",
+            "example": 20
+          }
+        },
+        "required": [
+          "count",
+          "per_page"
         ]
       },
       "resource-tagging_tag_values_response_collection": {
