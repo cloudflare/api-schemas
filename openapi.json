@@ -16166,15 +16166,7 @@
             "$ref": "#/components/parameters/access_page"
           },
           {
-            "name": "per_page",
-            "in": "query",
-            "schema": {
-              "description": "Number of results per page.",
-              "type": "integer",
-              "default": 100,
-              "maximum": 1000,
-              "minimum": 1
-            }
+            "$ref": "#/components/parameters/access_per_page-2"
           }
         ],
         "responses": {
@@ -16543,6 +16535,93 @@
         "x-forge-oauth-scopes": [
           "access-policy.write",
           "access.write",
+          "teams.write"
+        ]
+      }
+    },
+    "/accounts/{account_id}/access/policies/{policy_id}/usage": {
+      "get": {
+        "operationId": "access-policies-get-access-reusable-policy-usage",
+        "summary": "Get Access reusable policy usage",
+        "description": "Lists applications you can read in the policy owner's account that use this policy.\nFor each other account using the policy, returns only the account tag and application count.\nReturns HTTP 403 if you have no read access to policies or no read access to applications.\nPagination and `result_info` apply only to `apps`.\nLocal applications are sorted by `name` ascending, then `created_at` (oldest first), then `uid` ascending.\n",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/access_identifier"
+            }
+          },
+          {
+            "name": "policy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/access_uuid-2"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/access_page"
+          },
+          {
+            "$ref": "#/components/parameters/access_per_page-2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Applications using the reusable policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_usage_response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Get Access reusable policy usage response failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_api-response-common-failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_token": []
+          },
+          {
+            "api_email": [],
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Access reusable policies"
+        ],
+        "x-api-token-group": [
+          "Access: Policies Write",
+          "Access: Policies Read",
+          "Zero Trust Read",
+          "Zero Trust Write",
+          "Access: Apps and Policies Write",
+          "Access: Apps and Policies Read"
+        ],
+        "x-fern-availability": "generally-available",
+        "x-fern-sdk-group-name": "zero-trust.access.policies.usage",
+        "x-fern-sdk-method-name": "get",
+        "x-forge-availability": "generally-available",
+        "x-forge-group-name": "zero-trust.access.policies.usage",
+        "x-forge-method-name": "get",
+        "x-forge-oauth-scopes": [
+          "access-policy.read",
+          "access.read",
+          "access-policy.write",
+          "access.write",
+          "teams.read",
           "teams.write"
         ]
       }
@@ -702754,6 +702833,17 @@
           "minimum": 1
         }
       },
+      "access_per_page-2": {
+        "in": "query",
+        "name": "per_page",
+        "schema": {
+          "description": "Number of results per page.",
+          "type": "integer",
+          "default": 100,
+          "maximum": 1000,
+          "minimum": 1
+        }
+      },
       "access_startIndex": {
         "in": "query",
         "name": "startIndex",
@@ -723018,6 +723108,94 @@
           },
           {
             "$ref": "#/components/schemas/access_timestamp"
+          }
+        ]
+      },
+      "access_usage_response": {
+        "description": "Reusable policy usage and pagination details.",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/access_api-response-single"
+          },
+          {
+            "properties": {
+              "result": {
+                "description": "Local applications and application counts for other accounts using the policy.",
+                "type": "object",
+                "properties": {
+                  "apps": {
+                    "description": "Applications in the policy owner's account on the requested page.",
+                    "type": "array",
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "description": "The application ID.",
+                          "type": "string",
+                          "format": "uuid",
+                          "x-auditable": true
+                        },
+                        "name": {
+                          "$ref": "#/components/schemas/access_name-8"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "cross_account": {
+                    "description": "Application counts for all other accounts using the policy.",
+                    "type": "array",
+                    "items": {
+                      "properties": {
+                        "account_tag": {
+                          "description": "The consumer account ID.",
+                          "type": "string",
+                          "x-auditable": true
+                        },
+                        "app_count": {
+                          "$ref": "#/components/schemas/access_app_count"
+                        }
+                      },
+                      "required": [
+                        "account_tag",
+                        "app_count"
+                      ],
+                      "type": "object"
+                    }
+                  }
+                },
+                "required": [
+                  "apps",
+                  "cross_account"
+                ]
+              },
+              "result_info": {
+                "description": "Pagination details for applications in the policy owner's account.",
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "description": "Current page number, starting at 1.",
+                    "type": "integer",
+                    "x-auditable": true
+                  },
+                  "per_page": {
+                    "description": "Maximum number of local applications per page.",
+                    "type": "integer",
+                    "x-auditable": true
+                  },
+                  "total_count": {
+                    "description": "Number of readable local applications before pagination.",
+                    "type": "integer",
+                    "x-auditable": true
+                  }
+                }
+              }
+            },
+            "type": "object"
           }
         ]
       },
