@@ -182049,46 +182049,46 @@ paths:
       summary: Create asset remediation jobs
       description: Create one or more asset-based remediation jobs per asset.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_AssetRemediationJobsCreateRequest'
+              $ref: '#/components/schemas/posture_AssetRemediationJobsCreateRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_CreateAssetRemediationJobsResponse'
+                $ref: '#/components/schemas/posture_CreateAssetRemediationJobsResponse'
         '400':
           description: 'Bad Request: Invalid request body, remediation type not supported yet for this account, or unhealthy integration'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions, integration missing required scopes (code 11040), or feature gate disabled'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Asset remediation type or integration not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -182114,7 +182114,7 @@ paths:
         findings, grouped by vendor. Optionally filter to a single vendor with
         the `vendor` query parameter.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
         - name: vendor
           in: query
           description: Restrict the result to a single vendor. Unknown values return 400.
@@ -182145,27 +182145,27 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_AssetSchemaListResponse'
+                $ref: '#/components/schemas/posture_AssetSchemaListResponse'
         '400':
           description: 'Bad Request: Invalid vendor parameter'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -182194,7 +182194,7 @@ paths:
         Returns the fields and related attributes a custom finding type may reference
         for the given asset class (JSON Schema). Used by the custom finding types builder.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
         - name: asset_class
           in: path
           description: Asset class identifier (PascalCase), e.g. AnthropicApiKey.
@@ -182208,27 +182208,27 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_AssetSchemaResponse'
+                $ref: '#/components/schemas/posture_AssetSchemaResponse'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Asset class not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -182258,7 +182258,7 @@ paths:
         Actions behind a feature gate the account does not hold are not returned.
         Results are paginated with a cursor; pass `result_info.cursor` from a response as `cursor` to get the next page.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
         - name: asset_class
           in: path
           description: Asset class identifier (PascalCase), e.g. GoogleWorkspaceThirdPartyApp.
@@ -182274,34 +182274,34 @@ paths:
           description: A cursor for pagination. Obtained from the `result_info.cursor` field of a previous response.
           schema:
             type: string
-        - $ref: '#/components/parameters/posture-api_PerPage'
+        - $ref: '#/components/parameters/posture_PerPage'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_AssetActionTypePaginatedListResponse'
+                $ref: '#/components/schemas/posture_AssetActionTypePaginatedListResponse'
         '400':
           description: 'Bad Request: Unsupported asset class or invalid cursor or per_page'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions or feature gate disabled'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -182328,17 +182328,17 @@ paths:
       summary: List DLP content findings
       description: List DLP content findings
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_Direction'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_Direction'
         - name: dlp_profile_id
           in: query
           description: Filter by an DLP profile ID
           schema:
             type: string
             format: uuid
-        - $ref: '#/components/parameters/posture-api_IntegrationId'
-        - $ref: '#/components/parameters/posture-api_MaxAfflictionDate'
-        - $ref: '#/components/parameters/posture-api_MinAfflictionDate'
+        - $ref: '#/components/parameters/posture_IntegrationId'
+        - $ref: '#/components/parameters/posture_MaxAfflictionDate'
+        - $ref: '#/components/parameters/posture_MinAfflictionDate'
         - name: order
           in: query
           description: Which field to use when ordering content assets.
@@ -182349,17 +182349,17 @@ paths:
               - dlp_profile_count
               - integration_name
               - latest_affliction_date
-        - $ref: '#/components/parameters/posture-api_Page'
-        - $ref: '#/components/parameters/posture-api_PerPage'
-        - $ref: '#/components/parameters/posture-api_Search'
-        - $ref: '#/components/parameters/posture-api_Vendor'
+        - $ref: '#/components/parameters/posture_Page'
+        - $ref: '#/components/parameters/posture_PerPage'
+        - $ref: '#/components/parameters/posture_Search'
+        - $ref: '#/components/parameters/posture_Vendor'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_PaginatedContentAssetList'
+                $ref: '#/components/schemas/posture_PaginatedContentAssetList'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '429':
@@ -182374,7 +182374,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_api-response-common'
+                $ref: '#/components/schemas/posture_api-response-common'
       security:
         - api_token: []
       tags:
@@ -182401,23 +182401,23 @@ paths:
       summary: Create a content export
       description: Creates a CSV export for content and accepts optional filters in the payload.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_ContentExportRequest'
+              $ref: '#/components/schemas/posture_ContentExportRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_export-job-response'
+                $ref: '#/components/schemas/posture_export-job-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -182444,25 +182444,25 @@ paths:
       summary: List all export jobs
       description: List all export jobs for a given requestor's organization
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_Page'
-        - $ref: '#/components/parameters/posture-api_PerPage'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_Page'
+        - $ref: '#/components/parameters/posture_PerPage'
         - name: status
           in: query
           description: Filter on export job's status
           schema:
-            $ref: '#/components/schemas/posture-api_StatusEnum'
+            $ref: '#/components/schemas/posture_StatusEnum'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_PaginatedExportJobList'
+                $ref: '#/components/schemas/posture_PaginatedExportJobList'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -182489,7 +182489,7 @@ paths:
       summary: Get a single export job
       description: Retrieves a single export job by its unique identifier
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
         - name: id
           in: path
           description: Unique identifier for the export job
@@ -182503,13 +182503,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_export-job-response'
+                $ref: '#/components/schemas/posture_export-job-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '404':
           description: 'Not Found: Export job not found'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -182536,17 +182536,17 @@ paths:
       summary: List all finding types
       description: List all available finding types with pagination support.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_Page'
-        - $ref: '#/components/parameters/posture-api_PerPage'
-        - $ref: '#/components/parameters/posture-api_FindingTypeVendors'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_Page'
+        - $ref: '#/components/parameters/posture_PerPage'
+        - $ref: '#/components/parameters/posture_FindingTypeVendors'
         - name: types
           in: query
           description: Filter finding types by category type. Supports multiple comma-separated, case-insensitive values.
           schema:
             type: array
             items:
-              $ref: '#/components/schemas/posture-api_FindingCategoryTypeEnum'
+              $ref: '#/components/schemas/posture_FindingCategoryTypeEnum'
           explode: false
           style: form
         - name: origins
@@ -182555,7 +182555,7 @@ paths:
           schema:
             type: array
             items:
-              $ref: '#/components/schemas/posture-api_FindingTypeOriginEnum'
+              $ref: '#/components/schemas/posture_FindingTypeOriginEnum'
           explode: false
           style: form
         - name: severities
@@ -182564,10 +182564,10 @@ paths:
           schema:
             type: array
             items:
-              $ref: '#/components/schemas/posture-api_FindingTypeSeverityEnum'
+              $ref: '#/components/schemas/posture_FindingTypeSeverityEnum'
           explode: false
           style: form
-        - $ref: '#/components/parameters/posture-api_FindingTypeSearch'
+        - $ref: '#/components/parameters/posture_FindingTypeSearch'
         - name: quarantined
           in: query
           description: When true, return only quarantined finding types; when false, return only non-quarantined finding types. Omit to return both.
@@ -182619,7 +182619,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_paginated-finding-type-list'
+                $ref: '#/components/schemas/posture_paginated-finding-type-list'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '403':
@@ -182627,9 +182627,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -182655,58 +182655,58 @@ paths:
       summary: Create a custom finding type
       description: Create a new custom finding type with policy definition.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_create-finding-type-request'
+              $ref: '#/components/schemas/posture_create-finding-type-request'
       responses:
         '201':
           description: 'Created: Finding type created successfully'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_custom-finding-type-single-response'
+                $ref: '#/components/schemas/posture_custom-finding-type-single-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '409':
           description: 'Conflict: Finding type with this name already exists'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '422':
           description: "Unprocessable Entity: the account's custom finding type limit is reached, or the finding type would exceed the per-integration limit for one of its integrations"
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
         '500':
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
       security:
         - api_token: []
       tags:
@@ -182732,8 +182732,8 @@ paths:
 
         **Security**: Only custom finding types (not system-managed) can be deleted.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_FindingTypeId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_FindingTypeId'
       responses:
         '204':
           description: 'No Content: Finding type successfully deleted'
@@ -182742,33 +182742,33 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Cannot delete system-managed finding types'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '409':
           description: 'Conflict: Finding type is referenced by one or more policies and cannot be deleted, or was modified concurrently'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
         '500':
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
       security:
         - api_token: []
       tags:
@@ -182790,21 +182790,21 @@ paths:
       summary: Get finding by ID
       description: Retrieve a specific finding type by its unique identifier.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_FindingTypeId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_FindingTypeId'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_finding-type-response'
+                $ref: '#/components/schemas/posture_finding-type-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '404':
           description: 'Not Found: Finding type not found'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -182835,65 +182835,65 @@ paths:
 
         **Security**: Only custom finding types (not system-managed) can be updated.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_FindingTypeId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_FindingTypeId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_update-finding-type-request'
+              $ref: '#/components/schemas/posture_update-finding-type-request'
       responses:
         '200':
           description: 'OK: Finding type updated successfully'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_custom-finding-type-single-response'
+                $ref: '#/components/schemas/posture_custom-finding-type-single-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Cannot modify system-managed finding types'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Finding type not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '409':
           description: 'Conflict: Version mismatch (optimistic locking)'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '422':
           description: "Unprocessable Entity: widening this finding type's integration scope would exceed the per-integration limit for one of the affected integrations"
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
         '500':
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
       security:
         - api_token: []
       tags:
@@ -182919,29 +182919,29 @@ paths:
         This endpoint supports both cursor and offset pagination.
         Note that `cursor` and `page` are mutually exclusive.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_FindingTypeIdParam'
-        - $ref: '#/components/parameters/posture-api_IntegrationId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_FindingTypeIdParam'
+        - $ref: '#/components/parameters/posture_IntegrationId'
         - name: cursor
           in: query
           description: A cursor for pagination.
           schema:
             type: string
-        - $ref: '#/components/parameters/posture-api_Page'
-        - $ref: '#/components/parameters/posture-api_PerPage'
+        - $ref: '#/components/parameters/posture_Page'
+        - $ref: '#/components/parameters/posture_PerPage'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_PaginatedRemediationTypeList'
+                $ref: '#/components/schemas/posture_PaginatedRemediationTypeList'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '404':
           description: 'Not Found: Finding type not found'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -182980,46 +182980,46 @@ paths:
         the answer this endpoint exists to give. `4xx` is reserved for a request
         that could not be processed at all, such as a body that will not parse.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_create-finding-type-request'
+              $ref: '#/components/schemas/posture_create-finding-type-request'
       responses:
         '200':
           description: 'OK: Validation completed, whether or not the candidate is valid'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_ValidateFindingTypeResponse'
+                $ref: '#/components/schemas/posture_ValidateFindingTypeResponse'
         '400':
           description: 'Bad Request: Request body could not be parsed'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions to validate finding types'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
         '500':
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
       security:
         - api_token: []
       tags:
@@ -183044,54 +183044,54 @@ paths:
         List all security findings that have been identified as being problematic. 
         This will return a list of findings regardless if they have been ignored or not.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
         - name: cursor
           in: query
           description: A cursor for pagination. Obtained from the `result_info.cursor` field of a previous response.
           schema:
             type: string
-        - $ref: '#/components/parameters/posture-api_Direction'
-        - $ref: '#/components/parameters/posture-api_Ignored'
-        - $ref: '#/components/parameters/posture-api_IntegrationId'
-        - $ref: '#/components/parameters/posture-api_MaxAfflictionDate'
-        - $ref: '#/components/parameters/posture-api_MinAfflictionDate'
-        - $ref: '#/components/parameters/posture-api_Observation'
-        - $ref: '#/components/parameters/posture-api_FindingOrder'
-        - $ref: '#/components/parameters/posture-api_Page'
-        - $ref: '#/components/parameters/posture-api_PerPage'
-        - $ref: '#/components/parameters/posture-api_Product'
-        - $ref: '#/components/parameters/posture-api_Search'
-        - $ref: '#/components/parameters/posture-api_Severity'
-        - $ref: '#/components/parameters/posture-api_Type'
-        - $ref: '#/components/parameters/posture-api_Vendor'
-        - $ref: '#/components/parameters/posture-api_FindingTypeIds'
+        - $ref: '#/components/parameters/posture_Direction'
+        - $ref: '#/components/parameters/posture_Ignored'
+        - $ref: '#/components/parameters/posture_IntegrationId'
+        - $ref: '#/components/parameters/posture_MaxAfflictionDate'
+        - $ref: '#/components/parameters/posture_MinAfflictionDate'
+        - $ref: '#/components/parameters/posture_Observation'
+        - $ref: '#/components/parameters/posture_FindingOrder'
+        - $ref: '#/components/parameters/posture_Page'
+        - $ref: '#/components/parameters/posture_PerPage'
+        - $ref: '#/components/parameters/posture_Product'
+        - $ref: '#/components/parameters/posture_Search'
+        - $ref: '#/components/parameters/posture_Severity'
+        - $ref: '#/components/parameters/posture_Type'
+        - $ref: '#/components/parameters/posture_Vendor'
+        - $ref: '#/components/parameters/posture_FindingTypeIds'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_paginated-finding-list'
+                $ref: '#/components/schemas/posture_paginated-finding-list'
         '400':
           description: 'Bad Request: Invalid parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183118,41 +183118,41 @@ paths:
       summary: Get a posture finding
       description: Gets a security Finding that has been identified as being problematic.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_FindingIdByte'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_FindingIdByte'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_finding-response'
+                $ref: '#/components/schemas/posture_finding-response'
         '400':
           description: 'Bad Request: Invalid finding ID'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Finding not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183179,37 +183179,37 @@ paths:
       summary: List instances of a finding
       description: Lists all security finding instances for a given security finding.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_Archived'
-        - $ref: '#/components/parameters/posture-api_FindingIdByte'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_Archived'
+        - $ref: '#/components/parameters/posture_FindingIdByte'
         - name: cursor
           in: query
           description: A cursor for pagination. Obtained from the `result_info.cursor` field of a previous response.
           schema:
             type: string
-        - $ref: '#/components/parameters/posture-api_Direction'
-        - $ref: '#/components/parameters/posture-api_MaxAfflictionDate'
-        - $ref: '#/components/parameters/posture-api_MinAfflictionDate'
-        - $ref: '#/components/parameters/posture-api_FindingInstanceOrder'
-        - $ref: '#/components/parameters/posture-api_Page'
-        - $ref: '#/components/parameters/posture-api_PerPage'
-        - $ref: '#/components/parameters/posture-api_Search'
-        - $ref: '#/components/parameters/posture-api_RemediationStatuses'
-        - $ref: '#/components/parameters/posture-api_FindingInstanceIds'
-        - $ref: '#/components/parameters/posture-api_AssetIds'
+        - $ref: '#/components/parameters/posture_Direction'
+        - $ref: '#/components/parameters/posture_MaxAfflictionDate'
+        - $ref: '#/components/parameters/posture_MinAfflictionDate'
+        - $ref: '#/components/parameters/posture_FindingInstanceOrder'
+        - $ref: '#/components/parameters/posture_Page'
+        - $ref: '#/components/parameters/posture_PerPage'
+        - $ref: '#/components/parameters/posture_Search'
+        - $ref: '#/components/parameters/posture_RemediationStatuses'
+        - $ref: '#/components/parameters/posture_FindingInstanceIds'
+        - $ref: '#/components/parameters/posture_AssetIds'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_paginated-finding-instance-list'
+                $ref: '#/components/schemas/posture_paginated-finding-instance-list'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '404':
           description: 'Not Found: Finding not found'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183236,22 +183236,22 @@ paths:
       summary: Get a finding instance using an instance ID
       description: Gets a security Finding instance by id.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_FindingIdByte'
-        - $ref: '#/components/parameters/posture-api_FindingInstanceId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_FindingIdByte'
+        - $ref: '#/components/parameters/posture_FindingInstanceId'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_finding-instance-response'
+                $ref: '#/components/schemas/posture_finding-instance-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '404':
           description: 'Not Found: Finding instance not found'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183278,26 +183278,26 @@ paths:
       summary: Archive a finding
       description: Archive one or more finding instances.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_FindingIdByte'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_FindingIdByte'
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_FindingInstanceBulkActionRequest'
+              $ref: '#/components/schemas/posture_FindingInstanceBulkActionRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_finding-instance-response'
+                $ref: '#/components/schemas/posture_finding-instance-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '404':
           description: 'Not Found: Finding not found'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183320,26 +183320,26 @@ paths:
       summary: Remove the archive marking from a finding instance
       description: Remove the archive marking from one or more finding instances.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_FindingIdByte'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_FindingIdByte'
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_FindingInstanceBulkActionRequest'
+              $ref: '#/components/schemas/posture_FindingInstanceBulkActionRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_finding-instance-response'
+                $ref: '#/components/schemas/posture_finding-instance-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '404':
           description: 'Not Found: Finding not found'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183364,27 +183364,27 @@ paths:
         If a Finding's severity has been changed, reset it back to default value.
         Does nothing if no override exists.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_FindingIdByte'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_FindingIdByte'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_finding-response'
+                $ref: '#/components/schemas/posture_finding-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '404':
           description: 'Not Found: Finding not found'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
         '500':
           description: 'Internal Server Error: Unexpected failure resetting finding severity'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
       security:
         - api_token: []
       tags:
@@ -183409,33 +183409,33 @@ paths:
         Update the severity of a Finding.
         This will update the `severity_override` field on the Finding payload with the new severity value.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_FindingIdByte'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_FindingIdByte'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_TuneFindingSeverityRequest'
+              $ref: '#/components/schemas/posture_TuneFindingSeverityRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_finding-response'
+                $ref: '#/components/schemas/posture_finding-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '404':
           description: 'Not Found: Finding not found'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
         '500':
           description: 'Internal Server Error: Unexpected failure updating finding severity'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
       security:
         - api_token: []
       tags:
@@ -183462,26 +183462,26 @@ paths:
         Identify the finding as `<integration_id>-<finding_type_id>`: join the `integration.id` and
         `finding.id` of the finding (from the List posture findings response) with a hyphen.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_StorageNamespaceId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_StorageNamespaceId'
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_FindingInstanceExportFilterRequest'
+              $ref: '#/components/schemas/posture_FindingInstanceExportFilterRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_export-job-response'
+                $ref: '#/components/schemas/posture_export-job-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '404':
           description: 'Not Found: Finding not found'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183508,23 +183508,23 @@ paths:
       summary: Create new findings export request
       description: Creates a CSV export for findings and accepts optional filters in the payload.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_FindingExportFilterRequest'
+              $ref: '#/components/schemas/posture_FindingExportFilterRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_export-job-response'
+                $ref: '#/components/schemas/posture_export-job-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183551,24 +183551,24 @@ paths:
       summary: Mark a finding as ignored
       description: Given a list of findings, mark as ignored. Does nothing if Finding is already ignored.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_FindingBulkActionRequest'
+              $ref: '#/components/schemas/posture_FindingBulkActionRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_finding-response'
+                $ref: '#/components/schemas/posture_finding-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183591,24 +183591,24 @@ paths:
       summary: Remove ignore marker from a finding
       description: Ability to un-ignore a Finding if it's previously been ignored. Does nothing if the Finding is not ignored.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_FindingBulkActionRequest'
+              $ref: '#/components/schemas/posture_FindingBulkActionRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_finding-response'
+                $ref: '#/components/schemas/posture_finding-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183632,7 +183632,7 @@ paths:
       description: |
         Returns a list of integration-scoped policy configurations for the given account. This endpoint supports cursor based pagination. By default, results are returned in sorted order based on created_at.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
         - name: cursor
           in: query
           description: Cursor for pagination. Obtained from the `result_info.cursor` field of a previous response.
@@ -183646,33 +183646,33 @@ paths:
               schema:
                 type: object
                 allOf:
-                  - $ref: '#/components/schemas/posture-api_api-response-collection'
+                  - $ref: '#/components/schemas/posture_api-response-collection'
                   - properties:
                       result:
                         type: array
                         items:
-                          $ref: '#/components/schemas/posture-api_PolicyResponse'
+                          $ref: '#/components/schemas/posture_PolicyResponse'
                     type: object
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183699,13 +183699,13 @@ paths:
         when security findings are detected. A policy can include multiple remediation 
         and/or webhook actions that will be triggered automatically.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_CreatePolicyRequest'
+              $ref: '#/components/schemas/posture_CreatePolicyRequest'
       responses:
         '200':
           description: 'OK: Policy created successfully'
@@ -183714,37 +183714,37 @@ paths:
               schema:
                 type: object
                 allOf:
-                  - $ref: '#/components/schemas/posture-api_api-response-common'
+                  - $ref: '#/components/schemas/posture_api-response-common'
                   - properties:
                       result:
-                        $ref: '#/components/schemas/posture-api_PolicyResponse'
+                        $ref: '#/components/schemas/posture_PolicyResponse'
                     type: object
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Integration, remediation type, or webhook config not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183766,8 +183766,8 @@ paths:
       description: |
         Deletes a policy configuration.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_PolicyId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_PolicyId'
       responses:
         '200':
           description: 'OK: Policy deleted successfully'
@@ -183776,37 +183776,37 @@ paths:
               schema:
                 type: object
                 allOf:
-                  - $ref: '#/components/schemas/posture-api_api-response-common'
+                  - $ref: '#/components/schemas/posture_api-response-common'
                   - properties:
                       result:
-                        $ref: '#/components/schemas/posture-api_DeletePolicyResponse'
+                        $ref: '#/components/schemas/posture_DeletePolicyResponse'
                     type: object
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Policy not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183828,7 +183828,7 @@ paths:
         Retrieves the details of a specific policy configuration, including its
         associated remediation and webhook actions.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
         - name: policy_id
           in: path
           description: The UUID of the policy configuration to retrieve.
@@ -183845,37 +183845,37 @@ paths:
               schema:
                 type: object
                 allOf:
-                  - $ref: '#/components/schemas/posture-api_api-response-common'
+                  - $ref: '#/components/schemas/posture_api-response-common'
                   - properties:
                       result:
-                        $ref: '#/components/schemas/posture-api_PolicyResponse'
+                        $ref: '#/components/schemas/posture_PolicyResponse'
                     type: object
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Policy config not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183900,7 +183900,7 @@ paths:
       description: |
         Updates an existing policy configuration and replaces its actions.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
         - name: policy_id
           in: path
           description: Policy configuration ID
@@ -183913,7 +183913,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_UpdatePolicyRequest'
+              $ref: '#/components/schemas/posture_UpdatePolicyRequest'
       responses:
         '200':
           description: 'OK: Policy updated successfully'
@@ -183922,37 +183922,37 @@ paths:
               schema:
                 type: object
                 allOf:
-                  - $ref: '#/components/schemas/posture-api_api-response-common'
+                  - $ref: '#/components/schemas/posture_api-response-common'
                   - properties:
                       result:
-                        $ref: '#/components/schemas/posture-api_PolicyResponse'
+                        $ref: '#/components/schemas/posture_PolicyResponse'
                     type: object
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Policy, integration, remediation type, or webhook config not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -183978,7 +183978,7 @@ paths:
 
         Pagination is offset-based. The response does not include a total row count; clients should treat a result with fewer than `per_page` entries as the end of the list.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
         - name: since
           in: query
           description: Lower bound on the log entry timestamp. Accepts ISO 8601 / RFC3339 or epoch seconds. Defaults to 7 days before `until`. The window between `since` and `until` cannot exceed 180 days.
@@ -184005,8 +184005,8 @@ paths:
           schema:
             type: string
           example: Auto-remediate publicly shared files
-        - $ref: '#/components/parameters/posture-api_Page'
-        - $ref: '#/components/parameters/posture-api_PerPage'
+        - $ref: '#/components/parameters/posture_Page'
+        - $ref: '#/components/parameters/posture_PerPage'
       responses:
         '200':
           description: 'OK: Policy logs retrieved successfully'
@@ -184015,45 +184015,45 @@ paths:
               schema:
                 type: object
                 allOf:
-                  - $ref: '#/components/schemas/posture-api_api-response-collection'
+                  - $ref: '#/components/schemas/posture_api-response-collection'
                   - properties:
                       result:
                         type: array
                         items:
-                          $ref: '#/components/schemas/posture-api_PolicyLogResponse'
+                          $ref: '#/components/schemas/posture_PolicyLogResponse'
                     type: object
         '400':
           description: 'Bad Request: Invalid query parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
         '502':
           description: 'Bad Gateway: Policy logs backend (ClickHouse) is unavailable'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '504':
           description: 'Gateway Timeout: Policy logs query timed out'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
       security:
         - api_token: []
       tags:
@@ -184080,15 +184080,15 @@ paths:
       summary: List remediation jobs
       description: List all remediation jobs tied to a specific Cloudflare Account. Note that `cursor` and `page` are mutually exclusive.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
         - name: cursor
           in: query
           description: A cursor for pagination.
           schema:
             type: string
-        - $ref: '#/components/parameters/posture-api_Page'
-        - $ref: '#/components/parameters/posture-api_PerPage'
-        - $ref: '#/components/parameters/posture-api_Search'
+        - $ref: '#/components/parameters/posture_Page'
+        - $ref: '#/components/parameters/posture_PerPage'
+        - $ref: '#/components/parameters/posture_Search'
         - name: min_updated_at
           in: query
           description: Filter to view remediations updated on or after the min updated datetime. Can be a date-time in ISO 8601 format or an epoch timestamp.
@@ -184105,20 +184105,20 @@ paths:
           in: query
           description: Filter to view remediations with the given status.
           schema:
-            $ref: '#/components/schemas/posture-api_RemediationJobStatusEnum'
+            $ref: '#/components/schemas/posture_RemediationJobStatusEnum'
         - name: triggered_by_actor
           in: query
           description: Filter remediations by what kind of actor triggered them. Supports multiple comma-separated values.
           schema:
             type: array
             items:
-              $ref: '#/components/schemas/posture-api_RemediationJobActorTypeEnum'
+              $ref: '#/components/schemas/posture_RemediationJobActorTypeEnum'
           example:
             - user
             - account_token
           explode: false
           style: form
-        - $ref: '#/components/parameters/posture-api_IntegrationId'
+        - $ref: '#/components/parameters/posture_IntegrationId'
         - name: order
           in: query
           description: An optional param to sort the results by the given field.
@@ -184132,18 +184132,18 @@ paths:
               - last_updated_at
               - asset_name
               - finding_type_name
-        - $ref: '#/components/parameters/posture-api_Direction'
+        - $ref: '#/components/parameters/posture_Direction'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_PaginatedRemediationJobList'
+                $ref: '#/components/schemas/posture_PaginatedRemediationJobList'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -184169,33 +184169,33 @@ paths:
       summary: Creates remediation jobs
       description: Create one or more remediation jobs tied to a specific Cloudflare Account.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_RemediationJobsCreateRequest'
+              $ref: '#/components/schemas/posture_RemediationJobsCreateRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_CreateRemediationJobResponse'
+                $ref: '#/components/schemas/posture_CreateRemediationJobResponse'
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_CreateRemediationJobResponse'
+                $ref: '#/components/schemas/posture_CreateRemediationJobResponse'
         '409':
           description: 'Conflict: No supplied finding instances are currently eligible for remediation'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -184218,23 +184218,23 @@ paths:
       summary: Create a remediation jobs export
       description: Creates a CSV export for remediation jobs and accepts optional filters in the payload.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_RemediationJobsExportFilterRequest'
+              $ref: '#/components/schemas/posture_RemediationJobsExportFilterRequest'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_export-job-response'
+                $ref: '#/components/schemas/posture_export-job-response'
         '400':
           description: 'Bad Request: Invalid request parameters'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -184263,28 +184263,28 @@ paths:
         Retrieves all webhook configurations for the authenticated account.
         Returns an array of webhook configurations that can be used to send finding notifications.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_webhook-list-response'
+                $ref: '#/components/schemas/posture_webhook-list-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -184310,13 +184310,13 @@ paths:
       summary: Create a new webhook configuration
       description: Creates a new webhook configuration for sending finding notifications to external endpoints.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_CreateWebhookRequest'
+              $ref: '#/components/schemas/posture_CreateWebhookRequest'
       responses:
         '200':
           description: 'OK: Webhook created successfully'
@@ -184325,37 +184325,37 @@ paths:
               schema:
                 type: object
                 allOf:
-                  - $ref: '#/components/schemas/posture-api_api-response-common'
+                  - $ref: '#/components/schemas/posture_api-response-common'
                   - properties:
                       result:
-                        $ref: '#/components/schemas/posture-api_Webhook'
+                        $ref: '#/components/schemas/posture_Webhook'
                     type: object
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '422':
           description: 'Unprocessable Entity: Webhook configuration limit reached for this account'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -184380,15 +184380,15 @@ paths:
         Soft deletes a webhook configuration by its unique identifier.
         The webhook will be marked as deleted and will no longer be available for use.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_WebhookId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_WebhookId'
       responses:
         '200':
           description: 'OK: Webhook successfully deleted'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_api-response-common'
+                $ref: '#/components/schemas/posture_api-response-common'
         '400':
           description: 'Bad Request: Invalid webhook ID or webhook already deleted'
         '409':
@@ -184396,9 +184396,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -184420,41 +184420,41 @@ paths:
       summary: Get webhook configuration by ID
       description: Retrieves a specific webhook configuration by its unique identifier.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_WebhookId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_WebhookId'
       responses:
         '200':
           description: 'OK: Successful HTTP request'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_webhook-response'
+                $ref: '#/components/schemas/posture_webhook-response'
         '400':
           description: 'Bad Request: Invalid webhook ID'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Webhook not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -184480,14 +184480,14 @@ paths:
       summary: Update an existing webhook configuration
       description: Updates an existing webhook configuration with new settings.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_WebhookId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_WebhookId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_UpdateWebhookRequest'
+              $ref: '#/components/schemas/posture_UpdateWebhookRequest'
       responses:
         '200':
           description: 'OK: Webhook updated successfully'
@@ -184496,37 +184496,37 @@ paths:
               schema:
                 type: object
                 allOf:
-                  - $ref: '#/components/schemas/posture-api_api-response-common'
+                  - $ref: '#/components/schemas/posture_api-response-common'
                   - properties:
                       result:
-                        $ref: '#/components/schemas/posture-api_Webhook'
+                        $ref: '#/components/schemas/posture_Webhook'
                     type: object
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Webhook not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -184558,8 +184558,8 @@ paths:
         - message: Test message indicating this is from Cloudflare CASB
         - data: Object with test: true
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
-        - $ref: '#/components/parameters/posture-api_WebhookId'
+        - $ref: '#/components/parameters/posture_AccountTag'
+        - $ref: '#/components/parameters/posture_WebhookId'
       responses:
         '200':
           description: 'OK: Webhook test completed (check success field for result)'
@@ -184567,37 +184567,37 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/posture-api_api-response-common'
+                  - $ref: '#/components/schemas/posture_api-response-common'
                   - properties:
                       result:
-                        $ref: '#/components/schemas/posture-api_EvaluateNewWebhookResponse'
+                        $ref: '#/components/schemas/posture_EvaluateNewWebhookResponse'
                     type: object
         '400':
           description: 'Bad Request: Invalid webhook ID'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Webhook not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -184629,13 +184629,13 @@ paths:
         - message: Test message indicating this is from Cloudflare CASB
         - data: Object with test: true
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_EvaluateNewWebhookRequest'
+              $ref: '#/components/schemas/posture_EvaluateNewWebhookRequest'
       responses:
         '200':
           description: 'OK: Webhook test completed (check success field for result)'
@@ -184643,31 +184643,31 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/posture-api_api-response-common'
+                  - $ref: '#/components/schemas/posture_api-response-common'
                   - properties:
                       result:
-                        $ref: '#/components/schemas/posture-api_EvaluateNewWebhookResponse'
+                        $ref: '#/components/schemas/posture_EvaluateNewWebhookResponse'
                     type: object
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -184690,46 +184690,46 @@ paths:
       summary: Create webhook jobs
       description: Creates webhook jobs to send a finding instance to one or more configured webhooks.
       parameters:
-        - $ref: '#/components/parameters/posture-api_AccountTag'
+        - $ref: '#/components/parameters/posture_AccountTag'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/posture-api_CreateWebhookJobsRequest'
+              $ref: '#/components/schemas/posture_CreateWebhookJobsRequest'
       responses:
         '200':
           description: 'OK: Webhook jobs successfully created'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_CreateWebhookJobsResponse'
+                $ref: '#/components/schemas/posture_CreateWebhookJobsResponse'
         '400':
           description: 'Bad Request: Invalid request parameters'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '401':
           description: 'Unauthorized: Authentication required'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '403':
           description: 'Forbidden: Insufficient permissions'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '404':
           description: 'Not Found: Webhook or finding instance not found'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/posture-api_error-response'
+                $ref: '#/components/schemas/posture_error-response'
         '429':
-          $ref: '#/components/responses/posture-api_rate-limited'
+          $ref: '#/components/responses/posture_rate-limited'
       security:
         - api_token: []
       tags:
@@ -484989,7 +484989,7 @@ components:
         default: 100
         maximum: 100
         minimum: 1
-    posture-api_AccountTag:
+    posture_AccountTag:
       description: Cloudflare account ID for the user making the request.
       example: 46148281d8a93d002ef242d8b0d5f9f6
       in: path
@@ -484997,13 +484997,13 @@ components:
       required: true
       schema:
         type: string
-    posture-api_Archived:
+    posture_Archived:
       description: Archived
       in: query
       name: archived
       schema:
         type: boolean
-    posture-api_AssetIds:
+    posture_AssetIds:
       description: Filter finding instances by an array of asset IDs. Supports multiple comma-separated values.
       example:
         - c416bc38-75db-425f-ae25-c37b5df5c37f
@@ -485015,7 +485015,7 @@ components:
         items:
           format: uuid
           type: string
-    posture-api_Direction:
+    posture_Direction:
       description: Direction to order results.
       in: query
       name: direction
@@ -485024,7 +485024,7 @@ components:
         enum:
           - asc
           - desc
-    posture-api_FindingIdByte:
+    posture_FindingIdByte:
       description: |-
         The `id` of a finding, as returned in each item of the List posture findings response.
         It is a base64-encoded identifier.
@@ -485034,7 +485034,7 @@ components:
       schema:
         type: string
         format: byte
-    posture-api_FindingInstanceId:
+    posture_FindingInstanceId:
       description: A uuid ID identifying this Finding instance.
       in: path
       name: instance_id
@@ -485042,7 +485042,7 @@ components:
       schema:
         type: string
         format: uuid
-    posture-api_FindingInstanceIds:
+    posture_FindingInstanceIds:
       description: Filter finding instances by an array of finding instance IDs. Supports multiple comma-separated values.
       example:
         - c416bc38-75db-425f-ae25-c37b5df5c37f
@@ -485054,7 +485054,7 @@ components:
         items:
           format: uuid
           type: string
-    posture-api_FindingInstanceOrder:
+    posture_FindingInstanceOrder:
       description: |-
         Which field to use when ordering the Finding's instances.
         When ordering by 'remediation.status', only the most recent non-stale remediation job is considered. Stale jobs (created before the instance's affliction_date) are treated as having no status for ordering purposes.
@@ -485066,7 +485066,7 @@ components:
           - affliction_date
           - asset.name
           - remediation.status
-    posture-api_FindingOrder:
+    posture_FindingOrder:
       description: Which field to use when ordering the findings.
       in: query
       name: order
@@ -485078,7 +485078,7 @@ components:
           - integration.name
           - latest_affliction_date
           - severity
-    posture-api_FindingTypeId:
+    posture_FindingTypeId:
       description: A UUID string identifying the finding type.
       in: path
       name: finding_type_id
@@ -485086,7 +485086,7 @@ components:
       schema:
         type: string
         format: uuid
-    posture-api_FindingTypeIdParam:
+    posture_FindingTypeIdParam:
       description: A UUID string identifying the finding type.
       in: path
       name: finding_type_id
@@ -485094,7 +485094,7 @@ components:
       schema:
         type: string
         format: uuid
-    posture-api_FindingTypeIds:
+    posture_FindingTypeIds:
       description: A comma separated list of UUIDs identifying the finding type(s).
       example: 1bd08189-9871-43f9-b838-60338d1d2a15,d7446a0d-da76-4f05-9659-803d78b27b7d
       in: query
@@ -485102,13 +485102,13 @@ components:
       schema:
         type: string
         format: uuid
-    posture-api_FindingTypeSearch:
+    posture_FindingTypeSearch:
       description: Filter finding types by name or ID (case-insensitive substring match).
       in: query
       name: search
       schema:
         type: string
-    posture-api_FindingTypeVendors:
+    posture_FindingTypeVendors:
       description: Filter finding types by vendor. Supports multiple comma-separated values. Each value may be either the vendor enum (GOOGLE_WORKSPACE) or the friendly name returned by the read routes (Google Workspace).
       explode: false
       in: query
@@ -485116,36 +485116,36 @@ components:
       schema:
         type: array
         items:
-          $ref: '#/components/schemas/posture-api_FindingTypeVendorsEnum'
+          $ref: '#/components/schemas/posture_FindingTypeVendorsEnum'
       style: form
-    posture-api_Ignored:
+    posture_Ignored:
       description: Filter for only the ignored findings. Set to false to only see "active" items
       in: query
       name: ignored
       schema:
         type: boolean
-    posture-api_IntegrationId:
+    posture_IntegrationId:
       description: Filter by an integration ID
       in: query
       name: integration_id
       schema:
         type: string
         format: uuid
-    posture-api_MaxAfflictionDate:
+    posture_MaxAfflictionDate:
       description: Filter to view findings that occurred on or before the affliction date. Can be a date-time in ISO 8601 format or an epoch timestamp.
       in: query
       name: max_affliction_date
       schema:
         type: string
         format: date-time
-    posture-api_MinAfflictionDate:
+    posture_MinAfflictionDate:
       description: Filter to view findings that occurred on or after the affliction date. Can be a date-time in ISO 8601 format or an epoch timestamp.
       in: query
       name: min_affliction_date
       schema:
         type: string
         format: date-time
-    posture-api_Observation:
+    posture_Observation:
       description: Filter by observation type of the finding
       in: query
       name: observation
@@ -485155,20 +485155,20 @@ components:
           - Activity
           - Insight
           - Issue
-    posture-api_Page:
+    posture_Page:
       description: A page number within the paginated result set.
       in: query
       name: page
       schema:
         type: integer
-    posture-api_PerPage:
+    posture_PerPage:
       description: Number of results to return per page.
       in: query
       name: per_page
       schema:
         type: integer
         minimum: 1
-    posture-api_PolicyId:
+    posture_PolicyId:
       description: A UUID identifying the policy.
       in: path
       name: policy_id
@@ -485176,7 +485176,7 @@ components:
       schema:
         type: string
         format: uuid
-    posture-api_Product:
+    posture_Product:
       description: Filter by product category of the finding
       in: query
       name: product
@@ -485185,7 +485185,7 @@ components:
         enum:
           - Cloud
           - Saas
-    posture-api_RemediationStatuses:
+    posture_RemediationStatuses:
       description: |-
         Filter finding instances by most recent remediation job status. Supports multiple comma-separated values.
         Use 'none' to filter instances with no remediation jobs or instances where the most recent job is stale.
@@ -485209,13 +485209,13 @@ components:
             - failed
           type: string
       style: form
-    posture-api_Search:
+    posture_Search:
       description: A search term.
       in: query
       name: search
       schema:
         type: string
-    posture-api_Severity:
+    posture_Severity:
       description: Filter by severity
       in: query
       name: severity
@@ -485226,7 +485226,7 @@ components:
           - High
           - Medium
           - Low
-    posture-api_StorageNamespaceId:
+    posture_StorageNamespaceId:
       description: |-
         Identifies the finding whose instances to export, in the form `<integration_id>-<finding_type_id>`.
         Take `integration.id` and `finding.id` from the finding in the List posture findings response
@@ -485240,7 +485240,7 @@ components:
         pattern: ^[\da-f]{8}-([\da-f]{4}-){3}[\da-f]{12}-[\da-f]{8}-([\da-f]{4}-){3}[\da-f]{12}$
       x-fern-parameter-name: finding-namespace-id
       x-forge-parameter-name: finding-namespace-id
-    posture-api_Type:
+    posture_Type:
       description: Filter by type of the finding
       in: query
       name: type
@@ -485249,13 +485249,13 @@ components:
         enum:
           - Content
           - Posture
-    posture-api_Vendor:
+    posture_Vendor:
       description: Filter by vendor
       in: query
       name: vendor
       schema:
-        $ref: '#/components/schemas/posture-api_VendorsEnum'
-    posture-api_WebhookId:
+        $ref: '#/components/schemas/posture_VendorsEnum'
+    posture_WebhookId:
       description: A UUID identifying the webhook configuration.
       in: path
       name: webhook_id
@@ -567762,12 +567762,12 @@ components:
           $ref: '#/components/schemas/pay-per-crawl_ResultInfo'
         success:
           type: boolean
-    posture-api_Asset:
+    posture_Asset:
       description: Asset information including metadata and categorization.
       type: object
       properties:
         category:
-          $ref: '#/components/schemas/posture-api_AssetCategory'
+          $ref: '#/components/schemas/posture_AssetCategory'
         external_id:
           description: External identifier from the source system.
           type: string
@@ -567777,7 +567777,7 @@ components:
           description: The fields associated with the asset.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_AssetField'
+            $ref: '#/components/schemas/posture_AssetField'
           readOnly: true
         id:
           description: Unique identifier for the asset.
@@ -567810,7 +567810,7 @@ components:
         - external_id
         - fields
         - name
-    posture-api_AssetActionType:
+    posture_AssetActionType:
       description: An action that can be run on assets of one asset class.
       type: object
       properties:
@@ -567841,16 +567841,16 @@ components:
         - action_type
         - display_name
         - description
-    posture-api_AssetActionTypePaginatedListResponse:
+    posture_AssetActionTypePaginatedListResponse:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
               description: Action types available for the asset class.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_AssetActionType'
+                $ref: '#/components/schemas/posture_AssetActionType'
             result_info:
               description: Pagination and result information.
               type: object
@@ -567864,7 +567864,7 @@ components:
             - result
             - result_info
           type: object
-    posture-api_AssetCategory:
+    posture_AssetCategory:
       description: Category information for an asset.
       type: object
       properties:
@@ -567896,7 +567896,7 @@ components:
         - service
         - type
         - vendor
-    posture-api_AssetField:
+    posture_AssetField:
       description: Additional field information for an asset.
       type: object
       properties:
@@ -567921,7 +567921,7 @@ components:
       required:
         - name
         - value
-    posture-api_AssetRemediationJob:
+    posture_AssetRemediationJob:
       description: A remediation job that acts directly on an asset.
       type: object
       properties:
@@ -567930,7 +567930,7 @@ components:
           type: string
           format: date-time
         asset:
-          $ref: '#/components/schemas/posture-api_RemediationJobAsset'
+          $ref: '#/components/schemas/posture_RemediationJobAsset'
         asset_class:
           description: The asset class (PascalCase) of the asset.
           type: string
@@ -567981,7 +567981,7 @@ components:
           format: uuid
           example: 7d736ac5-ed3b-46d5-9375-7025175ba1d9
         status:
-          $ref: '#/components/schemas/posture-api_RemediationJobStatusEnum'
+          $ref: '#/components/schemas/posture_RemediationJobStatusEnum'
         triggered_by_actor:
           description: The kind of principal that created the job.
           type: string
@@ -568008,7 +568008,7 @@ components:
         - triggered_by_id
         - created_at
         - last_updated_at
-    posture-api_AssetRemediationJobFailure:
+    posture_AssetRemediationJobFailure:
       description: An asset no job could be created or enqueued for.
       type: object
       properties:
@@ -568024,7 +568024,7 @@ components:
       required:
         - asset_id
         - error
-    posture-api_AssetRemediationJobsCreateRequest:
+    posture_AssetRemediationJobsCreateRequest:
       description: Request body for creating asset remediation jobs.
       type: object
       properties:
@@ -568056,7 +568056,7 @@ components:
         - action_id
         - integration_id
         - asset_ids
-    posture-api_AssetSchemaDetail:
+    posture_AssetSchemaDetail:
       type: object
       properties:
         asset_class:
@@ -568064,7 +568064,7 @@ components:
           type: string
           example: AnthropicApiKey
         content_schema:
-          $ref: '#/components/schemas/posture-api_AssetTypeContentSchema'
+          $ref: '#/components/schemas/posture_AssetTypeContentSchema'
         display_name:
           description: Human-readable name. Present for `cloudflare` and `custom` asset types.
           type: string
@@ -568098,7 +568098,7 @@ components:
         - asset_class
         - origin
         - schema
-    posture-api_AssetSchemaListResponse:
+    posture_AssetSchemaListResponse:
       type: object
       example:
         errors: []
@@ -568122,15 +568122,15 @@ components:
             vendor: GITHUB
         success: true
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
               description: Asset classes grouped by vendor, sorted by vendor enum.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_AssetSchemaVendorGroup'
+                $ref: '#/components/schemas/posture_AssetSchemaVendorGroup'
           type: object
-    posture-api_AssetSchemaResponse:
+    posture_AssetSchemaResponse:
       type: object
       example:
         errors: []
@@ -568239,12 +568239,12 @@ components:
             title: anthropic_api_key
         success: true
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
-              $ref: '#/components/schemas/posture-api_AssetSchemaDetail'
+              $ref: '#/components/schemas/posture_AssetSchemaDetail'
           type: object
-    posture-api_AssetSchemaSummary:
+    posture_AssetSchemaSummary:
       type: object
       properties:
         asset_class:
@@ -568276,14 +568276,14 @@ components:
       required:
         - asset_class
         - origin
-    posture-api_AssetSchemaVendorGroup:
+    posture_AssetSchemaVendorGroup:
       type: object
       properties:
         asset_classes:
           description: Asset classes belonging to this vendor, sorted by asset_class.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_AssetSchemaSummary'
+            $ref: '#/components/schemas/posture_AssetSchemaSummary'
         vendor:
           description: Canonical vendor enum value, e.g. GOOGLE_WORKSPACE.
           type: string
@@ -568291,7 +568291,7 @@ components:
       required:
         - vendor
         - asset_classes
-    posture-api_AssetTypeContentSchema:
+    posture_AssetTypeContentSchema:
       description: JSON Schema subset describing the content of each asset of this type. The top level is an `object` with `properties` and an optional `required` list. Property names must be 1 to 32 letters, digits or underscores. A property may be nullable by listing `null` alongside its type.
       type: object
       example:
@@ -568310,7 +568310,7 @@ components:
           - public
         type: object
       additionalProperties: true
-    posture-api_BaseFindingType:
+    posture_BaseFindingType:
       description: Basic finding type information.
       type: object
       properties:
@@ -568324,13 +568324,13 @@ components:
         asset_vendor:
           type: string
           allOf:
-            - $ref: '#/components/schemas/posture-api_FindingTypeVendorsEnum'
+            - $ref: '#/components/schemas/posture_FindingTypeVendorsEnum'
             - description: Canonical vendor enum value.
               type: string
         category:
           type: object
           allOf:
-            - $ref: '#/components/schemas/posture-api_FindingCategory'
+            - $ref: '#/components/schemas/posture_FindingCategory'
             - readOnly: true
               type: object
         created_at:
@@ -568386,7 +568386,7 @@ components:
         severity:
           type: string
           allOf:
-            - $ref: '#/components/schemas/posture-api_SeverityEnum'
+            - $ref: '#/components/schemas/posture_SeverityEnum'
             - description: Default severity used when no integration-specific severity override exists.
               type: string
         updated_at:
@@ -568411,7 +568411,7 @@ components:
         - category
         - vendor
         - severity
-    posture-api_ContentAsset:
+    posture_ContentAsset:
       description: Content asset with DLP information.
       type: object
       properties:
@@ -568428,7 +568428,7 @@ components:
           description: DLP context information for this asset.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_DlpContext'
+            $ref: '#/components/schemas/posture_DlpContext'
         dlp_profile_count:
           description: Number of DLP profiles that flagged this asset.
           type: integer
@@ -568443,7 +568443,7 @@ components:
             - c12f2059-8df4-43f8-9eb9-d27112d92b63
             - 822c051b-0bb4-4747-8929-471a1d506eef
         integration:
-          $ref: '#/components/schemas/posture-api_IntegrationSummary'
+          $ref: '#/components/schemas/posture_IntegrationSummary'
         latest_affliction_date:
           description: Most recent date this asset was flagged.
           type: string
@@ -568457,7 +568457,7 @@ components:
         - dlp_profile_count
         - dlp_contexts
         - integration
-    posture-api_ContentExportRequest:
+    posture_ContentExportRequest:
       description: Request body for creating content exports.
       type: object
       properties:
@@ -568473,7 +568473,7 @@ components:
           description: DLP profile metadata for the export.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_DLPProfile'
+            $ref: '#/components/schemas/posture_DLPProfile'
         integration_id:
           description: Filter by integration IDs.
           type: array
@@ -568496,7 +568496,7 @@ components:
           description: Ordering specifications for the export.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_ContentOrder'
+            $ref: '#/components/schemas/posture_ContentOrder'
         search:
           description: Search term to filter content.
           type: string
@@ -568505,15 +568505,15 @@ components:
           description: Filter by vendor types.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_VendorsEnum'
+            $ref: '#/components/schemas/posture_VendorsEnum'
           example:
             - GOOGLE_WORKSPACE
       required:
         - dlp_profile_information
-    posture-api_ContentOrder:
+    posture_ContentOrder:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_Order'
+        - $ref: '#/components/schemas/posture_Order'
         - properties:
             name:
               description: Content-specific field names for ordering.
@@ -568527,10 +568527,10 @@ components:
           required:
             - name
           type: object
-    posture-api_CreateAssetRemediationJobsResponse:
+    posture_CreateAssetRemediationJobsResponse:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
               description: Created, existing, and failed asset remediation jobs for the request.
@@ -568540,17 +568540,17 @@ components:
                   description: Jobs created by this request and handed to the remediation queue.
                   type: array
                   items:
-                    $ref: '#/components/schemas/posture-api_AssetRemediationJob'
+                    $ref: '#/components/schemas/posture_AssetRemediationJob'
                 existing:
                   description: Jobs already active for an asset in the request. At most one job per asset is active at a time, so no new job was created for these assets.
                   type: array
                   items:
-                    $ref: '#/components/schemas/posture-api_AssetRemediationJob'
+                    $ref: '#/components/schemas/posture_AssetRemediationJob'
                 failed:
                   description: Assets no job could be created or enqueued for.
                   type: array
                   items:
-                    $ref: '#/components/schemas/posture-api_AssetRemediationJobFailure'
+                    $ref: '#/components/schemas/posture_AssetRemediationJobFailure'
               required:
                 - created
                 - existing
@@ -568558,12 +568558,12 @@ components:
           required:
             - result
           type: object
-    posture-api_CreatePolicyRequest:
+    posture_CreatePolicyRequest:
       description: Request body for creating a new policy configuration.
       type: object
       properties:
         actions:
-          $ref: '#/components/schemas/posture-api_PolicyActionsInput'
+          $ref: '#/components/schemas/posture_PolicyActionsInput'
         applies_to_all_integrations:
           description: When true, the policy applies to all integrations for the account. When false, integration_ids must be provided.
           type: boolean
@@ -568603,7 +568603,7 @@ components:
         - applies_to_all_integrations
         - finding_type_id
         - actions
-    posture-api_CreateRemediationJobResponse:
+    posture_CreateRemediationJobResponse:
       description: Response for remediation job creation requests.
       type: object
       properties:
@@ -568626,12 +568626,12 @@ components:
               description: Successfully created remediation jobs.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_RemediationJob'
+                $ref: '#/components/schemas/posture_RemediationJob'
             failed:
               description: Failed remediation job creation attempts.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_RemediationJobFailure'
+                $ref: '#/components/schemas/posture_RemediationJobFailure'
           required:
             - created
             - failed
@@ -568644,7 +568644,7 @@ components:
         - errors
         - messages
         - result
-    posture-api_CreateWebhookJobsRequest:
+    posture_CreateWebhookJobsRequest:
       description: Request body for creating up to 100 webhook jobs. The number of jobs is the product of webhook_ids and finding_instance_ids.
       type: object
       properties:
@@ -568670,11 +568670,11 @@ components:
       required:
         - webhook_ids
         - finding_instance_ids
-    posture-api_CreateWebhookJobsResponse:
+    posture_CreateWebhookJobsResponse:
       description: Response for webhook job creation requests.
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
               type: object
@@ -568683,19 +568683,19 @@ components:
                   description: Successfully created webhook jobs.
                   type: array
                   items:
-                    $ref: '#/components/schemas/posture-api_WebhookJob'
+                    $ref: '#/components/schemas/posture_WebhookJob'
                 failed:
                   description: Failed webhook job creation attempts.
                   type: array
                   items:
-                    $ref: '#/components/schemas/posture-api_WebhookJobFailure'
+                    $ref: '#/components/schemas/posture_WebhookJobFailure'
               required:
                 - created
                 - failed
           required:
             - result
           type: object
-    posture-api_CreateWebhookRequest:
+    posture_CreateWebhookRequest:
       description: Request body for creating a new webhook configuration.
       type: object
       properties:
@@ -568718,7 +568718,7 @@ components:
           description: List of custom headers to include in webhook requests.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_WebhookHeaderInput'
+            $ref: '#/components/schemas/posture_WebhookHeaderInput'
           example:
             - key: X-Custom-Header
               value: value
@@ -568746,7 +568746,7 @@ components:
         - label
         - destination_url
         - authentication_type
-    posture-api_CredentialHealthStatusEnum:
+    posture_CredentialHealthStatusEnum:
       description: Health status of integration credentials.
       type: string
       example: Healthy
@@ -568754,7 +568754,7 @@ components:
         - Initializing
         - Healthy
         - Unhealthy
-    posture-api_DLPProfile:
+    posture_DLPProfile:
       description: DLP profile configuration.
       type: object
       properties:
@@ -568762,7 +568762,7 @@ components:
           description: Entries contained within this DLP profile.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_DLPProfileEntry'
+            $ref: '#/components/schemas/posture_DLPProfileEntry'
         id:
           description: Unique identifier for the DLP profile.
           type: string
@@ -568776,7 +568776,7 @@ components:
         - id
         - name
         - entries
-    posture-api_DLPProfileEntry:
+    posture_DLPProfileEntry:
       description: Entry within a DLP profile.
       type: object
       properties:
@@ -568798,7 +568798,7 @@ components:
         - id
         - name
         - profile_id
-    posture-api_DeletePolicyResponse:
+    posture_DeletePolicyResponse:
       description: Response from DeletePolicy operation.
       type: object
       properties:
@@ -568809,14 +568809,14 @@ components:
           example: 3f7b8c9d-6e5a-4f3b-9c2d-1e0a8b7c6d5e
       required:
         - id
-    posture-api_DirectionEnum:
+    posture_DirectionEnum:
       description: Sort direction.
       type: string
       example: asc
       enum:
         - asc
         - desc
-    posture-api_DlpContext:
+    posture_DlpContext:
       description: DLP context information for a finding.
       type: object
       properties:
@@ -568882,7 +568882,7 @@ components:
         - entry_ids
         - profile_id
         - updated
-    posture-api_EvaluateNewWebhookRequest:
+    posture_EvaluateNewWebhookRequest:
       description: Request body for testing a webhook configuration before creating it.
       type: object
       properties:
@@ -568905,7 +568905,7 @@ components:
           description: List of custom headers to include in the test webhook request.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_WebhookHeaderInput'
+            $ref: '#/components/schemas/posture_WebhookHeaderInput'
           example:
             - key: X-Custom-Header
               value: value
@@ -568920,7 +568920,7 @@ components:
       required:
         - destination_url
         - authentication_type
-    posture-api_EvaluateNewWebhookResponse:
+    posture_EvaluateNewWebhookResponse:
       description: Response body for webhook evaluation test results.
       type: object
       properties:
@@ -568940,7 +568940,7 @@ components:
         - success
         - status_code
         - message
-    posture-api_ExportJob:
+    posture_ExportJob:
       description: Information about an export job.
       type: object
       properties:
@@ -568973,9 +568973,9 @@ components:
           format: uuid
           example: 45ce02c2-e797-4a71-98cb-937244352fd4
         status:
-          $ref: '#/components/schemas/posture-api_StatusEnum'
+          $ref: '#/components/schemas/posture_StatusEnum'
         type:
-          $ref: '#/components/schemas/posture-api_ExportJobTypeEnum'
+          $ref: '#/components/schemas/posture_ExportJobTypeEnum'
         user_id:
           description: ID of the export-requesting user.
           type: string
@@ -568994,7 +568994,7 @@ components:
         - status
         - type
         - user_id
-    posture-api_ExportJobTypeEnum:
+    posture_ExportJobTypeEnum:
       description: Type of export job.
       type: string
       example: finding
@@ -569003,7 +569003,7 @@ components:
         - findingInstance
         - content
         - remediationJob
-    posture-api_Finding:
+    posture_Finding:
       description: Aggregated finding information with counts and metadata. This is optimized for list API queries and represents a finding along with its instance statistics.
       type: object
       properties:
@@ -569018,7 +569018,7 @@ components:
           example: 2
           readOnly: true
         finding:
-          $ref: '#/components/schemas/posture-api_FindingType'
+          $ref: '#/components/schemas/posture_FindingType'
         id:
           description: Base64 encoded identifier of the security finding.
           type: string
@@ -569036,7 +569036,7 @@ components:
           example: 7
           readOnly: true
         integration:
-          $ref: '#/components/schemas/posture-api_IntegrationSummary'
+          $ref: '#/components/schemas/posture_IntegrationSummary'
         latest_affliction_date:
           description: Timestamp of the latest affliction date of an active finding.
           type: string
@@ -569044,7 +569044,7 @@ components:
           example: 2025-03-18T17:25:38.700131Z
           readOnly: true
         severity_override:
-          $ref: '#/components/schemas/posture-api_FindingSeverityOverride'
+          $ref: '#/components/schemas/posture_FindingSeverityOverride'
       required:
         - active_count
         - archived_count
@@ -569054,7 +569054,7 @@ components:
         - instance_count
         - integration
         - latest_affliction_date
-    posture-api_FindingBulkActionRequest:
+    posture_FindingBulkActionRequest:
       description: Request body for bulk actions on findings.
       type: object
       properties:
@@ -569071,16 +569071,16 @@ components:
           minItems: 1
       required:
         - checks
-    posture-api_FindingCategory:
+    posture_FindingCategory:
       description: Category information for a finding.
       type: object
       properties:
         observation:
-          $ref: '#/components/schemas/posture-api_ObservationEnum'
+          $ref: '#/components/schemas/posture_ObservationEnum'
         product:
-          $ref: '#/components/schemas/posture-api_ProductEnum'
+          $ref: '#/components/schemas/posture_ProductEnum'
         type:
-          $ref: '#/components/schemas/posture-api_FindingCategoryTypeEnum'
+          $ref: '#/components/schemas/posture_FindingCategoryTypeEnum'
       example:
         observation: Issue
         product: SaaS
@@ -569089,14 +569089,14 @@ components:
         - observation
         - product
         - type
-    posture-api_FindingCategoryTypeEnum:
+    posture_FindingCategoryTypeEnum:
       description: The type of the finding category.
       type: string
       example: Content
       enum:
         - Content
         - Posture
-    posture-api_FindingExportFilterRequest:
+    posture_FindingExportFilterRequest:
       description: Filter specification for findings export jobs.
       type: object
       properties:
@@ -569126,7 +569126,7 @@ components:
           description: Which fields to use when ordering the findings.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_FindingExportOrderFilterRequest'
+            $ref: '#/components/schemas/posture_FindingExportOrderFilterRequest'
         product:
           description: Filter by finding's category product.
           type: string
@@ -569142,22 +569142,22 @@ components:
           description: Filter by severity levels.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_SeveritiesEnum'
+            $ref: '#/components/schemas/posture_SeveritiesEnum'
           example:
             - CRITICAL
         vendors:
           description: Filter by vendor types.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_VendorsEnum'
+            $ref: '#/components/schemas/posture_VendorsEnum'
           example:
             - AWS
-    posture-api_FindingExportOrderFilterRequest:
+    posture_FindingExportOrderFilterRequest:
       description: Order specification for finding exports.
       type: object
       properties:
         direction:
-          $ref: '#/components/schemas/posture-api_DirectionEnum'
+          $ref: '#/components/schemas/posture_DirectionEnum'
         name:
           description: Which field to use when ordering the findings.
           type: string
@@ -569171,7 +569171,7 @@ components:
       required:
         - direction
         - name
-    posture-api_FindingInstance:
+    posture_FindingInstance:
       description: A specific instance of a security finding. In the API interface, we refer to the 'finding' table in our DB as finding instances, optimized for the p99 use case.
       type: object
       properties:
@@ -569181,12 +569181,12 @@ components:
           format: date-time
           example: 2025-03-18T17:25:38.700541Z
         asset:
-          $ref: '#/components/schemas/posture-api_Asset'
+          $ref: '#/components/schemas/posture_Asset'
         dlp_contexts:
           description: DLP context information if this is a content finding.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_DlpContext'
+            $ref: '#/components/schemas/posture_DlpContext'
           readOnly: true
         id:
           description: Unique identifier for the finding instance.
@@ -569202,19 +569202,19 @@ components:
           description: A list of the 10 most recent remediation jobs for this finding instance, ordered by creation time (most recent first). The 'stale' field indicates whether the remediation job was created before the finding instance's affliction_date (true) or after it (false). If there has never been a remediation job for this finding instance, this field will be an empty array.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_RemediationJobSummary'
+            $ref: '#/components/schemas/posture_RemediationJobSummary'
         webhooks:
           description: The most recent webhook job invocation for each webhook configuration associated with this finding instance. Each entry represents the latest job (any status) per webhook config. The 'stale' field indicates whether the job was invoked before the finding instance's current affliction_date. If no webhook jobs have been created, this field will be an empty array.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_WebhookInvocationSummary'
+            $ref: '#/components/schemas/posture_WebhookInvocationSummary'
       required:
         - affliction_date
         - asset
         - dlp_contexts
         - remediations
         - webhooks
-    posture-api_FindingInstanceBulkActionRequest:
+    posture_FindingInstanceBulkActionRequest:
       description: Request body for bulk actions on finding instances.
       type: object
       properties:
@@ -569228,7 +569228,7 @@ components:
             - 497f6eca-6276-4993-bfeb-53cbbbba6f08
       required:
         - check_instances
-    posture-api_FindingInstanceExportFilterRequest:
+    posture_FindingInstanceExportFilterRequest:
       description: Filter specification for finding instance exports.
       type: object
       properties:
@@ -569250,18 +569250,18 @@ components:
           description: Ordering specifications for the export.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_FindingInstanceExportOrderFilterRequest'
+            $ref: '#/components/schemas/posture_FindingInstanceExportOrderFilterRequest'
           default: []
         search:
           description: A search term.
           type: string
           example: sensitive data
-    posture-api_FindingInstanceExportOrderFilterRequest:
+    posture_FindingInstanceExportOrderFilterRequest:
       description: Order specification for finding instance exports.
       type: object
       properties:
         direction:
-          $ref: '#/components/schemas/posture-api_DirectionEnum'
+          $ref: '#/components/schemas/posture_DirectionEnum'
         name:
           description: Which field to use when ordering the finding instances.
           type: string
@@ -569272,7 +569272,7 @@ components:
       required:
         - direction
         - name
-    posture-api_FindingRemediation:
+    posture_FindingRemediation:
       description: Remediation guide information for a finding.
       type: object
       properties:
@@ -569316,7 +569316,7 @@ components:
         - impact
         - locale
         - threat
-    posture-api_FindingSeverityOverride:
+    posture_FindingSeverityOverride:
       description: Override information for finding severity.
       type: object
       properties:
@@ -569325,20 +569325,20 @@ components:
           type: string
           example: '1234'
         severity:
-          $ref: '#/components/schemas/posture-api_SeverityEnum'
+          $ref: '#/components/schemas/posture_SeverityEnum'
       example:
         created_by: '1234'
         severity: Critical
       required:
         - created_by
         - severity
-    posture-api_FindingType:
+    posture_FindingType:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_BaseFindingType'
+        - $ref: '#/components/schemas/posture_BaseFindingType'
         - properties:
             remediation:
-              $ref: '#/components/schemas/posture-api_FindingRemediation'
+              $ref: '#/components/schemas/posture_FindingRemediation'
           type: object
       required:
         - category
@@ -569347,14 +569347,14 @@ components:
         - remediation
         - severity
         - vendor
-    posture-api_FindingTypeOriginEnum:
+    posture_FindingTypeOriginEnum:
       description: Finding type origins for list filters.
       type: string
       example: system
       enum:
         - custom
         - system
-    posture-api_FindingTypeSeverityEnum:
+    posture_FindingTypeSeverityEnum:
       description: Finding type severities for list filters.
       type: string
       example: high
@@ -569363,7 +569363,7 @@ components:
         - high
         - medium
         - low
-    posture-api_FindingTypeValidationError:
+    posture_FindingTypeValidationError:
       type: object
       properties:
         code:
@@ -569404,7 +569404,7 @@ components:
       required:
         - detail
         - message
-    posture-api_FindingTypeVendorsEnum:
+    posture_FindingTypeVendorsEnum:
       description: Vendors whose assets a finding type can evaluate.
       type: string
       example: GOOGLE_WORKSPACE
@@ -569425,7 +569425,7 @@ components:
         - SERVICENOW
         - SLACK
         - ZOOM
-    posture-api_IntegrationPolicy:
+    posture_IntegrationPolicy:
       description: Policy configuration for an integration.
       type: object
       properties:
@@ -569468,7 +569468,7 @@ components:
         dlp_enabled: true
         id: d647642e-09ac-4b34-8acc-ac30f57adc2c
         name: Google Workspace Standard Policy
-    posture-api_IntegrationSummary:
+    posture_IntegrationSummary:
       description: Summary information about an integration.
       type: object
       properties:
@@ -569479,7 +569479,7 @@ components:
           example: 2021-08-10T20:16:11.851451Z
           readOnly: true
         credential_health_status:
-          $ref: '#/components/schemas/posture-api_CredentialHealthStatusEnum'
+          $ref: '#/components/schemas/posture_CredentialHealthStatusEnum'
         credentials_expiry:
           description: The date and time when the integration credentials will expire.
           type: string
@@ -569517,7 +569517,7 @@ components:
             - Group.Read.All
           readOnly: true
         policy:
-          $ref: '#/components/schemas/posture-api_IntegrationPolicy'
+          $ref: '#/components/schemas/posture_IntegrationPolicy'
         status:
           description: Current status of the integration.
           type: string
@@ -569540,12 +569540,12 @@ components:
           example: false
           default: false
         vendor:
-          $ref: '#/components/schemas/posture-api_Vendor'
+          $ref: '#/components/schemas/posture_Vendor'
         zt_enrollments:
           description: Zero Trust products associated with this integration.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_ZeroTrustProduct'
+            $ref: '#/components/schemas/posture_ZeroTrustProduct'
           readOnly: true
       required:
         - created
@@ -569558,7 +569558,7 @@ components:
         - upgradable
         - vendor
         - zt_enrollments
-    posture-api_ObservationEnum:
+    posture_ObservationEnum:
       description: The type of the observation.
       type: string
       example: Issue
@@ -569566,12 +569566,12 @@ components:
         - Issue
         - Insight
         - Activity
-    posture-api_Order:
+    posture_Order:
       description: Generic ordering specification.
       type: object
       properties:
         direction:
-          $ref: '#/components/schemas/posture-api_DirectionEnum'
+          $ref: '#/components/schemas/posture_DirectionEnum'
         name:
           description: Field name to order by.
           type: string
@@ -569579,29 +569579,29 @@ components:
       required:
         - direction
         - name
-    posture-api_PaginatedContentAssetList:
+    posture_PaginatedContentAssetList:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-collection'
+        - $ref: '#/components/schemas/posture_api-response-collection'
         - properties:
             result:
               description: Array of content asset objects.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_ContentAsset'
+                $ref: '#/components/schemas/posture_ContentAsset'
           type: object
-    posture-api_PaginatedExportJobList:
+    posture_PaginatedExportJobList:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-collection'
+        - $ref: '#/components/schemas/posture_api-response-collection'
         - properties:
             result:
               description: Array of export job objects.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_ExportJob'
+                $ref: '#/components/schemas/posture_ExportJob'
           type: object
-    posture-api_PaginatedRemediationJobList:
+    posture_PaginatedRemediationJobList:
       description: Paginated list of remediation jobs.
       type: object
       properties:
@@ -569621,7 +569621,7 @@ components:
           description: Array of remediation job objects.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_RemediationJob'
+            $ref: '#/components/schemas/posture_RemediationJob'
         result_info:
           type: object
           properties:
@@ -569656,18 +569656,18 @@ components:
         - messages
         - result_info
         - result
-    posture-api_PaginatedRemediationTypeList:
+    posture_PaginatedRemediationTypeList:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-collection'
+        - $ref: '#/components/schemas/posture_api-response-collection'
         - properties:
             result:
               description: Array of remediation type objects.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_RemediationType'
+                $ref: '#/components/schemas/posture_RemediationType'
           type: object
-    posture-api_PolicyActionsInput:
+    posture_PolicyActionsInput:
       description: |-
         Actions to execute when this policy is triggered, grouped by action type.
         A policy must contain at least one action across all groups and may include
@@ -569678,15 +569678,15 @@ components:
           description: Remediation actions to execute (at most one).
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_PolicyRemediationActionInput'
+            $ref: '#/components/schemas/posture_PolicyRemediationActionInput'
           maxItems: 1
         webhook_configs:
           description: Webhook actions to execute.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_PolicyWebhookActionInput'
+            $ref: '#/components/schemas/posture_PolicyWebhookActionInput'
       minProperties: 1
-    posture-api_PolicyActionsResponse:
+    posture_PolicyActionsResponse:
       description: The actions configured for this policy.
       type: object
       properties:
@@ -569694,16 +569694,16 @@ components:
           description: List of remediation types that will be executed.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_PolicyRemediationTypeResponse'
+            $ref: '#/components/schemas/posture_PolicyRemediationTypeResponse'
         webhook_configs:
           description: List of webhook configurations that will be triggered.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_PolicyWebhookConfigResponse'
+            $ref: '#/components/schemas/posture_PolicyWebhookConfigResponse'
       required:
         - remediation_types
         - webhook_configs
-    posture-api_PolicyLogActionsResponse:
+    posture_PolicyLogActionsResponse:
       description: Actions dispatched by the policy consumer for this invocation. Both arrays are always present and may be empty.
       type: object
       properties:
@@ -569711,16 +569711,16 @@ components:
           description: Remediation jobs spawned by this policy invocation.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_PolicyLogRemediationResponse'
+            $ref: '#/components/schemas/posture_PolicyLogRemediationResponse'
         webhooks:
           description: Webhook jobs dispatched by this policy invocation.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_PolicyLogWebhookResponse'
+            $ref: '#/components/schemas/posture_PolicyLogWebhookResponse'
       required:
         - remediations
         - webhooks
-    posture-api_PolicyLogPolicyResponse:
+    posture_PolicyLogPolicyResponse:
       description: The policy configuration that fired.
       type: object
       properties:
@@ -569735,7 +569735,7 @@ components:
       required:
         - name
         - url
-    posture-api_PolicyLogRemediationResponse:
+    posture_PolicyLogRemediationResponse:
       description: A remediation job dispatched during a policy invocation.
       type: object
       properties:
@@ -569755,26 +569755,26 @@ components:
         - type
         - id
         - url
-    posture-api_PolicyLogResponse:
+    posture_PolicyLogResponse:
       description: A single policy invocation log entry. Each entry represents one execution of a policy against a finding instance.
       type: object
       properties:
         actions:
-          $ref: '#/components/schemas/posture-api_PolicyLogActionsResponse'
+          $ref: '#/components/schemas/posture_PolicyLogActionsResponse'
         policy:
-          $ref: '#/components/schemas/posture-api_PolicyLogPolicyResponse'
+          $ref: '#/components/schemas/posture_PolicyLogPolicyResponse'
         timestamp:
           description: When the policy invocation was recorded by ClickHouse, in ClickHouse DateTime format (UTC).
           type: string
           example: 2026-04-07 13:00:00
         trigger:
-          $ref: '#/components/schemas/posture-api_PolicyLogTriggerResponse'
+          $ref: '#/components/schemas/posture_PolicyLogTriggerResponse'
       required:
         - timestamp
         - policy
         - trigger
         - actions
-    posture-api_PolicyLogTriggerResponse:
+    posture_PolicyLogTriggerResponse:
       description: The finding instance that caused the policy to fire.
       type: object
       properties:
@@ -569813,7 +569813,7 @@ components:
         - integration_name
         - integration_url
         - fields_of_interest
-    posture-api_PolicyLogWebhookResponse:
+    posture_PolicyLogWebhookResponse:
       description: A webhook job dispatched during a policy invocation.
       type: object
       properties:
@@ -569828,7 +569828,7 @@ components:
       required:
         - nickname
         - url
-    posture-api_PolicyRemediationActionInput:
+    posture_PolicyRemediationActionInput:
       description: A remediation action to be executed.
       type: object
       properties:
@@ -569839,7 +569839,7 @@ components:
           example: 5a7d9e2f-1b3c-4d5e-8f6a-7b8c9d0e1f2a
       required:
         - remediation_type_id
-    posture-api_PolicyRemediationTypeResponse:
+    posture_PolicyRemediationTypeResponse:
       description: A remediation type configured for the policy.
       type: object
       properties:
@@ -569862,12 +569862,12 @@ components:
         - remediation_type_id
         - remediation_type
         - display_name
-    posture-api_PolicyResponse:
+    posture_PolicyResponse:
       description: Response body for a policy configuration.
       type: object
       properties:
         actions:
-          $ref: '#/components/schemas/posture-api_PolicyActionsResponse'
+          $ref: '#/components/schemas/posture_PolicyActionsResponse'
         applies_to_all_integrations:
           description: When true, the policy applies to all integrations for the account. When false, it applies only to the specified integration_ids.
           type: boolean
@@ -569944,7 +569944,7 @@ components:
         - description
         - enabled
         - actions
-    posture-api_PolicyWebhookActionInput:
+    posture_PolicyWebhookActionInput:
       description: A webhook action to be executed.
       type: object
       properties:
@@ -569955,7 +569955,7 @@ components:
           example: 3f7b8c9d-6e5a-4f3b-9c2d-1e0a8b7c6d5e
       required:
         - webhook_config_id
-    posture-api_PolicyWebhookConfigResponse:
+    posture_PolicyWebhookConfigResponse:
       description: A webhook configuration associated with the policy.
       type: object
       properties:
@@ -569972,19 +569972,19 @@ components:
       required:
         - webhook_config_id
         - display_name
-    posture-api_ProductEnum:
+    posture_ProductEnum:
       description: The product category.
       type: string
       example: SaaS
       enum:
         - SaaS
         - Cloud
-    posture-api_RemediationJob:
+    posture_RemediationJob:
       description: Information about a remediation job.
       type: object
       properties:
         asset:
-          $ref: '#/components/schemas/posture-api_RemediationJobAsset'
+          $ref: '#/components/schemas/posture_RemediationJobAsset'
         created_at:
           description: When the remediation job was created.
           type: string
@@ -570027,7 +570027,7 @@ components:
           type: string
           example: Remove publicly accessible edit url
         status:
-          $ref: '#/components/schemas/posture-api_RemediationJobStatusEnum'
+          $ref: '#/components/schemas/posture_RemediationJobStatusEnum'
         triggered_by_actor:
           description: Type of actor that triggered the remediation job. Null on legacy rows created before this column was populated.
           type: string
@@ -570059,19 +570059,19 @@ components:
         - created_at
         - last_updated
         - asset
-    posture-api_RemediationJobActorTypeEnum:
+    posture_RemediationJobActorTypeEnum:
       description: Type of actor that triggered the remediation job.
       type: string
       example: user
       enum:
         - user
         - account_token
-    posture-api_RemediationJobAsset:
+    posture_RemediationJobAsset:
       description: Asset information for a remediation job.
       type: object
       properties:
         category:
-          $ref: '#/components/schemas/posture-api_RemediationJobAssetCategory'
+          $ref: '#/components/schemas/posture_RemediationJobAssetCategory'
         external_id:
           description: External identifier from the source system.
           type: string
@@ -570080,7 +570080,7 @@ components:
           description: Additional fields associated with the asset.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_RemediationJobAssetField'
+            $ref: '#/components/schemas/posture_RemediationJobAssetField'
         id:
           description: Unique identifier for the asset.
           type: string
@@ -570102,7 +570102,7 @@ components:
         - name
         - fields
         - category
-    posture-api_RemediationJobAssetCategory:
+    posture_RemediationJobAssetCategory:
       description: Category information for a remediation job asset.
       type: object
       properties:
@@ -570115,12 +570115,12 @@ components:
           type: string
           example: SaaS
         vendor:
-          $ref: '#/components/schemas/posture-api_VendorsDisplayNameEnum'
+          $ref: '#/components/schemas/posture_VendorsDisplayNameEnum'
       required:
         - type
         - vendor
         - service
-    posture-api_RemediationJobAssetField:
+    posture_RemediationJobAssetField:
       description: Additional field information for a remediation job asset.
       type: object
       properties:
@@ -570145,7 +570145,7 @@ components:
       required:
         - name
         - value
-    posture-api_RemediationJobFailure:
+    posture_RemediationJobFailure:
       description: Information about a failed remediation job creation.
       type: object
       properties:
@@ -570161,7 +570161,7 @@ components:
       required:
         - finding_instance_id
         - error
-    posture-api_RemediationJobStatusEnum:
+    posture_RemediationJobStatusEnum:
       description: Status of a remediation job.
       type: string
       example: pending
@@ -570171,7 +570171,7 @@ components:
         - completed
         - failed
         - validating
-    posture-api_RemediationJobSummary:
+    posture_RemediationJobSummary:
       description: Summary information about a remediation job.
       type: object
       properties:
@@ -570190,7 +570190,7 @@ components:
           type: boolean
           example: false
         status:
-          $ref: '#/components/schemas/posture-api_RemediationJobStatusEnum'
+          $ref: '#/components/schemas/posture_RemediationJobStatusEnum'
       example:
         created_at: 2025-03-18T18:30:15.123456Z
         id: 123e4567-e89b-12d3-a456-426614174000
@@ -570201,7 +570201,7 @@ components:
         - status
         - created_at
         - stale
-    posture-api_RemediationJobsCreateRequest:
+    posture_RemediationJobsCreateRequest:
       description: Request body for creating remediation jobs.
       type: object
       properties:
@@ -570222,7 +570222,7 @@ components:
       required:
         - finding_instance_ids
         - remediation_type_id
-    posture-api_RemediationJobsExportFilterRequest:
+    posture_RemediationJobsExportFilterRequest:
       description: Filter specification for remediation jobs export.
       type: object
       properties:
@@ -570248,7 +570248,7 @@ components:
           description: Ordering specifications for the export.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_RemediationJobsExportOrderFilterRequest'
+            $ref: '#/components/schemas/posture_RemediationJobsExportOrderFilterRequest'
           default: []
         search:
           description: A search term.
@@ -570258,16 +570258,16 @@ components:
           description: Filter by remediation job status.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_RemediationJobStatusEnum'
+            $ref: '#/components/schemas/posture_RemediationJobStatusEnum'
           example:
             - pending
             - completed
-    posture-api_RemediationJobsExportOrderFilterRequest:
+    posture_RemediationJobsExportOrderFilterRequest:
       description: Order specification for remediation jobs exports.
       type: object
       properties:
         direction:
-          $ref: '#/components/schemas/posture-api_DirectionEnum'
+          $ref: '#/components/schemas/posture_DirectionEnum'
         name:
           description: Which field to use when ordering the remediation jobs.
           type: string
@@ -570282,7 +570282,7 @@ components:
       required:
         - direction
         - name
-    posture-api_RemediationType:
+    posture_RemediationType:
       description: Information about a remediation type.
       type: object
       properties:
@@ -570314,7 +570314,7 @@ components:
         - remediation_type
         - display_name
         - description
-    posture-api_SeveritiesEnum:
+    posture_SeveritiesEnum:
       description: The severity level for export filters.
       type: string
       example: HIGH
@@ -570323,7 +570323,7 @@ components:
         - HIGH
         - MEDIUM
         - LOW
-    posture-api_SeverityEnum:
+    posture_SeverityEnum:
       description: The severity level of a finding.
       type: string
       example: High
@@ -570332,7 +570332,7 @@ components:
         - High
         - Medium
         - Low
-    posture-api_StatusEnum:
+    posture_StatusEnum:
       description: Status of an export job.
       type: string
       example: Success
@@ -570342,7 +570342,7 @@ components:
         - Failure
         - Rescheduled
         - In-Progress
-    posture-api_TuneFindingSeverityRequest:
+    posture_TuneFindingSeverityRequest:
       description: Request body for updating a finding's severity.
       type: object
       properties:
@@ -570356,12 +570356,12 @@ components:
             - 4
       required:
         - new_severity
-    posture-api_UpdatePolicyRequest:
+    posture_UpdatePolicyRequest:
       description: Request body for updating an existing policy configuration.
       type: object
       properties:
         actions:
-          $ref: '#/components/schemas/posture-api_PolicyActionsInput'
+          $ref: '#/components/schemas/posture_PolicyActionsInput'
         applies_to_all_integrations:
           description: When true, the policy applies to all integrations for the account. When false, integration_ids must be provided.
           type: boolean
@@ -570395,7 +570395,7 @@ components:
         - enabled
         - applies_to_all_integrations
         - actions
-    posture-api_UpdateWebhookRequest:
+    posture_UpdateWebhookRequest:
       description: Request body for updating an existing webhook configuration.
       type: object
       properties:
@@ -570418,7 +570418,7 @@ components:
           description: List of custom headers to include in webhook requests.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_WebhookHeaderInput'
+            $ref: '#/components/schemas/posture_WebhookHeaderInput'
           example:
             - key: X-Custom-Header
               value: value
@@ -570446,15 +570446,15 @@ components:
         - destination_url
         - authentication_type
         - status
-    posture-api_ValidateFindingTypeResponse:
+    posture_ValidateFindingTypeResponse:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
-              $ref: '#/components/schemas/posture-api_ValidateFindingTypeResult'
+              $ref: '#/components/schemas/posture_ValidateFindingTypeResult'
           type: object
-    posture-api_ValidateFindingTypeResult:
+    posture_ValidateFindingTypeResult:
       type: object
       properties:
         errors:
@@ -570464,14 +570464,14 @@ components:
             first, followed by located problems ordered by `line`, then `column`.
           type: array
           items:
-            $ref: '#/components/schemas/posture-api_FindingTypeValidationError'
+            $ref: '#/components/schemas/posture_FindingTypeValidationError'
         valid:
           description: Whether the candidate finding type would be accepted as-is.
           type: boolean
       required:
         - valid
         - errors
-    posture-api_Vendor:
+    posture_Vendor:
       description: Information about a vendor/service provider.
       type: object
       properties:
@@ -570524,7 +570524,7 @@ components:
         - name
         - static_logo
         - zt_enrollments
-    posture-api_VendorsDisplayNameEnum:
+    posture_VendorsDisplayNameEnum:
       description: Display names for vendor types.
       type: string
       example: Google Workspace
@@ -570546,7 +570546,7 @@ components:
         - Salesforce
         - ServiceNow
         - Zoom
-    posture-api_VendorsEnum:
+    posture_VendorsEnum:
       description: Supported vendor types for integrations.
       type: string
       example: GOOGLE_WORKSPACE
@@ -570568,7 +570568,7 @@ components:
         - SERVICENOW
         - SLACK
         - ZOOM
-    posture-api_Webhook:
+    posture_Webhook:
       description: Webhook configuration for sending finding notifications.
       type: object
       properties:
@@ -570649,7 +570649,7 @@ components:
         - created_at
         - updated_at
         - version
-    posture-api_WebhookHeaderInput:
+    posture_WebhookHeaderInput:
       description: A header to include in webhook requests. On Create/Evaluate, both key and value are required. On Update, omitting value means "keep existing value".
       type: object
       properties:
@@ -570670,7 +570670,7 @@ components:
           x-sensitive: true
       required:
         - key
-    posture-api_WebhookInvocationSummary:
+    posture_WebhookInvocationSummary:
       description: Summary of the most recent webhook job invocation for a specific webhook configuration.
       type: object
       properties:
@@ -570718,7 +570718,7 @@ components:
         - webhook_id
         - webhook_label
         - latest_job
-    posture-api_WebhookJob:
+    posture_WebhookJob:
       description: Information about a webhook job.
       type: object
       properties:
@@ -570736,7 +570736,7 @@ components:
           type: object
           additionalProperties: true
         failure_reason:
-          $ref: '#/components/schemas/posture-api_WebhookJobFailureReasonEnum'
+          $ref: '#/components/schemas/posture_WebhookJobFailureReasonEnum'
         id:
           description: Unique identifier for the webhook job.
           type: string
@@ -570753,11 +570753,11 @@ components:
           format: date-time
           example: 2025-07-07T18:39:13.123456Z
         parameters:
-          $ref: '#/components/schemas/posture-api_WebhookJobParameters'
+          $ref: '#/components/schemas/posture_WebhookJobParameters'
         status:
-          $ref: '#/components/schemas/posture-api_WebhookJobStatusEnum'
+          $ref: '#/components/schemas/posture_WebhookJobStatusEnum'
         triggered_by_actor:
-          $ref: '#/components/schemas/posture-api_WebhookJobActorTypeEnum'
+          $ref: '#/components/schemas/posture_WebhookJobActorTypeEnum'
         triggered_by_id:
           description: ID of the actor that triggered the job.
           type: string
@@ -570778,13 +570778,13 @@ components:
         - triggered_by_id
         - created_at
         - last_updated_at
-    posture-api_WebhookJobActorTypeEnum:
+    posture_WebhookJobActorTypeEnum:
       description: Type of actor that triggered the webhook job.
       type: string
       enum:
         - user
         - account_token
-    posture-api_WebhookJobFailure:
+    posture_WebhookJobFailure:
       description: Information about a failed webhook job creation.
       type: object
       properties:
@@ -570806,7 +570806,7 @@ components:
         - webhook_id
         - finding_instance_id
         - error
-    posture-api_WebhookJobFailureReasonEnum:
+    posture_WebhookJobFailureReasonEnum:
       description: Reason for webhook job failure.
       type: string
       enum:
@@ -570814,7 +570814,7 @@ components:
         - Integration Unavailable
         - Service Temporarily Unavailable
         - System Error
-    posture-api_WebhookJobParameters:
+    posture_WebhookJobParameters:
       description: Parameters for a webhook job.
       type: object
       properties:
@@ -570825,7 +570825,7 @@ components:
           example: 3f7b8c9d-6e5a-4f3b-9c2d-1e0a8b7c6d5e
       required:
         - finding_instance_id
-    posture-api_WebhookJobStatusEnum:
+    posture_WebhookJobStatusEnum:
       description: Status of a webhook job.
       type: string
       enum:
@@ -570833,7 +570833,7 @@ components:
         - processing
         - completed
         - failed
-    posture-api_ZeroTrustProduct:
+    posture_ZeroTrustProduct:
       description: Information about a Zero Trust product integration.
       type: object
       properties:
@@ -570859,16 +570859,16 @@ components:
         display_name: Cloud Access Security Broker
         enabled: true
         id: casb
-    posture-api_api-response-collection:
+    posture_api-response-collection:
       description: Response structure for paginated collections.
       type: object
       properties:
         errors:
-          $ref: '#/components/schemas/posture-api_messages'
+          $ref: '#/components/schemas/posture_messages'
         messages:
-          $ref: '#/components/schemas/posture-api_messages'
+          $ref: '#/components/schemas/posture_messages'
         result_info:
-          $ref: '#/components/schemas/posture-api_result-info'
+          $ref: '#/components/schemas/posture_result-info'
         success:
           description: Whether the API call was successful.
           type: boolean
@@ -570878,14 +570878,14 @@ components:
         - errors
         - messages
         - result_info
-    posture-api_api-response-common:
+    posture_api-response-common:
       description: Common response structure for all API endpoints.
       type: object
       properties:
         errors:
-          $ref: '#/components/schemas/posture-api_messages'
+          $ref: '#/components/schemas/posture_messages'
         messages:
-          $ref: '#/components/schemas/posture-api_messages'
+          $ref: '#/components/schemas/posture_messages'
         success:
           description: Whether the API call was successful.
           type: boolean
@@ -570894,7 +570894,7 @@ components:
         - success
         - errors
         - messages
-    posture-api_create-finding-type-request:
+    posture_create-finding-type-request:
       type: object
       properties:
         applies_to_all_integrations:
@@ -570908,7 +570908,7 @@ components:
         asset_vendor:
           type: string
           allOf:
-            - $ref: '#/components/schemas/posture-api_FindingTypeVendorsEnum'
+            - $ref: '#/components/schemas/posture_FindingTypeVendorsEnum'
             - description: Canonical vendor enum for the platform whose assets this finding type evaluates.
               type: string
         description:
@@ -570942,7 +570942,7 @@ components:
         severity:
           type: string
           allOf:
-            - $ref: '#/components/schemas/posture-api_SeverityEnum'
+            - $ref: '#/components/schemas/posture_SeverityEnum'
             - description: Default severity used when no integration-specific severity override exists.
               type: string
       required:
@@ -570953,9 +570953,9 @@ components:
         - severity
         - expression
         - applies_to_all_integrations
-    posture-api_custom-finding-type-response:
+    posture_custom-finding-type-response:
       allOf:
-        - $ref: '#/components/schemas/posture-api_BaseFindingType'
+        - $ref: '#/components/schemas/posture_BaseFindingType'
         - required:
             - id
             - name
@@ -570972,22 +570972,22 @@ components:
             - created_at
             - updated_at
           type: object
-    posture-api_custom-finding-type-single-response:
+    posture_custom-finding-type-single-response:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
-              $ref: '#/components/schemas/posture-api_custom-finding-type-response'
+              $ref: '#/components/schemas/posture_custom-finding-type-response'
           type: object
-    posture-api_error-response:
+    posture_error-response:
       description: Standard error response structure.
       type: object
       properties:
         errors:
-          $ref: '#/components/schemas/posture-api_messages'
+          $ref: '#/components/schemas/posture_messages'
         messages:
-          $ref: '#/components/schemas/posture-api_messages'
+          $ref: '#/components/schemas/posture_messages'
         success:
           description: Indicates the request failed.
           type: boolean
@@ -570998,39 +570998,39 @@ components:
         - success
         - errors
         - messages
-    posture-api_export-job-response:
+    posture_export-job-response:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
-              $ref: '#/components/schemas/posture-api_ExportJob'
+              $ref: '#/components/schemas/posture_ExportJob'
           type: object
-    posture-api_finding-instance-response:
+    posture_finding-instance-response:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
-              $ref: '#/components/schemas/posture-api_FindingInstance'
+              $ref: '#/components/schemas/posture_FindingInstance'
           type: object
-    posture-api_finding-response:
+    posture_finding-response:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
-              $ref: '#/components/schemas/posture-api_Finding'
+              $ref: '#/components/schemas/posture_Finding'
           type: object
-    posture-api_finding-type-response:
+    posture_finding-type-response:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
-              $ref: '#/components/schemas/posture-api_BaseFindingType'
+              $ref: '#/components/schemas/posture_BaseFindingType'
           type: object
-    posture-api_messages:
+    posture_messages:
       type: array
       items:
         properties:
@@ -571061,40 +571061,40 @@ components:
         type: object
       example: []
       uniqueItems: true
-    posture-api_paginated-finding-instance-list:
+    posture_paginated-finding-instance-list:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-collection'
+        - $ref: '#/components/schemas/posture_api-response-collection'
         - properties:
             result:
               description: Array of finding instance objects.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_FindingInstance'
+                $ref: '#/components/schemas/posture_FindingInstance'
           type: object
-    posture-api_paginated-finding-list:
+    posture_paginated-finding-list:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-collection'
+        - $ref: '#/components/schemas/posture_api-response-collection'
         - properties:
             result:
               description: Array of finding objects.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_Finding'
+                $ref: '#/components/schemas/posture_Finding'
           type: object
-    posture-api_paginated-finding-type-list:
+    posture_paginated-finding-type-list:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-collection'
+        - $ref: '#/components/schemas/posture_api-response-collection'
         - properties:
             result:
               description: Array of finding type objects.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_BaseFindingType'
+                $ref: '#/components/schemas/posture_BaseFindingType'
           type: object
-    posture-api_result-info:
+    posture_result-info:
       description: Pagination and result information.
       type: object
       properties:
@@ -571129,7 +571129,7 @@ components:
           description: Total results available without any search parameters.
           type: integer
           example: 2000
-    posture-api_update-finding-type-request:
+    posture_update-finding-type-request:
       type: object
       properties:
         applies_to_all_integrations:
@@ -571159,29 +571159,29 @@ components:
         severity:
           type: string
           allOf:
-            - $ref: '#/components/schemas/posture-api_SeverityEnum'
+            - $ref: '#/components/schemas/posture_SeverityEnum'
             - description: Default severity used when no integration-specific severity override exists. Changing it reclassifies existing and future findings that do not have an override.
               type: string
       required:
         - applies_to_all_integrations
-    posture-api_webhook-list-response:
+    posture_webhook-list-response:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
               description: List of webhook configurations.
               type: array
               items:
-                $ref: '#/components/schemas/posture-api_Webhook'
+                $ref: '#/components/schemas/posture_Webhook'
           type: object
-    posture-api_webhook-response:
+    posture_webhook-response:
       type: object
       allOf:
-        - $ref: '#/components/schemas/posture-api_api-response-common'
+        - $ref: '#/components/schemas/posture_api-response-common'
         - properties:
             result:
-              $ref: '#/components/schemas/posture-api_Webhook'
+              $ref: '#/components/schemas/posture_Webhook'
           type: object
     precursor_api-response-common:
       type: object
@@ -625256,7 +625256,7 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/pay-per-crawl_apiErrorResponse'
-    posture-api_rate-limited:
+    posture_rate-limited:
       description: |-
         Too Many Requests: the request was rate limited. Retry after the number of
         seconds in the `Retry-After` header (always present; 1 when no more specific
@@ -625271,7 +625271,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/posture-api_api-response-common'
+            $ref: '#/components/schemas/posture_api-response-common'
     realtimekit_ActiveSessionActionBadRequest:
       description: The meeting ID is not a valid UUID.
       content:
