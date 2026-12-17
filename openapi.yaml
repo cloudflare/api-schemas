@@ -218201,6 +218201,28 @@ paths:
             type: array
             items:
               type: string
+        - name: target_type
+          in: query
+          description: 'Filters by target type: `ip`, `hostname`, or `all` (the default).'
+          schema:
+            allOf:
+              - enum:
+                  - ip
+                  - hostname
+                  - all
+                type: string
+            nullable: true
+        - name: hostname_suffix
+          in: query
+          description: |-
+            Filters for targets whose hostname is this name or one of its
+            subdomains, on label boundaries (`acme.com` matches `acme.com` and
+            `ssh.acme.com`, not `notacme.com`). Matches the hostnames of hostname
+            targets and the hostname labels of IP targets; combine it with
+            `target_type=hostname` to list only hostname targets.
+          schema:
+            type: string
+            nullable: true
         - name: page
           in: query
           description: Current page in the response
@@ -218287,10 +218309,16 @@ paths:
               properties:
                 hostname:
                   description: |-
-                    A non-unique field that refers to a target. Case insensitive, maximum
-                    length of 255 characters, supports the use of special characters dash
-                    and period, does not support spaces, and must start and end with an
-                    alphanumeric character.
+                    For an IP target, a non-unique label for the target. Case
+                    insensitive, maximum length of 255 characters, supports the use of
+                    special characters dash and period, does not support spaces, and must
+                    start and end with an alphanumeric character.
+
+                    For a hostname target, the fully qualified domain name that
+                    identifies the target, unique in the account. It must be in canonical
+                    form: lowercase, without a trailing dot, with internationalized names
+                    in Punycode, and without wildcards. A name that is not canonical is
+                    rejected, and the error includes its canonical form.
                   type: string
                   example: infra-access-target
                   x-auditable: true
@@ -218305,9 +218333,16 @@ paths:
                     type: string
                   nullable: true
                   x-stainless-terraform-configurability: computed_optional
+                target_type:
+                  description: The type of target. `ip` (the default) targets a server by its IP addresses and requires `ip`. `hostname` targets a server by its fully qualified domain name, which a Cloudflare Tunnel hostname route makes reachable, and must not include `ip`. The type of an existing target cannot be changed.
+                  type: string
+                  example: ip
+                  enum:
+                    - ip
+                    - hostname
+                  x-stainless-terraform-configurability: computed_optional
               required:
                 - hostname
-                - ip
       responses:
         '200':
           description: Successfully created the target.
@@ -218458,10 +218493,16 @@ paths:
               properties:
                 hostname:
                   description: |-
-                    A non-unique field that refers to a target. Case insensitive, maximum
-                    length of 255 characters, supports the use of special characters dash
-                    and period, does not support spaces, and must start and end with an
-                    alphanumeric character.
+                    For an IP target, a non-unique label for the target. Case
+                    insensitive, maximum length of 255 characters, supports the use of
+                    special characters dash and period, does not support spaces, and must
+                    start and end with an alphanumeric character.
+
+                    For a hostname target, the fully qualified domain name that
+                    identifies the target, unique in the account. It must be in canonical
+                    form: lowercase, without a trailing dot, with internationalized names
+                    in Punycode, and without wildcards. A name that is not canonical is
+                    rejected, and the error includes its canonical form.
                   type: string
                   example: infra-access-target
                   x-auditable: true
@@ -218476,9 +218517,16 @@ paths:
                     type: string
                   nullable: true
                   x-stainless-terraform-configurability: computed_optional
+                target_type:
+                  description: The type of target. `ip` (the default) targets a server by its IP addresses and requires `ip`. `hostname` targets a server by its fully qualified domain name, which a Cloudflare Tunnel hostname route makes reachable, and must not include `ip`. The type of an existing target cannot be changed.
+                  type: string
+                  example: ip
+                  enum:
+                    - ip
+                    - hostname
+                  x-stainless-terraform-configurability: computed_optional
               required:
                 - hostname
-                - ip
       responses:
         '200':
           description: Successfully updated the target.
@@ -218586,10 +218634,16 @@ paths:
                 properties:
                   hostname:
                     description: |-
-                      A non-unique field that refers to a target. Case insensitive, maximum
-                      length of 255 characters, supports the use of special characters dash
-                      and period, does not support spaces, and must start and end with an
-                      alphanumeric character.
+                      For an IP target, a non-unique label for the target. Case
+                      insensitive, maximum length of 255 characters, supports the use of
+                      special characters dash and period, does not support spaces, and must
+                      start and end with an alphanumeric character.
+
+                      For a hostname target, the fully qualified domain name that
+                      identifies the target, unique in the account. It must be in canonical
+                      form: lowercase, without a trailing dot, with internationalized names
+                      in Punycode, and without wildcards. A name that is not canonical is
+                      rejected, and the error includes its canonical form.
                     type: string
                     example: infra-access-target
                     x-auditable: true
@@ -218604,9 +218658,16 @@ paths:
                       type: string
                     nullable: true
                     x-stainless-terraform-configurability: computed_optional
+                  target_type:
+                    description: The type of target. `ip` (the default) targets a server by its IP addresses and requires `ip`. `hostname` targets a server by its fully qualified domain name, which a Cloudflare Tunnel hostname route makes reachable, and must not include `ip`. The type of an existing target cannot be changed.
+                    type: string
+                    example: ip
+                    enum:
+                      - ip
+                      - hostname
+                    x-stainless-terraform-configurability: computed_optional
                 required:
                   - hostname
-                  - ip
                 type: object
       responses:
         '200':
@@ -545677,7 +545738,10 @@ components:
           format: date-time
           example: 2019-08-24T14:15:22Z
         hostname:
-          description: A non-unique field that refers to a target
+          description: |-
+            For an IP target, a non-unique label for the target. For a hostname
+            target, the canonical fully qualified domain name that identifies the
+            target.
           type: string
           example: infra-access-target
         id:
@@ -545696,10 +545760,18 @@ components:
             type: string
           nullable: true
           x-stainless-terraform-configurability: computed_optional
+        target_type:
+          description: 'The type of target: `ip` or `hostname`. Only IP targets have `ip`.'
+          type: string
+          example: ip
+          enum:
+            - ip
+            - hostname
+          x-stainless-terraform-configurability: computed_optional
       required:
         - id
+        - target_type
         - hostname
-        - ip
         - created_at
         - modified_at
     infra_TargetArray:
