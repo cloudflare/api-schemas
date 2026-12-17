@@ -18767,7 +18767,7 @@ paths:
     put:
       operationId: access-key-configuration-update-the-access-key-configuration
       summary: Update the Access key configuration
-      description: Updates the Access key rotation settings for an account.
+      description: Updates the Access key rotation settings for an account. Settings left out of the request keep their current value.
       parameters:
         - name: account_id
           in: path
@@ -18781,10 +18781,11 @@ paths:
             schema:
               type: object
               properties:
+                enable_post_quantum_keys:
+                  $ref: '#/components/schemas/access_enable_post_quantum_keys'
                 key_rotation_interval_days:
                   $ref: '#/components/schemas/access_key_rotation_interval_days'
-              required:
-                - key_rotation_interval_days
+              minProperties: 1
       responses:
         '200':
           description: Update the Access key configuration response
@@ -18829,6 +18830,14 @@ paths:
           required: true
           schema:
             $ref: '#/components/schemas/access_identifier'
+        - name: algorithm
+          in: query
+          schema:
+            description: The signing algorithm whose keys to rotate. Rotates the keys of every algorithm provisioned for the account when omitted. `ML-DSA-44` requires `enable_post_quantum_keys` in the Access key configuration. Post-quantum signing keys are currently in beta.
+            type: string
+            enum:
+              - RS256
+              - ML-DSA-44
       responses:
         '200':
           description: Rotate Access keys response
@@ -492449,6 +492458,12 @@ components:
       type: boolean
       default: false
       x-auditable: true
+    access_enable_post_quantum_keys:
+      description: Whether the account has post-quantum (ML-DSA-44) signing keys. Setting it to `true` provisions them, after which applications can set `assertion_alg`. The keys cannot be removed, so it cannot be set back to `false`. Post-quantum signing keys are currently in beta.
+      type: boolean
+      example: true
+      default: false
+      x-auditable: true
     access_enabled:
       description: Whether the service token is enabled. A disabled service token cannot be used to authenticate; both its current and previous `client_secret` stop being accepted, but the token itself is preserved and can be re-enabled. A service token reported as leaked is disabled automatically and cannot be re-enabled until its secret is rotated; attempting to do so returns a 409. Defaults to enabled when omitted on create.
       type: boolean
@@ -493847,6 +493862,8 @@ components:
       properties:
         days_until_next_rotation:
           $ref: '#/components/schemas/access_days_until_next_rotation'
+        enable_post_quantum_keys:
+          $ref: '#/components/schemas/access_enable_post_quantum_keys'
         key_rotation_interval_days:
           $ref: '#/components/schemas/access_key_rotation_interval_days'
         last_key_rotation_at:
