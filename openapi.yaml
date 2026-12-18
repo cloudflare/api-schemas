@@ -240110,28 +240110,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    $ref: '#/components/schemas/organizations_MoveAccountResult'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Result of moving the account between organizations.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_MoveAccountResult'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -246678,6 +246666,7 @@ paths:
       parameters:
         - name: account_id
           in: path
+          description: The ID of the account whose organizations to list.
           required: true
           schema:
             type: string
@@ -246687,30 +246676,17 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_Organization'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Organizations containing the account, ordered from root to immediate parent.
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/organizations_Organization'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -254590,28 +254566,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    $ref: '#/components/schemas/organizations_Profile'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Business profile associated with the account.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_Profile'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -329939,33 +329903,22 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_Organization'
-                  result_info:
-                    $ref: '#/components/schemas/organizations_PageTokenResultInfo'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
-                  - result_info
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Organizations matching the query.
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/organizations_Organization'
+                      result_info:
+                        description: Pagination metadata for the returned list.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_PageTokenResultInfo'
+                    required:
+                      - result
+                      - result_info
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -330018,28 +329971,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    $ref: '#/components/schemas/organizations_Organization'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: The created organization.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_Organization'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -330091,28 +330032,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    $ref: '#/components/schemas/organizations_DeleteOrganizationResult'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Result containing the deleted organization ID.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_DeleteOrganizationResult'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -330154,28 +330083,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    $ref: '#/components/schemas/organizations_Organization'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: The requested organization.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_Organization'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -330225,28 +330142,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    $ref: '#/components/schemas/organizations_Organization'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: The updated organization.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_Organization'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -330431,35 +330336,24 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    type: array
-                    items:
-                      anyOf:
-                        - $ref: '#/components/schemas/organizations_Account'
-                        - $ref: '#/components/schemas/organizations_LegacyAccount'
-                  result_info:
-                    $ref: '#/components/schemas/organizations_AccountListResultInfo'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
-                  - result_info
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Accounts in the organization matching the query.
+                        type: array
+                        items:
+                          anyOf:
+                            - $ref: '#/components/schemas/organizations_Account'
+                            - $ref: '#/components/schemas/organizations_LegacyAccount'
+                      result_info:
+                        description: Pagination metadata for the returned list.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_AccountListResultInfo'
+                    required:
+                      - result
+                      - result_info
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -330578,28 +330472,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    $ref: '#/components/schemas/organizations_OrganizationInviteMember'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Membership resulting from handling the invitation.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_OrganizationInviteMember'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -331172,6 +331054,7 @@ paths:
       parameters:
         - name: organization_id
           in: path
+          description: The ID of the organization whose members to list.
           required: true
           schema:
             $ref: '#/components/schemas/organizations_OrganizationID'
@@ -331221,33 +331104,22 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_Member'
-                  result_info:
-                    $ref: '#/components/schemas/organizations_PageTokenResultInfo'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
-                  - result_info
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Organization memberships matching the query.
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/organizations_Member'
+                      result_info:
+                        description: Pagination metadata for the returned list.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_PageTokenResultInfo'
+                    required:
+                      - result
+                      - result_info
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -331308,6 +331180,7 @@ paths:
       parameters:
         - name: organization_id
           in: path
+          description: The ID of the organization to add a member to.
           required: true
           schema:
             $ref: '#/components/schemas/organizations_OrganizationID'
@@ -331323,28 +331196,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    $ref: '#/components/schemas/organizations_Member'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: The created organization membership.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_Member'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -331376,11 +331237,13 @@ paths:
       parameters:
         - name: organization_id
           in: path
+          description: The ID of the organization containing the membership.
           required: true
           schema:
             $ref: '#/components/schemas/organizations_OrganizationID'
         - name: member_id
           in: path
+          description: The ID of the organization membership to delete.
           required: true
           schema:
             $ref: '#/components/schemas/organizations_MemberID'
@@ -331390,28 +331253,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    $ref: '#/components/schemas/organizations_DeleteOrganizationMemberResult'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Result containing the deleted organization membership ID.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_DeleteOrganizationMemberResult'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -331443,11 +331294,13 @@ paths:
       parameters:
         - name: organization_id
           in: path
+          description: The ID of the organization containing the membership.
           required: true
           schema:
             $ref: '#/components/schemas/organizations_OrganizationID'
         - name: member_id
           in: path
+          description: The ID of the organization membership to retrieve.
           required: true
           schema:
             $ref: '#/components/schemas/organizations_MemberID'
@@ -331457,28 +331310,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    $ref: '#/components/schemas/organizations_Member'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: The requested organization membership.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_Member'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -331502,6 +331343,72 @@ paths:
       x-forge-availability: generally-available
       x-forge-group-name: organizations.members
       x-forge-method-name: get
+    put:
+      operationId: Members_update
+      summary: Replace organization member policies
+      description: |-
+        Replace an active organization member's policies.
+
+        **Access Control:** Availability depends on the organization's capabilities.
+        Organization Roles must be available for the member, and actors cannot update their own membership.
+      parameters:
+        - name: organization_id
+          in: path
+          description: The ID of the organization containing the membership.
+          required: true
+          schema:
+            $ref: '#/components/schemas/organizations_OrganizationID'
+        - name: member_id
+          in: path
+          description: The ID of the organization membership to update.
+          required: true
+          schema:
+            $ref: '#/components/schemas/organizations_MemberID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/organizations_UpdateMemberRequest'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: The updated organization membership.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_Member'
+                    required:
+                      - result
+                    type: object
+        4XX:
+          description: The request failed due to a client error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/organizations_V4ErrorResponse'
+        5XX:
+          description: The request failed due to a server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/organizations_V4ErrorResponse'
+      security:
+        - api_email: []
+          api_key: []
+      tags:
+        - OrganizationMembers
+      x-fern-availability: generally-available
+      x-fern-sdk-group-name: organizations.members
+      x-fern-sdk-method-name: replace
+      x-forge-availability: generally-available
+      x-forge-group-name: organizations.members
+      x-forge-method-name: replace
   /organizations/{organization_id}/members:batchCreate:
     post:
       operationId: Members_batchCreate
@@ -331550,6 +331457,7 @@ paths:
       parameters:
         - name: organization_id
           in: path
+          description: The ID of the organization to add members to.
           required: true
           schema:
             $ref: '#/components/schemas/organizations_OrganizationID'
@@ -331565,30 +331473,17 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_Member'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: The created organization memberships.
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/organizations_Member'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -332238,6 +332133,7 @@ paths:
       parameters:
         - name: organization_id
           in: path
+          description: The ID of the organization whose business profile to update.
           required: true
           schema:
             $ref: '#/components/schemas/organizations_OrganizationID'
@@ -436804,33 +436700,22 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_LegacyAccount'
-                  result_info:
-                    $ref: '#/components/schemas/organizations_AccountListResultInfo'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
-                  - result_info
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Accounts in the tenant matching the query.
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/organizations_LegacyAccount'
+                      result_info:
+                        description: Pagination metadata for the returned list.
+                        allOf:
+                          - $ref: '#/components/schemas/organizations_AccountListResultInfo'
+                    required:
+                      - result
+                      - result_info
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -439956,30 +439841,17 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      type: object
-                    maxItems: 0
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_V4Message'
-                  result:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/organizations_LegacyTenant'
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                required:
-                  - success
-                  - errors
-                  - messages
-                  - result
+                allOf:
+                  - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+                  - properties:
+                      result:
+                        description: Tenants in which the authenticated user has direct membership.
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/organizations_LegacyTenant'
+                    required:
+                      - result
+                    type: object
         4XX:
           description: The request failed due to a client error.
           content:
@@ -566554,6 +566426,17 @@ components:
     organizations_CreateSingleMember:
       type: object
       properties:
+        policies:
+          description: |-
+            Custom policies can be supplied only for eligible users. Omitted or null policies use the default organization-scoped policy.
+            Policies supplied for an already-active membership do not replace its existing policies.
+            Use `PUT /organizations/{organization_id}/members/{member_id}` to update an existing member's policies.
+          type: array
+          items:
+            $ref: '#/components/schemas/organizations_MemberPolicy'
+          maxItems: 10
+          minItems: 1
+          nullable: true
         user:
           type: object
           properties:
@@ -566802,17 +566685,21 @@ components:
       type: object
       properties:
         errors:
+          description: Errors returned by the API call.
           type: array
           items:
             $ref: '#/components/schemas/organizations_MemberCreateError'
         messages:
+          description: Informational messages returned by the API call.
           type: array
           items:
             $ref: '#/components/schemas/organizations_V4Message'
         result:
+          description: Response payload, null when the request fails.
           type: object
           nullable: true
         success:
+          description: Whether the API call was successful.
           type: boolean
           enum:
             - false
@@ -566839,6 +566726,7 @@ components:
         id:
           description: Omit to create a policy. An unchanged policy keeps its ID; a changed policy is replaced under a new ID.
           type: string
+          x-auditable: true
         roles:
           type: array
           items:
@@ -566859,6 +566747,7 @@ components:
       properties:
         id:
           type: string
+          x-auditable: true
       required:
         - id
     organizations_MemberPolicyScope:
@@ -566867,6 +566756,7 @@ components:
         key:
           description: An Organization (`com.cloudflare.api.tenant.unit.<tag>`) or Account (`com.cloudflare.api.account.<tag>`) key.
           type: string
+          x-auditable: true
         subset_of:
           description: The route Organization for Account scopes. Optional in requests and always returned for Account scopes.
           type: array
@@ -567120,28 +567010,16 @@ components:
         - business_address
         - external_metadata
     organizations_ProfileResponse:
-      type: object
-      properties:
-        errors:
-          type: array
-          items:
-            type: object
-          maxItems: 0
-        messages:
-          type: array
-          items:
-            $ref: '#/components/schemas/organizations_V4Message'
-        result:
-          $ref: '#/components/schemas/organizations_Profile'
-        success:
-          type: boolean
-          enum:
-            - true
-      required:
-        - success
-        - errors
-        - messages
-        - result
+      allOf:
+        - $ref: '#/components/schemas/organizations_V4SuccessEnvelope'
+        - properties:
+            result:
+              description: Business profile associated with the organization.
+              allOf:
+                - $ref: '#/components/schemas/organizations_Profile'
+          required:
+            - result
+          type: object
     organizations_TenantUnit:
       type: object
       properties:
@@ -567177,6 +567055,17 @@ components:
         - member_tag
         - member_status
         - member_metadata
+    organizations_UpdateMemberRequest:
+      type: object
+      properties:
+        policies:
+          description: The complete desired policy assignment. An empty array removes every policy.
+          type: array
+          items:
+            $ref: '#/components/schemas/organizations_MemberPolicy'
+          maxItems: 10
+      required:
+        - policies
     organizations_UserTenantAllocation:
       type: object
       properties:
@@ -567212,17 +567101,21 @@ components:
       type: object
       properties:
         errors:
+          description: Errors returned by the API call.
           type: array
           items:
             $ref: '#/components/schemas/organizations_V4Message'
         messages:
+          description: Informational messages returned by the API call.
           type: array
           items:
             $ref: '#/components/schemas/organizations_V4Message'
         result:
+          description: Response payload, null when the request fails.
           type: object
           nullable: true
         success:
+          description: Whether the API call was successful.
           type: boolean
           enum:
             - false
@@ -567240,6 +567133,29 @@ components:
       required:
         - code
         - message
+    organizations_V4SuccessEnvelope:
+      type: object
+      properties:
+        errors:
+          description: Errors returned by the API call. Always empty on success.
+          type: array
+          items:
+            type: object
+          maxItems: 0
+        messages:
+          description: Informational messages returned by the API call.
+          type: array
+          items:
+            $ref: '#/components/schemas/organizations_V4Message'
+        success:
+          description: Whether the API call was successful.
+          type: boolean
+          enum:
+            - true
+      required:
+        - success
+        - errors
+        - messages
     pages_api-response-collection:
       type: object
       allOf:
