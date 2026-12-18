@@ -522206,111 +522206,6 @@ components:
         - creates
         - updates
         - deletes
-    cws_BundleCategory:
-      type: object
-      properties:
-        children:
-          type: array
-          items:
-            $ref: '#/components/schemas/cws_BundleCategory'
-        definitions:
-          type: array
-          items:
-            $ref: '#/components/schemas/cws_BundleDefinition'
-        description:
-          type: string
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        key:
-          type: string
-        kind:
-          type: string
-        legacy_id:
-          type: integer
-          format: int64
-        metadata:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/cws_JSONValue'
-        name:
-          type: string
-      additionalProperties: false
-      required:
-        - id
-        - kind
-        - key
-        - name
-        - definitions
-    cws_BundleDefinition:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        metadata:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/cws_JSONValue'
-        name:
-          type: string
-        spec:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/cws_JSONValue'
-      additionalProperties: false
-      required:
-        - id
-        - spec
-    cws_BundleGroup:
-      type: object
-      properties:
-        description:
-          type: string
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        kind:
-          type: string
-        legacy_id:
-          type: integer
-          format: int64
-        member_ids:
-          type: array
-          items:
-            format: uuid
-            type: string
-        metadata:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/cws_JSONValue'
-        name:
-          type: string
-        scope:
-          $ref: '#/components/schemas/cws_BundleScope'
-      additionalProperties: false
-      required:
-        - id
-        - kind
-        - name
-        - scope
-        - member_ids
-    cws_BundleScope:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        kind:
-          type: string
-      additionalProperties: false
-      required:
-        - id
-        - kind
     cws_CategoryApplication:
       type: object
       properties:
@@ -522324,24 +522219,6 @@ components:
       required:
         - name
         - key
-    cws_CategoryBundle:
-      type: object
-      properties:
-        format:
-          type: string
-          enum:
-            - v1
-          readOnly: true
-        groups:
-          type: array
-          items:
-            $ref: '#/components/schemas/cws_BundleGroup'
-        root:
-          $ref: '#/components/schemas/cws_BundleCategory'
-      additionalProperties: false
-      required:
-        - format
-        - root
     cws_CategoryName:
       type: object
       properties:
@@ -522394,7 +522271,9 @@ components:
       type: object
       properties:
         bundle:
-          $ref: '#/components/schemas/cws_CategoryBundle'
+          description: Immutable category bundle.
+          type: object
+          additionalProperties: true
         bundle_format:
           type: string
           enum:
