@@ -448310,7 +448310,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/wad-public_api-response-common-2'
+                $ref: '#/components/schemas/wad-public_response-toggle'
         4XX:
           description: Disable Content Scanning failure response.
           content:
@@ -448353,7 +448353,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/wad-public_api-response-common-2'
+                $ref: '#/components/schemas/wad-public_response-toggle'
         4XX:
           description: Enable Content Scanning failure response.
           content:
@@ -604731,8 +604731,7 @@ components:
             - items:
                 type: object
               type: array
-            - nullable: true
-              type: string
+            - type: string
         success:
           description: Whether the API call was successful.
           type: boolean
@@ -604999,6 +604998,35 @@ components:
             result:
               $ref: '#/components/schemas/wad-public_status-2'
           type: object
+    wad-public_response-toggle:
+      type: object
+      properties:
+        errors:
+          description: Errors returned by the API call. Empty on success.
+          allOf:
+            - $ref: '#/components/schemas/wad-public_messages'
+        messages:
+          description: Informational messages returned by the API call.
+          allOf:
+            - $ref: '#/components/schemas/wad-public_messages'
+        result:
+          description: Always `null`; enabling or disabling Content Scanning returns no result.
+          anyOf:
+            - enum:
+                - null
+              nullable: true
+              type: object
+        success:
+          description: Whether the API call was successful.
+          type: boolean
+          example: true
+          enum:
+            - true
+      required:
+        - success
+        - errors
+        - messages
+        - result
     wad-public_settings:
       description: AI Security for Apps enablement status for a zone.
       type: object

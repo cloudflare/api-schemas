@@ -636071,7 +636071,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/wad-public_api-response-common-2"
+                  "$ref": "#/components/schemas/wad-public_response-toggle"
                 }
               }
             }
@@ -636138,7 +636138,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/wad-public_api-response-common-2"
+                  "$ref": "#/components/schemas/wad-public_response-toggle"
                 }
               }
             }
@@ -871631,7 +871631,6 @@
                 "type": "array"
               },
               {
-                "nullable": true,
                 "type": "string"
               }
             ]
@@ -872077,6 +872076,53 @@
             },
             "type": "object"
           }
+        ]
+      },
+      "wad-public_response-toggle": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "description": "Errors returned by the API call. Empty on success.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/wad-public_messages"
+              }
+            ]
+          },
+          "messages": {
+            "description": "Informational messages returned by the API call.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/wad-public_messages"
+              }
+            ]
+          },
+          "result": {
+            "description": "Always `null`; enabling or disabling Content Scanning returns no result.",
+            "anyOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true,
+                "type": "object"
+              }
+            ]
+          },
+          "success": {
+            "description": "Whether the API call was successful.",
+            "type": "boolean",
+            "example": true,
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "errors",
+          "messages",
+          "result"
         ]
       },
       "wad-public_settings": {
