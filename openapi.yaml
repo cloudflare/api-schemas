@@ -186860,6 +186860,126 @@ paths:
       x-forge-method-name: update
       x-forge-oauth-scopes:
         - teams.write
+  /accounts/{account_id}/devices/logs/posture:
+    get:
+      operationId: list-device-posture-logs
+      summary: List posture logs
+      description: |
+        Lists posture check results reported by an account's devices, newest first.
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: since
+          in: query
+          description: Start of the time range, in RFC 3339 format.
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - name: until
+          in: query
+          description: End of the time range, in RFC 3339 format.
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - name: device_id
+          in: query
+          description: Filter by device ID or registration ID.
+          schema:
+            type: string
+        - name: rule_id
+          in: query
+          description: Filter by posture rule ID.
+          schema:
+            type: string
+        - name: os
+          in: query
+          description: |
+            Filter by device operating system, e.g. `windows`, `mac`, `linux`, `android`, `ios` or `chromeos`. Repeat to match any of several.
+          schema:
+            type: array
+            items:
+              type: string
+          explode: true
+          style: form
+        - name: result
+          in: query
+          description: Filter by rule evaluation result. `true` returns passed evaluation, `false` failed evaluation.
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          description: The page number of the response.
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: per_page
+          in: query
+          description: The maximum number of posture logs to return in a single response.
+          schema:
+            type: integer
+            default: 25
+            minimum: 1
+      responses:
+        '200':
+          description: Returns a list of posture logs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/teams-devices_v4_response_message'
+                    example: []
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/teams-devices_v4_response_message'
+                    example: []
+                  result:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/teams-devices_device_posture_log'
+                  result_info:
+                    $ref: '#/components/schemas/teams-devices_device_posture_log_result_info'
+                  success:
+                    description: Whether the API call was successful.
+                    type: boolean
+                required:
+                  - result
+                  - success
+                  - errors
+                  - messages
+                  - result_info
+        4XX:
+          description: Client error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/teams-devices_device_posture_error_response'
+      security:
+        - api_token: []
+      tags:
+        - Posture
+      x-api-token-group:
+        - Zero Trust Read
+        - Zero Trust Write
+      x-fern-availability: generally-available
+      x-fern-sdk-group-name: zero-trust.devices.posture.logs
+      x-fern-sdk-method-name: list
+      x-forge-availability: generally-available
+      x-forge-group-name: zero-trust.devices.posture.logs
+      x-forge-method-name: list
+      x-forge-oauth-scopes:
+        - teams.read
+        - teams.write
   /accounts/{account_id}/devices/networks:
     get:
       operationId: device-managed-networks-list-device-managed-networks
@@ -187435,6 +187555,109 @@ paths:
       x-forge-availability: beta
       x-forge-group-name: zero-trust.devices
       x-forge-method-name: update
+  /accounts/{account_id}/devices/physical-devices/{device_id}/posture/check:
+    get:
+      operationId: list-device-posture-checks
+      summary: List posture checks for a device
+      description: |
+        Lists the current posture check results of a device.
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: device_id
+          in: path
+          description: Device ID.
+          required: true
+          schema:
+            type: string
+        - name: posture_category
+          in: query
+          description: |
+            Category of posture rules to return. `client` returns WARP client checks, `integration` returns third-party service provider integration checks.
+          schema:
+            type: string
+            default: client
+            enum:
+              - client
+              - integration
+        - name: platform
+          in: query
+          description: |
+            When `true`, omits rules whose `match` platforms do not include the device's platform. Has no effect when `enrich` is `false`.
+          schema:
+            type: boolean
+            default: false
+        - name: enrich
+          in: query
+          description: |
+            When `false`, skips the Access and Gateway policy lookups: items omit `access` and `gateway`, and `platform` has no effect.
+          schema:
+            type: boolean
+            default: true
+        - name: page
+          in: query
+          description: The page number of the response.
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: per_page
+          in: query
+          description: The maximum number of posture checks to return in a single response.
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+      responses:
+        '200':
+          description: Returns a list of posture checks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/teams-devices_v4_response_message'
+                    example: []
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/teams-devices_v4_response_message'
+                    example: []
+                  result:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/teams-devices_device_posture_check'
+                  result_info:
+                    $ref: '#/components/schemas/teams-devices_device_posture_check_result_info'
+                  success:
+                    description: Whether the API call was successful.
+                    type: boolean
+                required:
+                  - result
+                  - success
+                  - result_info
+        4XX:
+          description: Client error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/teams-devices_device_posture_error_response'
+      security:
+        - api_token: []
+      tags:
+        - Posture
+      x-fern-availability: generally-available
+      x-fern-sdk-group-name: zero-trust.devices.posture.checks
+      x-fern-sdk-method-name: list
+      x-forge-availability: generally-available
+      x-forge-group-name: zero-trust.devices.posture.checks
+      x-forge-method-name: list
   /accounts/{account_id}/devices/physical-devices/{device_id}/revoke:
     post:
       operationId: revoke-device
@@ -510181,10 +510404,19 @@ components:
       additionalProperties: false
       x-auditable: true
       x-stainless-terraform-configurability: computed_optional
+    bot-management_ai_bots_migration_opt_out:
+      description: Deprecated temporary migration flag tracking zones opted out of AI bots managed-rule updates.
+      type: boolean
+      example: false
+      default: false
+      deprecated: true
+      x-auditable: true
+      x-stainless-terraform-configurability: computed_optional
     bot-management_ai_bots_protection:
-      description: Enable rule to block AI Scrapers and Crawlers.
+      description: Deprecated. Use ai_training, ai_search, and ai_user instead.
       type: string
       example: block
+      deprecated: true
       enum:
         - block
         - disabled
@@ -510284,6 +510516,8 @@ components:
         - properties:
             ai_agents:
               $ref: '#/components/schemas/bot-management_ai_agents'
+            ai_bots_migration_opt_out:
+              $ref: '#/components/schemas/bot-management_ai_bots_migration_opt_out'
             ai_bots_protection:
               $ref: '#/components/schemas/bot-management_ai_bots_protection'
             ai_search:
@@ -510391,9 +510625,10 @@ components:
       x-auditable: true
       x-stainless-terraform-configurability: computed_optional
     bot-management_cf_robots_variant:
-      description: Specifies the Robots Access Control License variant to use.
+      description: Deprecated Robots Access Control License variant used for managed robots.txt content.
       type: string
       example: policy_only
+      deprecated: true
       enum:
         - off
         - policy_only
@@ -510497,10 +510732,11 @@ components:
       maxLength: 32
       x-auditable: true
     bot-management_is_robots_txt_managed:
-      description: Enable cloudflare managed robots.txt. If an existing robots.txt is detected, then managed robots.txt will be prepended to the existing robots.txt.
+      description: Deprecated. Use bot_preference_sync_enabled instead.
       type: boolean
       example: false
       default: false
+      deprecated: true
       x-auditable: true
       x-stainless-terraform-configurability: computed_optional
     bot-management_jsd_api_results_enabled:
@@ -580552,6 +580788,7 @@ components:
                 type: string
                 format: byte
                 example: YmFzZTY0LWF1dGgtY29kZQ==
+                x-auditable: false
               domain_name:
                 description: Fully qualified domain name (FQDN) to check for transfer eligibility.
                 type: string
@@ -581275,6 +581512,7 @@ components:
           type: string
           format: byte
           example: bml4b3M+Pj5hcmNoLWxpbnV4
+          x-auditable: false
         auto_renew:
           description: |
             Enable or disable automatic renewal after transfer. Defaults to `false` if omitted.
@@ -596483,6 +596721,299 @@ components:
           $ref: '#/components/schemas/teams-devices_schedule'
         type:
           $ref: '#/components/schemas/teams-devices_type'
+    teams-devices_device_posture_check:
+      type: object
+      properties:
+        access:
+          description: IDs of Access policies that use the posture rule. Omitted when `enrich` is `false`.
+          type: array
+          items:
+            type: string
+        check:
+          description: Values reported by the device or integration.
+          type: object
+          additionalProperties: true
+        description:
+          description: Posture rule description.
+          type: string
+        device_id:
+          description: Device ID.
+          type: string
+        error:
+          description: Why the check failed, e.g. `Rule was not checked` or `Check expired.`
+          type: string
+        gateway:
+          description: IDs of Gateway rules that use the posture rule. Omitted when `enrich` is `false`.
+          type: array
+          items:
+            type: string
+        input:
+          description: Posture rule definition.
+          type: object
+          additionalProperties: true
+        registration_id:
+          description: Registration ID.
+          type: string
+        rule_id:
+          description: Posture rule ID.
+          type: string
+        rule_name:
+          description: Posture rule name.
+          type: string
+        schedule:
+          description: The interval used for running the posture rule.
+          type: string
+        success:
+          description: Whether the device passes the posture rule.
+          type: boolean
+        timestamp:
+          description: When the check result was uploaded.
+          type: string
+        type:
+          description: Posture rule type.
+          type: string
+        user_email:
+          description: Email of the user the registration belongs to.
+          type: string
+      example:
+        access: []
+        check:
+          exists: true
+          path: /tmp/foo
+        description: ''
+        device_id: accbb67d-0b9c-4644-85b7-95346e626554
+        gateway: []
+        input:
+          exists: true
+          path: /tmp/foo
+        registration_id: fed4c453-85be-4d88-9748-705b1dfc197d
+        rule_id: b55b6cab-a0dc-4c52-853a-5d901f46597e
+        rule_name: /tmp/foo exists
+        schedule: 5m
+        success: true
+        timestamp: 2025-03-11T09:28:27.668Z
+        type: file
+        user_email: bob@example.org
+      required:
+        - rule_id
+        - rule_name
+        - device_id
+        - registration_id
+        - user_email
+        - type
+        - success
+    teams-devices_device_posture_check_result_info:
+      description: Page-based pagination metadata.
+      type: object
+      properties:
+        count:
+          description: Number of posture checks in this response.
+          type: integer
+        page:
+          description: Current page number.
+          type: integer
+        per_page:
+          description: Requested page size.
+          type: integer
+        total_count:
+          description: Total number of posture checks across all pages.
+          type: integer
+        total_pages:
+          description: Total number of pages.
+          type: integer
+      required:
+        - page
+        - per_page
+        - count
+        - total_count
+        - total_pages
+    teams-devices_device_posture_error_response:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/teams-devices_v4_response_message'
+          minItems: 1
+        success:
+          description: Whether the API call was successful.
+          type: boolean
+          enum:
+            - false
+      required:
+        - success
+        - errors
+    teams-devices_device_posture_log:
+      type: object
+      properties:
+        device:
+          type: object
+          properties:
+            device_type:
+              description: Device operating system, e.g. `windows` or `mac`.
+              type: string
+            id:
+              description: Device ID.
+              type: string
+            manufacturer:
+              description: Device manufacturer.
+              type: string
+            model:
+              description: Device model.
+              type: string
+            name:
+              description: Device name.
+              type: string
+            os_version:
+              description: Operating system version.
+              type: string
+            serial_number:
+              description: Device serial number.
+              type: string
+            version:
+              description: WARP client version.
+              type: string
+          required:
+            - id
+            - manufacturer
+            - model
+            - name
+            - serial_number
+            - device_type
+            - os_version
+            - version
+        id:
+          description: Posture log ID.
+          type: string
+        posture:
+          type: object
+          properties:
+            access_apps:
+              description: |
+                Access applications with policies that use the posture rule, keyed by application ID. Each value lists the IDs of those policies.
+              type: object
+              additionalProperties:
+                items:
+                  type: string
+                type: array
+            check:
+              description: Values reported by the device or integration.
+              type: object
+              additionalProperties: true
+              nullable: true
+            gateway_policies:
+              description: IDs of Gateway rules that use the posture rule.
+              type: array
+              items:
+                type: string
+            id:
+              description: Posture rule ID.
+              type: string
+            input:
+              description: Posture rule definition.
+              type: object
+              additionalProperties: true
+            name:
+              description: Posture rule name.
+              type: string
+            success:
+              description: Whether the device passed the posture rule.
+              type: boolean
+            type:
+              description: Posture rule type.
+              type: string
+          required:
+            - id
+            - name
+            - type
+            - success
+            - input
+            - check
+            - access_apps
+            - gateway_policies
+        registration_id:
+          description: Registration ID.
+          type: string
+        timestamp:
+          description: When the posture check was reported.
+          type: string
+          format: date-time
+        user:
+          type: object
+          properties:
+            email:
+              description: User email.
+              type: string
+            id:
+              description: User ID.
+              type: string
+            name:
+              description: User name.
+              type: string
+          required:
+            - id
+            - email
+            - name
+      example:
+        device:
+          device_type: mac
+          id: 4599bc42-8702-11ef-a48d-06d969f9b01b
+          manufacturer: ''
+          model: Mac14,2
+          name: My Laptop
+          os_version: 13.0.0
+          serial_number: QQ4QLQ4630
+          version: 2025.1.861
+        id: 73f64f3058b64cfbaa9cb79262cc6390
+        posture:
+          access_apps: {}
+          check:
+            exists: true
+            path: /tmp/foo
+            sha256: null
+            thumbprint: null
+          gateway_policies: []
+          id: b55b6cab-a0dc-4c52-853a-5d901f46597e
+          input:
+            exists: true
+            path: /tmp/foo
+          name: /tmp/foo exists
+          success: true
+          type: file
+        registration_id: fed4c453-85be-4d88-9748-705b1dfc197d
+        timestamp: 2025-03-11T09:28:31Z
+        user:
+          email: bob@example.org
+          id: 8e90093c-0d9b-5c2d-9cb3-7a781ce044d5
+          name: ''
+      required:
+        - id
+        - registration_id
+        - device
+        - user
+        - posture
+        - timestamp
+    teams-devices_device_posture_log_result_info:
+      description: Page-based pagination metadata.
+      type: object
+      properties:
+        count:
+          description: Number of posture logs in this response.
+          type: integer
+        page:
+          description: Zero-based index of the returned page (the requested `page` minus 1).
+          type: integer
+        per_page:
+          description: The requested `per_page`, or `0` when it was not sent.
+          type: integer
+        total_count:
+          description: Same as `count`. The total across all pages is not computed.
+          type: integer
+      required:
+        - page
+        - per_page
+        - count
+        - total_count
     teams-devices_device_response:
       allOf:
         - $ref: '#/components/schemas/teams-devices_api-response-single'
@@ -613275,7 +613806,7 @@ components:
               maxLength: 1000
               x-auditable: true
             workers/triggered_by:
-              description: Operation that triggered the creation of the deployment.
+              description: Operation that triggered the creation of the deployment. This is read-only and set by the server.
               type: string
               example: deployment
               readOnly: true
@@ -615001,9 +615532,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/workers_query-param'
+          x-auditable: false
         sql:
           type: string
           minLength: 1
+          x-auditable: false
       required:
         - sql
     workers_query-by-id:
@@ -615050,6 +615583,7 @@ components:
         error:
           description: The error that stopped the queries. Omitted when every query succeeds.
           type: string
+          x-auditable: false
         results:
           description: One entry per query, in request order.
           type: array
@@ -615059,6 +615593,7 @@ components:
                 type: array
                 items:
                   type: string
+                x-auditable: false
               meta:
                 type: object
                 properties:
@@ -615073,6 +615608,7 @@ components:
                   items:
                     $ref: '#/components/schemas/workers_query-value'
                   type: array
+                x-auditable: false
             required:
               - columns
               - rows
