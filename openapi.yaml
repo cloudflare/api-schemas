@@ -326474,6 +326474,17 @@ paths:
           description: If set, only list hostname routes that contain a substring of the given value, the filter is case-insensitive.
           schema:
             $ref: '#/components/schemas/tunnel_hostname'
+        - name: match_type
+          in: query
+          description: If set, only list hostname routes with the given match type. If omitted, return both exact and suffix routes.
+          schema:
+            $ref: '#/components/schemas/tunnel_hostname_route_match_type'
+        - name: hostname_suffix
+          in: query
+          description: If set, only list routes whose hostname is the given name or a subdomain of it, on DNS label boundaries. For example, `example.com` matches `example.com` and `ssh.example.com`, but not `notexample.com`. The filter is normalized to a canonical hostname and applies to both exact and suffix routes.
+          schema:
+            type: string
+            example: example.com
         - name: tunnel_id
           in: query
           description: If set, only list hostname routes that point to a specific tunnel.
@@ -326541,7 +326552,7 @@ paths:
     post:
       operationId: zero-trust-networks-route-hostname-create
       summary: Create hostname route
-      description: Create a hostname route.
+      description: Create a hostname route. If `match_type` is omitted, the route matches the hostname and all of its subdomains (`suffix`).
       parameters:
         - name: account_id
           in: path
@@ -326559,6 +326570,10 @@ paths:
                   $ref: '#/components/schemas/tunnel_hostname_comment'
                 hostname:
                   $ref: '#/components/schemas/tunnel_hostname'
+                match_type:
+                  default: suffix
+                  allOf:
+                    - $ref: '#/components/schemas/tunnel_hostname_route_match_type'
                 tunnel_id:
                   $ref: '#/components/schemas/tunnel_tunnel_id-3'
       responses:
@@ -326696,7 +326711,7 @@ paths:
     patch:
       operationId: zero-trust-networks-route-hostname-update
       summary: Update hostname route
-      description: Updates a hostname route.
+      description: Updates a hostname route in place. If `match_type` is omitted, the existing match type is preserved.
       parameters:
         - name: account_id
           in: path
@@ -326719,6 +326734,8 @@ paths:
                   $ref: '#/components/schemas/tunnel_hostname_comment'
                 hostname:
                   $ref: '#/components/schemas/tunnel_hostname'
+                match_type:
+                  $ref: '#/components/schemas/tunnel_hostname_route_match_type'
                 tunnel_id:
                   $ref: '#/components/schemas/tunnel_tunnel_id-3'
       responses:
@@ -326751,6 +326768,61 @@ paths:
       x-forge-group-name: network.routes.hostname
       x-forge-method-name: edit
       x-forge-oauth-scopes:
+        - teams-networks.write
+        - argotunnel.write
+  /accounts/{account_id}/zerotrust/routes/hostname/resolve/{hostname}:
+    get:
+      operationId: zero-trust-networks-route-hostname-resolve
+      summary: Resolve hostname routes
+      description: 'Returns matching Tunnel hostname routes in precedence order: exact first, then longest suffix. Does not perform DNS resolution.'
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/tunnel_account_id'
+        - name: hostname
+          in: path
+          description: The hostname to look up. ASCII letters are lowercased and one trailing dot is removed. Otherwise, the name must already be canonical ASCII/Punycode, without wildcards or percent-encoded hostname characters.
+          required: true
+          schema:
+            type: string
+            example: ssh.example.com
+            maxLength: 255
+      responses:
+        '200':
+          description: Resolve hostname routes response, including when no route covers the hostname
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tunnel_hostname_route_resolution_response'
+        4XX:
+          description: Resolve hostname routes failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tunnel_api-response-common-failure'
+      security:
+        - api_email: []
+          api_key: []
+        - api_token: []
+        - user_service_key: []
+      tags:
+        - Zero Trust Hostname Route
+      x-api-token-group:
+        - Cloudflare One Networks Write
+        - Cloudflare One Networks Read
+        - Cloudflare Tunnel Write
+        - Cloudflare Tunnel Read
+      x-fern-availability: generally-available
+      x-fern-sdk-group-name: network.routes.hostname
+      x-fern-sdk-method-name: resolve
+      x-forge-availability: generally-available
+      x-forge-group-name: network.routes.hostname
+      x-forge-method-name: resolve
+      x-forge-oauth-scopes:
+        - teams-networks.read
+        - argotunnel.read
         - teams-networks.write
         - argotunnel.write
   /accounts/{account_id}/zerotrust/subnets:
@@ -603479,7 +603551,7 @@ components:
         - active
       x-auditable: true
     tunnel_hostname:
-      description: The hostname of the route.
+      description: The hostname of the route. Exact routes require a canonical lowercase ASCII/Punycode hostname, without a trailing dot or wildcards. Suffix routes normalize the hostname when it is written.
       type: string
       example: office-1.local
       x-auditable: true
@@ -603567,6 +603639,8 @@ components:
           $ref: '#/components/schemas/tunnel_hostname'
         id:
           $ref: '#/components/schemas/tunnel_hostname_route_id'
+        match_type:
+          $ref: '#/components/schemas/tunnel_hostname_route_match_type'
         tun_type:
           allOf:
             - $ref: '#/components/schemas/tunnel_tunnel_type'
@@ -603577,13 +603651,60 @@ components:
         tunnel_id:
           $ref: '#/components/schemas/tunnel_tunnel_id-3'
         tunnel_name:
-          $ref: '#/components/schemas/tunnel_tunnel_name-2'
+          description: The name of the tunnel the route points to. Returned only by the list and resolve operations.
+          allOf:
+            - $ref: '#/components/schemas/tunnel_tunnel_name-2'
     tunnel_hostname_route_id:
       description: The hostname route ID.
       type: string
       format: uuid
       example: f70ff985-a4ef-4643-bbbc-4a0ed4fc8415
       x-auditable: true
+    tunnel_hostname_route_match_type:
+      description: Whether the route matches only its hostname (`exact`) or also all of its subdomains (`suffix`). Routes created before match types were introduced use `suffix`.
+      type: string
+      example: suffix
+      enum:
+        - suffix
+        - exact
+      x-auditable: true
+      x-stainless-terraform-configurability: computed_optional
+    tunnel_hostname_route_resolution:
+      type: object
+      properties:
+        covering_routes:
+          description: All covering routes in precedence order, with an exact route first and suffix routes from longest to shortest hostname. Empty if no route matches.
+          type: array
+          items:
+            $ref: '#/components/schemas/tunnel_hostname_route'
+        effective_route:
+          description: The first covering route, or `null` if no configured route covers the hostname.
+          anyOf:
+            - $ref: '#/components/schemas/tunnel_hostname_route'
+            - enum:
+                - null
+              nullable: true
+              type: object
+        hostname:
+          description: The normalized lookup hostname.
+          type: string
+          example: ssh.example.com
+        id:
+          description: An account-scoped identifier equal to the normalized lookup hostname, even when no route matches. This is not a hostname route UUID.
+          type: string
+          example: ssh.example.com
+      required:
+        - id
+        - hostname
+        - effective_route
+        - covering_routes
+    tunnel_hostname_route_resolution_response:
+      allOf:
+        - $ref: '#/components/schemas/tunnel_api-response-common'
+        - properties:
+            result:
+              $ref: '#/components/schemas/tunnel_hostname_route_resolution'
+          type: object
     tunnel_hostname_route_response_collection:
       allOf:
         - $ref: '#/components/schemas/tunnel_api-response-collection'
