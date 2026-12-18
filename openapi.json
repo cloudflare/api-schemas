@@ -134942,6 +134942,10 @@
                           }
                         }
                       },
+                      "ownedZoneCrawl": {
+                        "description": "Crawl a site on a Cloudflare zone that your account owns faster: the crawler ignores the robots.txt Crawl-delay and fetches several pages of the site at once, adapting to how the origin responds. Requests to that site identify as `CloudflareBrowserRenderingCrawler/1.0 (owned-zone; ...)`. robots.txt Allow/Disallow rules and Content-Signal still apply. The URL's hostname must be on an active zone owned by your account, or the request fails with 400. Links to sites on other zones are crawled normally. Default: false.",
+                        "type": "boolean"
+                      },
                       "pdfOptions": {
                         "type": "object",
                         "additionalProperties": false,
@@ -135599,6 +135603,10 @@
                             "default": false
                           }
                         }
+                      },
+                      "ownedZoneCrawl": {
+                        "description": "Crawl a site on a Cloudflare zone that your account owns faster: the crawler ignores the robots.txt Crawl-delay and fetches several pages of the site at once, adapting to how the origin responds. Requests to that site identify as `CloudflareBrowserRenderingCrawler/1.0 (owned-zone; ...)`. robots.txt Allow/Disallow rules and Content-Signal still apply. The URL's hostname must be on an active zone owned by your account, or the request fails with 400. Links to sites on other zones are crawled normally. Default: false.",
+                        "type": "boolean"
                       },
                       "render": {
                         "description": "Whether to render the page or fetch static content. True by default.",
@@ -147206,7 +147214,7 @@
                 "type": "object",
                 "properties": {
                   "code": {
-                    "description": "A sync or async function expression, not a function body. Its return value is the result, and a returned promise is awaited first. Puppeteer passes { page, browser, request }, Playwright passes { page, context, browser, request }, and CDP passes { send, on, off, sessionId, targetId, request }.",
+                    "description": "A sync or async function expression, not a function body. Its return value is the result, and a returned promise is awaited first. Puppeteer passes { page, browser, request }, Playwright passes { page, context, browser, request }, and CDP passes { send, on, off, sessionId, targetId, request }. It cannot declare a top-level `console` of its own, because the runner provides one to capture its calls.",
                     "type": "string"
                   },
                   "library": {
@@ -147235,7 +147243,7 @@
         },
         "responses": {
           "200": {
-            "description": "Returns the script result as `{ success: true, result }`. Non-JSON output is returned as is. The `cf-browser-session-id` and `cf-browser-target-id` headers identify the session.",
+            "description": "Returns the script result and the script's console calls as `{ success: true, result, meta }`. Non-JSON output is returned as is. The `cf-browser-session-id` and `cf-browser-target-id` headers identify the session.",
             "headers": {
               "cf-browser-script-library": {
                 "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
@@ -147265,6 +147273,100 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
+                    },
                     "result": {
                       "description": "The script's return value, or null when it returned nothing. Arrays nested inside arrays are also returned, but this schema does not describe them.",
                       "anyOf": [
@@ -147387,6 +147489,10 @@
                             "description": "Error code.",
                             "type": "number"
                           },
+                          "detail": {
+                            "description": "Where the script failed, such as `Script location: line 2, column 4`.",
+                            "type": "string"
+                          },
                           "message": {
                             "description": "Error message.",
                             "type": "string"
@@ -147398,6 +147504,100 @@
                         ],
                         "type": "object"
                       }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
                     },
                     "success": {
                       "description": "Response status.",
@@ -147475,8 +147675,15 @@
             }
           },
           "413": {
-            "description": "The script request body exceeds the 10 MiB limit.",
+            "description": "The script request body exceeds the 10 MiB limit, or the script's JSON result or error exceeds 32 MiB.",
             "headers": {
+              "cf-browser-script-library": {
+                "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
+                "schema": {
+                  "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
+                  "type": "string"
+                }
+              },
               "cf-browser-session-id": {
                 "description": "Browser session the script ran in.",
                 "schema": {
@@ -147583,6 +147790,100 @@
                         ],
                         "type": "object"
                       }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
                     },
                     "success": {
                       "description": "Response status.",
@@ -147874,7 +148175,7 @@
                 "type": "object",
                 "properties": {
                   "code": {
-                    "description": "A sync or async function expression, not a function body. Its return value is the result, and a returned promise is awaited first. Puppeteer passes { page, browser, request }, Playwright passes { page, context, browser, request }, and CDP passes { send, on, off, sessionId, targetId, request }.",
+                    "description": "A sync or async function expression, not a function body. Its return value is the result, and a returned promise is awaited first. Puppeteer passes { page, browser, request }, Playwright passes { page, context, browser, request }, and CDP passes { send, on, off, sessionId, targetId, request }. It cannot declare a top-level `console` of its own, because the runner provides one to capture its calls.",
                     "type": "string"
                   },
                   "library": {
@@ -147908,7 +148209,7 @@
         },
         "responses": {
           "200": {
-            "description": "Returns the script result as `{ success: true, result }`. Non-JSON output is returned as is.",
+            "description": "Returns the script result and the script's console calls as `{ success: true, result, meta }`. Non-JSON output is returned as is.",
             "headers": {
               "cf-browser-script-library": {
                 "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
@@ -147924,6 +148225,100 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
+                    },
                     "result": {
                       "description": "The script's return value, or null when it returned nothing. Arrays nested inside arrays are also returned, but this schema does not describe them.",
                       "anyOf": [
@@ -148046,6 +148441,10 @@
                             "description": "Error code.",
                             "type": "number"
                           },
+                          "detail": {
+                            "description": "Where the script failed, such as `Script location: line 2, column 4`.",
+                            "type": "string"
+                          },
                           "message": {
                             "description": "Error message.",
                             "type": "string"
@@ -148057,6 +148456,100 @@
                         ],
                         "type": "object"
                       }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
                     },
                     "success": {
                       "description": "Response status.",
@@ -148159,7 +148652,16 @@
             }
           },
           "413": {
-            "description": "The script request body exceeds the 10 MiB limit.",
+            "description": "The script request body exceeds the 10 MiB limit, or the script's JSON result or error exceeds 32 MiB.",
+            "headers": {
+              "cf-browser-script-library": {
+                "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
+                "schema": {
+                  "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -148237,6 +148739,100 @@
                         ],
                         "type": "object"
                       }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
                     },
                     "success": {
                       "description": "Response status.",
@@ -156024,6 +156620,10 @@
                           }
                         }
                       },
+                      "ownedZoneCrawl": {
+                        "description": "Crawl a site on a Cloudflare zone that your account owns faster: the crawler ignores the robots.txt Crawl-delay and fetches several pages of the site at once, adapting to how the origin responds. Requests to that site identify as `CloudflareBrowserRenderingCrawler/1.0 (owned-zone; ...)`. robots.txt Allow/Disallow rules and Content-Signal still apply. The URL's hostname must be on an active zone owned by your account, or the request fails with 400. Links to sites on other zones are crawled normally. Default: false.",
+                        "type": "boolean"
+                      },
                       "pdfOptions": {
                         "type": "object",
                         "additionalProperties": false,
@@ -156681,6 +157281,10 @@
                             "default": false
                           }
                         }
+                      },
+                      "ownedZoneCrawl": {
+                        "description": "Crawl a site on a Cloudflare zone that your account owns faster: the crawler ignores the robots.txt Crawl-delay and fetches several pages of the site at once, adapting to how the origin responds. Requests to that site identify as `CloudflareBrowserRenderingCrawler/1.0 (owned-zone; ...)`. robots.txt Allow/Disallow rules and Content-Signal still apply. The URL's hostname must be on an active zone owned by your account, or the request fails with 400. Links to sites on other zones are crawled normally. Default: false.",
+                        "type": "boolean"
                       },
                       "render": {
                         "description": "Whether to render the page or fetch static content. True by default.",
@@ -167973,7 +168577,7 @@
                 "type": "object",
                 "properties": {
                   "code": {
-                    "description": "A sync or async function expression, not a function body. Its return value is the result, and a returned promise is awaited first. Puppeteer passes { page, browser, request }, Playwright passes { page, context, browser, request }, and CDP passes { send, on, off, sessionId, targetId, request }.",
+                    "description": "A sync or async function expression, not a function body. Its return value is the result, and a returned promise is awaited first. Puppeteer passes { page, browser, request }, Playwright passes { page, context, browser, request }, and CDP passes { send, on, off, sessionId, targetId, request }. It cannot declare a top-level `console` of its own, because the runner provides one to capture its calls.",
                     "type": "string"
                   },
                   "library": {
@@ -168002,7 +168606,7 @@
         },
         "responses": {
           "200": {
-            "description": "Returns the script result as `{ success: true, result }`. Non-JSON output is returned as is. The `cf-browser-session-id` and `cf-browser-target-id` headers identify the session.",
+            "description": "Returns the script result and the script's console calls as `{ success: true, result, meta }`. Non-JSON output is returned as is. The `cf-browser-session-id` and `cf-browser-target-id` headers identify the session.",
             "headers": {
               "cf-browser-script-library": {
                 "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
@@ -168032,6 +168636,100 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
+                    },
                     "result": {
                       "description": "The script's return value, or null when it returned nothing. Arrays nested inside arrays are also returned, but this schema does not describe them.",
                       "anyOf": [
@@ -168154,6 +168852,10 @@
                             "description": "Error code.",
                             "type": "number"
                           },
+                          "detail": {
+                            "description": "Where the script failed, such as `Script location: line 2, column 4`.",
+                            "type": "string"
+                          },
                           "message": {
                             "description": "Error message.",
                             "type": "string"
@@ -168165,6 +168867,100 @@
                         ],
                         "type": "object"
                       }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
                     },
                     "success": {
                       "description": "Response status.",
@@ -168242,8 +169038,15 @@
             }
           },
           "413": {
-            "description": "The script request body exceeds the 10 MiB limit.",
+            "description": "The script request body exceeds the 10 MiB limit, or the script's JSON result or error exceeds 32 MiB.",
             "headers": {
+              "cf-browser-script-library": {
+                "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
+                "schema": {
+                  "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
+                  "type": "string"
+                }
+              },
               "cf-browser-session-id": {
                 "description": "Browser session the script ran in.",
                 "schema": {
@@ -168350,6 +169153,100 @@
                         ],
                         "type": "object"
                       }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
                     },
                     "success": {
                       "description": "Response status.",
@@ -168628,7 +169525,7 @@
                 "type": "object",
                 "properties": {
                   "code": {
-                    "description": "A sync or async function expression, not a function body. Its return value is the result, and a returned promise is awaited first. Puppeteer passes { page, browser, request }, Playwright passes { page, context, browser, request }, and CDP passes { send, on, off, sessionId, targetId, request }.",
+                    "description": "A sync or async function expression, not a function body. Its return value is the result, and a returned promise is awaited first. Puppeteer passes { page, browser, request }, Playwright passes { page, context, browser, request }, and CDP passes { send, on, off, sessionId, targetId, request }. It cannot declare a top-level `console` of its own, because the runner provides one to capture its calls.",
                     "type": "string"
                   },
                   "library": {
@@ -168662,7 +169559,7 @@
         },
         "responses": {
           "200": {
-            "description": "Returns the script result as `{ success: true, result }`. Non-JSON output is returned as is.",
+            "description": "Returns the script result and the script's console calls as `{ success: true, result, meta }`. Non-JSON output is returned as is.",
             "headers": {
               "cf-browser-script-library": {
                 "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
@@ -168678,6 +169575,100 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
+                    },
                     "result": {
                       "description": "The script's return value, or null when it returned nothing. Arrays nested inside arrays are also returned, but this schema does not describe them.",
                       "anyOf": [
@@ -168800,6 +169791,10 @@
                             "description": "Error code.",
                             "type": "number"
                           },
+                          "detail": {
+                            "description": "Where the script failed, such as `Script location: line 2, column 4`.",
+                            "type": "string"
+                          },
                           "message": {
                             "description": "Error message.",
                             "type": "string"
@@ -168811,6 +169806,100 @@
                         ],
                         "type": "object"
                       }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
                     },
                     "success": {
                       "description": "Response status.",
@@ -168913,7 +170002,16 @@
             }
           },
           "413": {
-            "description": "The script request body exceeds the 10 MiB limit.",
+            "description": "The script request body exceeds the 10 MiB limit, or the script's JSON result or error exceeds 32 MiB.",
+            "headers": {
+              "cf-browser-script-library": {
+                "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
+                "schema": {
+                  "description": "Library the script ran with: the `@cloudflare/playwright` or `@cloudflare/puppeteer` npm package and its version (`<package>@<version>`), or `cdp` when no `library` was set.",
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -168991,6 +170089,100 @@
                         ],
                         "type": "object"
                       }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "console": {
+                          "description": "The script's own `console` calls, oldest first. Not the page's console. At most 1000 calls and 256 KiB are kept; when there are more, the newest are kept.",
+                          "type": "array",
+                          "items": {
+                            "properties": {
+                              "args": {
+                                "description": "The call's arguments as JSON. Values JSON cannot hold, such as `undefined`, functions and errors, are replaced by a short description string. Long strings, large objects and deep nesting are cut short. Arguments that do not fit in the 64 KiB a call may take are replaced by one `[Console entry truncated]` string, and those past the first 100 by one `... N more arguments` string. Arrays nested inside arrays are also returned, but this schema does not describe them.",
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "additionalProperties": true,
+                                      "nullable": true,
+                                      "type": "object"
+                                    },
+                                    {
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "nullable": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "number"
+                                          },
+                                          {
+                                            "nullable": true,
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "additionalProperties": true,
+                                            "nullable": true,
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "nullable": true,
+                                      "type": "array"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 101
+                              },
+                              "level": {
+                                "description": "Console method the script called.",
+                                "type": "string",
+                                "enum": [
+                                  "log",
+                                  "info",
+                                  "warn",
+                                  "error",
+                                  "debug"
+                                ]
+                              },
+                              "timestamp": {
+                                "description": "When the script made the call, in milliseconds since the Unix epoch.",
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "args",
+                              "timestamp"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 1000
+                        },
+                        "consoleTruncated": {
+                          "description": "Whether older console calls were dropped to stay within the limits.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "console",
+                        "consoleTruncated"
+                      ]
                     },
                     "success": {
                       "description": "Response status.",
