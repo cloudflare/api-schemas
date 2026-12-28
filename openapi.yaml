@@ -544282,6 +544282,8 @@ components:
           nullable: true
           readOnly: true
           x-auditable: true
+        startup_options:
+          $ref: '#/components/schemas/hyperdrive_hyperdrive-origin-startup-options'
       required:
         - id
         - name
@@ -544302,6 +544304,8 @@ components:
           $ref: '#/components/schemas/hyperdrive_hyperdrive-name'
         origin_connection_limit:
           $ref: '#/components/schemas/hyperdrive_hyperdrive-origin-connection-limit'
+        startup_options:
+          $ref: '#/components/schemas/hyperdrive_hyperdrive-origin-startup-options'
       required:
         - name
     hyperdrive_hyperdrive-config-create-with-integration:
@@ -544368,6 +544372,8 @@ components:
               title: Origin Database
         origin_connection_limit:
           $ref: '#/components/schemas/hyperdrive_hyperdrive-origin-connection-limit'
+        startup_options:
+          $ref: '#/components/schemas/hyperdrive_hyperdrive-origin-startup-options'
     hyperdrive_hyperdrive-config-response:
       type: object
       properties:
@@ -544410,6 +544416,8 @@ components:
           nullable: true
           readOnly: true
           x-auditable: true
+        startup_options:
+          $ref: '#/components/schemas/hyperdrive_hyperdrive-origin-startup-options'
       required:
         - id
         - name
@@ -544581,6 +544589,18 @@ components:
             - $ref: '#/components/schemas/hyperdrive_hyperdrive-database-full'
             - $ref: '#/components/schemas/hyperdrive_vpc-service-origin'
           title: Database reachable through a Workers VPC
+    hyperdrive_hyperdrive-origin-startup-options:
+      description: |
+        Session variables for connections to the origin database. PostgreSQL interprets values according to the setting's type, so string values do not need SQL quotes. For MySQL, wrap string literals in single quotes within the JSON string (for example, `"time_zone": "'+00:00'"`).
+        Double an embedded single quote in a MySQL string literal; a backslash is treated as literal data.
+        Keys must not be empty. The combined size of all keys and values must not exceed 4 KiB, measured in UTF-8 bytes after JSON decoding.
+        Omit to start with no options on create or to preserve existing options on replace or edit.
+        A supplied object replaces the entire map; use `{}` to clear it. Null is not accepted for the map or its entries.
+        Empty maps are omitted from responses. Do not include credentials or secrets in this field.
+        Successful requests that supply startup options can include advisory messages in the top-level `messages` array.
+      type: object
+      additionalProperties:
+        type: string
     hyperdrive_hyperdrive-planet-scale-integration:
       description: Selects a PlanetScale database and provisions credentials managed by Cloudflare when creating a Hyperdrive configuration. The Cloudflare account must already be linked to PlanetScale in the Hyperdrive dashboard. The selection is returned as read-only metadata and cannot be changed with replace or update operations.
       type: object
